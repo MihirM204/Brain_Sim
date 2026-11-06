@@ -16,6 +16,20 @@ doc, built in the four phases the doc lays out:
    brainstem, the stability run, the regional signatures and the
    neuromodulator manipulations.
 
+## Status (6 Nov 2026)
+
+| phase | result |
+|---|---|
+| 1 cell library | 22/22 cells pass |
+| 2 modules | 9/9 pass their signature tests and health checks |
+| 3 loops | 7/7 pass (basal ganglia-thalamus, cortex-thalamus, motor loops crossing the midline, cortex-hippocampus-cortex, corpus callosum, plus the two inside-module loops) |
+| 4 whole brain | 10 s stability run PASS: 11,460 cells / 237,200 compartments, every population in range, no drift; signatures at the same time (GPi 60 Hz pacemaking, Purkinje 40 Hz simple + 1 Hz complex spikes, dentate 1.3 Hz with 40% of cells active, cortex 16-19 Hz) |
+| 4 neuromodulators | acetylcholine / sleep / Parkinson runs: written, not yet verified |
+
+Measured on a 10-core M-series Mac: a module takes 1-3 min per simulated
+second alone; the whole brain about 5-6 min per simulated second (10 s in
+about an hour when the machine stays awake - use `caffeinate -i`).
+
 ## Running it on the Mac
 
 ```bash
@@ -152,6 +166,20 @@ re-primes any T current and turns a burster into a pacemaker.
   dendritic Ca spike.
 - Spike half-widths run narrow (0.3-0.5 ms) because of the channel
   kinetics at 36 C; the tests accept >= 0.35 ms for pyramids.
+- Every cortical area settles into a population rhythm at about 23 Hz
+  (the pyramid-basket loop; removing either side of the loop removes it,
+  while delays, noise and basket-basket coupling do not change it). Cells
+  still fire irregularly (ISI CV about 0.4) and the rhythm averages out
+  over the >= 1 s windows the tests use, but it is stronger than real
+  cortical beta and is the first thing to weaken before behaviour work.
+- Relay cells are quiet by themselves: awake firing (about 4 Hz) comes
+  from a depolarising arousal current plus fluctuating background input,
+  both scaled by the arousal level, and the slow GABA-B inhibition from
+  the reticular nucleus is nearly shut off when awake.
+- Long-range pathways are scaled down (0.2-0.7 of the per-synapse
+  strength the ports were calibrated with) because real source
+  populations fire 2-4x faster than the generated stand-in trains; the
+  factors live in `connectome.py` and were set on the whole-brain runs.
 
 ## The nine modules and what each test checks
 
