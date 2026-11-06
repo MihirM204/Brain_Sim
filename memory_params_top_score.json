@@ -1,0 +1,9 @@
+{
+  "ie_gain": 3.0,
+  "map_sigma": 0.25,
+  "nmda_ratio": 2.0,
+  "bg_scale": 0.55,
+  "bg_noise": 0.35,
+  "required_share": 0.65,
+  "probe_cells": 1200
+}

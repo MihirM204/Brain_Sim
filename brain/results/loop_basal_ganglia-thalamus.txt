@@ -1,0 +1,17 @@
+basal_ganglia-thalamus
+  [OK ] direct path releases, indirect path holds the motor thalamus D1 drive: GPi 57->24 Hz, motor relay 2.7->9.8 Hz (x3.66); D2 drive: GPi 58->69 Hz, motor relay 2.3->1.8 Hz (x0.77)
+        expected: motor relay > 1.3x with D1 drive, < 0.85x with D2 drive (channel 0)
+  [OK ] health of every region (last assembly)   every population inside its physiological range
+        expected: rates in range, no runaway
+        health of the last assembly (1180 cells, 17020 compartments, 446 s):
+        OK  L.thalamus.sensory_relay               12.9 Hz (max    21, CV 0.91, silent   0%)  range 1-40
+        OK  L.thalamus.motor_relay                  2.1 Hz (max     5, CV 0.73, silent   2%)  range 1-40
+        OK  L.thalamus.mediodorsal_relay            2.7 Hz (max     6, CV 0.83, silent   2%)  range 1-40
+        OK  L.thalamus.reticular                   15.6 Hz (max    21, CV 0.84, silent   0%)  range 2-50
+        OK  L.basal_ganglia.msn_d1                  0.0 Hz (max     0, CV nan, silent 100%)  range 0-8
+        OK  L.basal_ganglia.msn_d2                  5.0 Hz (max    17, CV 0.58, silent  67%)  range 0-8
+        OK  L.basal_ganglia.striatal_fs             0.0 Hz (max     0, CV nan, silent 100%)  range 0-60
+        OK  L.basal_ganglia.gpe                    26.8 Hz (max    32, CV 0.18, silent   0%)  range 15-80
+        OK  L.basal_ganglia.gpi                    62.4 Hz (max    67, CV 0.40, silent   0%)  range 20-100
+        OK  L.basal_ganglia.stn                    11.7 Hz (max    20, CV 1.01, silent   0%)  range 5-50
+  basal_ganglia-thalamus: PASS

@@ -1,0 +1,8 @@
+brainstem
+  [OK ] modulator groups pacemake                dopamine 4.1 Hz (CV 0.07); noradrenaline 3.2 Hz (CV 0.11); serotonin 3.6 Hz (CV 0.09); acetylcholine 4.4 Hz (CV 0.05)
+        expected: each group 1-5 Hz, ISI CV < 1.0, < 20% silent
+  [OK ] pontine cells relay motor cortex         pontine 28.0 Hz; correlation with the motor cortex pattern 0.99
+        expected: 3-60 Hz; correlation with input pattern > 0.8
+  [OK ] dopamine signal follows drive            dopamine level 1.15 before, peak 1.74 under prefrontal drive, 1.12 after
+        expected: level ~1 at rest, > 1.5 under drive, back below 1.4 after
+  brainstem: PASS

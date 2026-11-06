@@ -1,0 +1,48 @@
+{
+  "_comment": "Cell counts per module. Cortex, thalamus, basal ganglia, hippocampus and cerebellum counts are per hemisphere; the brainstem is one midline group. Every number here is a setting: scale them together to grow the brain.",
+  "scale": 1.0,
+  "brainstem": {
+    "dopamine": 24,
+    "noradrenaline": 16,
+    "serotonin": 16,
+    "acetylcholine": 24,
+    "pontine": 48
+  },
+  "cerebellum": {
+    "granule": 1000,
+    "golgi": 20,
+    "purkinje": 24,
+    "deep_nuclear": 16,
+    "olive": 16,
+    "basket": 200
+  },
+  "thalamus": {
+    "sensory_relay": 120,
+    "motor_relay": 120,
+    "mediodorsal_relay": 120,
+    "reticular": 120
+  },
+  "basal_ganglia": {
+    "msn_d1": 240,
+    "msn_d2": 240,
+    "striatal_fs": 40,
+    "gpe": 60,
+    "gpi": 60,
+    "stn": 60
+  },
+  "hippocampus": {
+    "dentate": 300,
+    "ca3": 140,
+    "ca1": 160,
+    "basket": 80
+  },
+  "sensory_cortex":     {"l23": 240, "l4": 120, "l5": 120, "l6": 90, "basket": 80, "martinotti": 40},
+  "association_cortex": {"l23": 220, "l4": 60,  "l5": 110, "l6": 85, "basket": 65, "martinotti": 35},
+  "prefrontal_cortex":  {"l23": 280, "l4": 0,   "l5": 160, "l6": 110, "basket": 95, "martinotti": 45},
+  "motor_cortex":       {"l23": 200, "l4": 0,   "l5": 170, "l6": 90, "basket": 80, "martinotti": 35},
+  "simulation": {
+    "dt": 0.025,
+    "threads": 10,
+    "seed": 1
+  }
+}

@@ -1,0 +1,94 @@
+"""
+The macro connectome: every pathway between regions, in one table.
+
+Each region declares its afferent pathways as named *ports* (see
+regions/base.py): the synapses a pathway makes, with the per-synapse
+strength and fan-in the region was calibrated with. A pathway here names
+the source population and the destination port; `scale` multiplies the
+port's weight (a real source population fires at a different rate from
+the generated trains the port was calibrated with), `delay` is the
+conduction delay in ms, and `cross` marks pathways that cross the midline.
+
+    PATHWAY(loop, src_region, src_pop, dst_region, dst_port, scale, delay, cross, k, pre, post)
+
+src_region / dst_region are module names ("motor_cortex", "thalamus", ...)
+resolved on the same side, or the other side when cross is True; the
+brainstem is a single midline group. `pre` / `post` are optional
+selectors: "ch0".."ch2" pick a basal-ganglia channel, "half" picks the
+half of the (shared) pontine group that serves this side.
+
+Loops (design doc, "Macro wiring"): cortex-thalamus, cortex-cortex, corpus
+callosum, basal ganglia, cerebellum, hippocampus, neuromodulators.
+"""
+from collections import namedtuple
+
+Pathway = namedtuple("Pathway", "loop src_region src_pop dst_region dst_port scale delay cross k pre post")
+
+
+def P(loop, src_region, src_pop, dst_region, dst_port, scale=1.0, delay=None, cross=False, k=None, pre=None, post=None):
+    return Pathway(loop, src_region, src_pop, dst_region, dst_port, scale, delay, cross, k, pre, post)
+
+
+PATHWAYS = [
+    # ---- cortex-thalamus: relay cells to the cortex, layer 6 back ------------
+    P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.7, delay=2.0),
+    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=0.7, delay=2.0),
+    P("cortex-thalamus", "thalamus", "mediodorsal_relay", "prefrontal_cortex", "thalamus", scale=0.7, delay=2.0),
+    P("cortex-thalamus", "thalamus", "mediodorsal_relay", "association_cortex", "thalamus", scale=0.7, delay=2.0),
+    P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_sensory", scale=0.6, delay=3.0),
+    P("cortex-thalamus", "motor_cortex", "l6", "thalamus", "l6_motor", scale=0.6, delay=3.0),
+    P("cortex-thalamus", "prefrontal_cortex", "l6", "thalamus", "l6_mediodorsal", scale=0.6, delay=3.0, k=3),
+    P("cortex-thalamus", "association_cortex", "l6", "thalamus", "l6_mediodorsal", scale=0.6, delay=3.0, k=3),
+    P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "motor_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "prefrontal_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "association_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "sensory_cortex", "l5", "thalamus", "l5_mediodorsal", scale=1.0, delay=3.0),   # driving input to higher-order thalamus
+    # ---- cortex-cortex: the forward stream and top-down feedback ------------
+    P("cortex-cortex", "sensory_cortex", "l23", "association_cortex", "feedforward", scale=0.5, delay=(3.0, 5.0)),
+    P("cortex-cortex", "association_cortex", "l23", "prefrontal_cortex", "feedforward", scale=0.5, delay=(3.0, 5.0)),
+    P("cortex-cortex", "prefrontal_cortex", "l23", "motor_cortex", "feedforward", scale=0.5, delay=(3.0, 5.0)),
+    P("cortex-cortex", "prefrontal_cortex", "l23", "association_cortex", "feedback", scale=0.5, delay=(3.0, 5.0)),
+    P("cortex-cortex", "association_cortex", "l23", "sensory_cortex", "feedback", scale=0.5, delay=(3.0, 5.0)),
+    P("cortex-cortex", "motor_cortex", "l23", "prefrontal_cortex", "feedback", scale=0.5, delay=(3.0, 5.0)),
+    # ---- corpus callosum: layer 2/3 to the matching area on the other side --
+    P("callosum", "sensory_cortex", "l23", "sensory_cortex", "callosal", scale=1.0, cross=True),
+    P("callosum", "association_cortex", "l23", "association_cortex", "callosal", scale=1.0, cross=True),
+    P("callosum", "prefrontal_cortex", "l23", "prefrontal_cortex", "callosal", scale=1.0, cross=True),
+    P("callosum", "motor_cortex", "l23", "motor_cortex", "callosal", scale=1.0, cross=True),
+    # ---- basal ganglia: layer 5 in, GPi out to the thalamus ------------------
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=0.7, delay=3.0, post="ch0"),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=0.7, delay=3.0, post="ch1"),
+    P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=0.7, delay=3.0, post="ch2"),
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "hyperdirect", scale=0.7, delay=2.0, k=5),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "hyperdirect", scale=0.7, delay=2.0, k=5),
+    P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_motor", scale=1.0, delay=2.0, pre="ch0"),
+    P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_mediodorsal", scale=1.0, delay=2.0, pre="ch1"),
+    # ---- cerebellum: motor cortex -> pons -> opposite cerebellum -> back -----
+    P("cerebellum", "motor_cortex", "l5", "brainstem", "motor_cortex", scale=1.0, delay=4.0, post="half"),
+    P("cerebellum", "brainstem", "pontine", "cerebellum", "mossy", scale=1.0, delay=3.0, cross=True, pre="half"),
+    P("cerebellum", "cerebellum", "deep_nuclear", "thalamus", "cerebellar_motor", scale=1.0, delay=4.0, cross=True),
+    # ---- hippocampus: association cortex in (entorhinal), CA1 out -----------
+    P("hippocampus", "association_cortex", "l23", "hippocampus", "entorhinal", scale=0.3, delay=3.0),
+    P("hippocampus", "hippocampus", "ca1", "association_cortex", "hippocampal", scale=1.0, delay=(4.0, 8.0)),
+    P("hippocampus", "hippocampus", "ca1", "prefrontal_cortex", "hippocampal", scale=1.0, delay=(4.0, 8.0)),
+    # ---- neuromodulators: cortex controls its own modulation -----------------
+    P("neuromodulators", "prefrontal_cortex", "l5", "brainstem", "prefrontal", scale=0.5, delay=5.0, k=3),
+]
+
+LOOPS = []
+for _p in PATHWAYS:
+    if _p.loop not in LOOPS:
+        LOOPS.append(_p.loop)
+
+# Neuromodulator effects: each brainstem group's level (smoothed rate /
+# baseline, 1 at rest) drives a knob in its target regions.
+#   dopamine      -> basal ganglia: set_dopamine(level)
+#   acetylcholine -> hippocampus: set_acetylcholine(level); thalamus arousal
+#   noradrenaline -> thalamus arousal (with acetylcholine)
+# Serotonin has no wired effect yet (design: "mixed, mostly damping").
+EFFECTS = {
+    "dopamine": [("basal_ganglia", "set_dopamine")],
+    "acetylcholine": [("hippocampus", "set_acetylcholine")],
+}
+AROUSAL_SOURCES = ("noradrenaline", "acetylcholine")   # thalamus arousal = their mean level

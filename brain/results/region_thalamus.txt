@@ -1,0 +1,6 @@
+thalamus
+  [OK ] relay mode under awake-like drive        sensory relay 23.8 Hz, correlation with input 0.98, burst fraction 0.05; reticular 21.2 Hz
+        expected: relay 2-50 Hz, follows sensory input (corr > 0.7), burst fraction < 0.3
+  [OK ] spindle when drive is withdrawn          after the reticular volley: relay rhythm at 8.67 Hz (peak/mean power 11.0), 920 ms of oscillation, relay burst fraction 0.51; relay 0.0 Hz before
+        expected: relay-reticular rhythm 7-14 Hz for >= 300 ms after a reticular volley; relay bursting
+  thalamus: PASS

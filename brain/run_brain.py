@@ -1,0 +1,256 @@
+"""
+Run the whole brain (phase 4): every module on both sides, the brainstem in
+the middle, joined by the connectome.
+
+    python brain/run_brain.py                  # the stability run (10 s) and the signatures
+    python brain/run_brain.py --test all       # plus the neuromodulator manipulations
+    python brain/run_brain.py --test parkinson --tstop 4000 --threads 10
+    python brain/run_brain.py --tstop 2000     # a short run to see that it goes
+
+Tests (design doc, phase 4):
+  stability    runs for --tstop ms (default 10 s) with every population inside its physiological range
+  signatures   at the same time: pallidal pacemaking, Purkinje simple spikes, sparse dentate, low-rate cortex
+  acetylcholine  more acetylcholine -> stronger hippocampal theta and a more responsive cortex
+  sleep        less noradrenaline and acetylcholine -> slower, more synchronous cortex/thalamus and spindles
+  parkinson    no dopamine -> higher basal-ganglia output and a suppressed motor thalamus
+
+Writes brain/results/brain_<test>.png / .txt and brain/results/brain_rates.txt.
+"""
+import argparse
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+os.chdir(HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+
+import progress  # noqa: E402,F401
+import numpy as np  # noqa: E402
+from neuron import h  # noqa: E402
+
+if not hasattr(h, "hh2"):
+    raise SystemExit("Mechanisms not compiled: run `nrnivmodl mod` inside the brain folder first.")
+
+from brain.assembly import Brain  # noqa: E402
+from brain.regions.hippocampus import _theta  # noqa: E402
+from brain.report import report  # noqa: E402
+from brain.testing import Test, Result, fmt  # noqa: E402
+
+
+def _rate(pop, t0, t1, label, bin_ms=20.0):
+    e, r = pop.rate_trace(t0, t1, bin_ms)
+    return (f"rate:{label}", e, r)
+
+
+def _raster(pop, t0, t1, label):
+    t, ids = pop.spikes(t0, t1)
+    return (f"raster:{label}", t, ids)
+
+
+def _level(mod, label):
+    t, _, lv = mod.levels()
+    return (f"level:{label}", t, lv)
+
+
+def _complex_spikes(pk, t0, t1):
+    """Complex-spike rate (Hz per Purkinje cell): bursts of >= 2 spikes with ISI < 4 ms."""
+    t, ids = pk.spikes(t0, t1)
+    n = 0
+    for i in range(pk.n):
+        s = np.sort(t[ids == i])
+        if len(s) < 2:
+            continue
+        isi = np.diff(s)
+        burst = isi < 4.0
+        n += np.sum(burst & ~np.concatenate([[False], burst[:-1]]))
+    return n / pk.n / ((t1 - t0) / 1000.0)
+
+
+# ------------------------------------------------------------------ tests
+
+def t_stability(make, tstop):
+    b = make(tstop=tstop)
+    b.run(tstop)
+    ok, lines = b.health_lines(500, tstop)
+    # drift: compare the first and last thirds for every population
+    drift = []
+    for (side, m), r in b.regions.items():
+        for name, p in r.pops.items():
+            a = p.rates(500, 500 + (tstop - 500) / 3).mean()
+            c = p.rates(tstop - (tstop - 500) / 3, tstop).mean()
+            if a > 0.5 and (c > 2.5 * a or c < 0.4 * a):
+                drift.append(f"{r.name}.{name} {a:.1f}->{c:.1f} Hz")
+    ok = ok and not drift
+    bad = [ln.split()[1] for ln in lines if ln.strip().startswith("OUT")]
+    detail = (f"{b.n_cells()} cells, {b.n_compartments()} compartments ran {tstop / 1000:.0f} s in {b.wall / 60:.0f} min; "
+              + ("every population in range" if not bad else "out of range: " + ", ".join(bad))
+              + ("" if not drift else "; drifting: " + ", ".join(drift)))
+    traces = []
+    for side in b.sides:
+        for m, pop in (("sensory_cortex", "l23"), ("motor_cortex", "l5"), ("thalamus", "sensory_relay"),
+                       ("basal_ganglia", "gpi"), ("hippocampus", "ca1"), ("cerebellum", "purkinje")):
+            if side == "R" and m != "sensory_cortex":
+                continue
+            traces.append(_raster(b.region(side, m).pops[pop], 500, min(tstop, 4500), f"{side} {m} {pop}"))
+    for name, mod in b.modulators.items():
+        traces.append(_level(mod, name))
+    return Result(ok, detail, traces), b, lines
+
+
+def t_signatures(b, t0, t1):
+    out, ok = [], True
+    for side in b.sides:
+        gp = b.region(side, "basal_ganglia").pops["gpi"]
+        pk = b.region(side, "cerebellum").pops["purkinje"]
+        dg = b.region(side, "hippocampus").pops["dentate"]
+        cx = [b.region(side, a).pops["l23"] for a in ("sensory_cortex", "association_cortex", "prefrontal_cortex", "motor_cortex")]
+        g_rate, g_cv = gp.rates(t0, t1).mean(), np.median(gp.cvs(t0, t1))
+        p_rate, cs = pk.rates(t0, t1).mean(), _complex_spikes(pk, t0, t1)
+        d_rate, d_active = dg.rates(t0, t1).mean(), np.mean(dg.rates(t0, t1) > 0)
+        c_rates = [p.rates(t0, t1).mean() for p in cx]
+        c_cv = np.median(np.concatenate([p.cvs(t0, t1) for p in cx]))
+        this = (20 <= g_rate <= 100 and g_cv < 0.6 and 20 <= p_rate <= 120 and 0.2 <= cs <= 4
+                and d_rate < 3 and d_active < 0.5 and all(0.3 <= c <= 20 for c in c_rates) and c_cv > 0.25)
+        ok &= this
+        out.append(f"{side}: GPi {g_rate:.0f} Hz (CV {g_cv:.2f}); Purkinje {p_rate:.0f} Hz simple, {cs:.1f} Hz complex; "
+                   f"dentate {d_rate:.2f} Hz ({100 * d_active:.0f}% active); cortex L2/3 {'/'.join(f'{c:.1f}' for c in c_rates)} Hz (CV {c_cv:.2f})")
+    return Result(ok, "; ".join(out), [])
+
+
+def _theta_ratio(b, side, t0, t1):
+    hp = b.region(side, "hippocampus")
+    return _theta(hp.pops["ca1"], t0, t1)
+
+
+def t_acetylcholine(make, tstop=4000):
+    """Raise the acetylcholine group's firing by current injection for the second half."""
+    b = make(tstop=tstop)
+    bs = b.region("M", "brainstem")
+    ach = bs.pops["acetylcholine"]
+    clamps = []
+    for c in ach.cells:
+        ic = h.IClamp(c.soma(0.5))
+        ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, 0.08
+        c.attach(ic)
+        clamps.append(ic)
+    b.run(tstop)
+    t0a, t1a, t0b, t1b = 500, tstop / 2, tstop / 2 + 500, tstop
+    th_a = np.mean([_theta_ratio(b, s, t0a, t1a)[1] for s in b.sides])
+    th_b = np.mean([_theta_ratio(b, s, t0b, t1b)[1] for s in b.sides])
+    lvl = bs.mods["acetylcholine"].level
+    cx = [b.region(s, a).pops["l23"] for s in b.sides for a in ("sensory_cortex", "association_cortex")]
+    cx_a = np.mean([p.rates(t0a, t1a).mean() for p in cx])
+    cx_b = np.mean([p.rates(t0b, t1b).mean() for p in cx])
+    ok = lvl > 1.3 and th_b > th_a * 1.3 and cx_b >= cx_a
+    ca1 = b.region("L", "hippocampus").pops["ca1"]
+    return Result(ok, f"acetylcholine level {lvl:.2f} in the second half; CA1 theta ratio {th_a:.1f} -> {th_b:.1f}; cortex L2/3 {cx_a:.1f} -> {cx_b:.1f} Hz",
+                  [_level(bs.mods["acetylcholine"], "acetylcholine"), _rate(ca1, 500, tstop, "L CA1", 10), _raster(ca1, 500, tstop, "L CA1")])
+
+
+def _sync(pop, t0, t1, bin_ms=10.0):
+    e, r = pop.rate_trace(t0, t1, bin_ms)
+    return r.std() / max(r.mean(), 1e-3)
+
+
+def _spindle_power(pop, t0, t1):
+    e, r = pop.rate_trace(t0, t1, 5.0)
+    r = r - r.mean()
+    ps = np.abs(np.fft.rfft(r)) ** 2
+    f = np.fft.rfftfreq(len(r), 0.005)
+    band = (f >= 7) & (f <= 14)
+    ref = (f >= 2) & (f <= 60)
+    return ps[band].mean() / max(ps[ref].mean(), 1e-9)
+
+
+def t_sleep(make, tstop=4000):
+    """Silence noradrenaline and acetylcholine for the second half (hyperpolarising current)."""
+    b = make(tstop=tstop)
+    bs = b.region("M", "brainstem")
+    for name in ("noradrenaline", "acetylcholine"):
+        for c in bs.pops[name].cells:
+            ic = h.IClamp(c.soma(0.5))
+            ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, -0.15
+            c.attach(ic)
+    b.run(tstop)
+    t0a, t1a, t0b, t1b = 500, tstop / 2, tstop / 2 + 500, tstop
+    lv = np.mean([bs.mods[n].level for n in ("noradrenaline", "acetylcholine")])
+    rel = [b.region(s, "thalamus").pops["sensory_relay"] for s in b.sides]
+    cx = [b.region(s, "sensory_cortex").pops["l23"] for s in b.sides]
+    sync_a = np.mean([_sync(p, t0a, t1a) for p in cx])
+    sync_b = np.mean([_sync(p, t0b, t1b) for p in cx])
+    sp_a = np.mean([_spindle_power(p, t0a, t1a) for p in rel])
+    sp_b = np.mean([_spindle_power(p, t0b, t1b) for p in rel])
+    bf_a = np.mean([_burst_fraction(p, t0a, t1a) for p in rel])
+    bf_b = np.mean([_burst_fraction(p, t0b, t1b) for p in rel])
+    ok = lv < 0.5 and (sync_b > sync_a * 1.2 or sp_b > sp_a * 1.5) and bf_b > bf_a
+    return Result(ok, f"noradrenaline+acetylcholine level {lv:.2f} in the second half; cortex synchrony {sync_a:.2f} -> {sync_b:.2f}; "
+                      f"relay spindle-band power {sp_a:.2f} -> {sp_b:.2f}, relay burst fraction {bf_a:.2f} -> {bf_b:.2f}",
+                  [_level(bs.mods["noradrenaline"], "noradrenaline"), _rate(cx[0], 500, tstop, "L sensory L2/3", 10),
+                   _raster(rel[0], 500, tstop, "L sensory relay")])
+
+
+def t_parkinson(make, tstop=4000):
+    """Silence the dopamine cells for the second half."""
+    b = make(tstop=tstop)
+    bs = b.region("M", "brainstem")
+    for c in bs.pops["dopamine"].cells:
+        ic = h.IClamp(c.soma(0.5))
+        ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, -0.2
+        c.attach(ic)
+    b.run(tstop)
+    t0a, t1a, t0b, t1b = 500, tstop / 2, tstop / 2 + 500, tstop
+    lv = bs.mods["dopamine"].level
+    gpi = [b.region(s, "basal_ganglia").pops["gpi"] for s in b.sides]
+    rel = [b.region(s, "thalamus").pops["motor_relay"] for s in b.sides]
+    g_a, g_b = (np.mean([p.rates(t0a, t1a).mean() for p in gpi]), np.mean([p.rates(t0b, t1b).mean() for p in gpi]))
+    r_a, r_b = (np.mean([p.rates(t0a, t1a).mean() for p in rel]), np.mean([p.rates(t0b, t1b).mean() for p in rel]))
+    ok = lv < 0.3 and g_b > 1.08 * g_a and r_b < 0.9 * r_a
+    return Result(ok, f"dopamine level {lv:.2f} in the second half; GPi {g_a:.0f} -> {g_b:.0f} Hz; motor relay {r_a:.1f} -> {r_b:.1f} Hz",
+                  [_level(bs.mods["dopamine"], "dopamine"), _raster(gpi[0], 500, tstop, "L GPi"), _rate(rel[0], 500, tstop, "L motor relay")])
+
+
+from brain.regions.thalamus import _burst_fraction  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--test", default="stability", help="stability | acetylcholine | sleep | parkinson | all")
+    ap.add_argument("--tstop", type=float, default=10000.0, help="ms for the stability run (default 10 s)")
+    ap.add_argument("--threads", type=int, default=None)
+    ap.add_argument("--no-figure", action="store_true")
+    a = ap.parse_args()
+
+    def make(**kw):
+        return Brain(threads=a.threads, **kw)
+
+    names = ["stability", "acetylcholine", "sleep", "parkinson"] if a.test == "all" else [a.test]
+    any_fail = False
+    for name in names:
+        print(f"\nwhole brain: {name}", flush=True)
+        results, extra = [], []
+        if name == "stability":
+            res, b, lines = t_stability(make, a.tstop)
+            results.append((Test("runs stably for the whole run", lambda m: res, "every population in range; no population drifting"), res))
+            sig = t_signatures(b, 500, a.tstop)
+            results.append((Test("regional signatures at the same time", lambda m: sig,
+                                 "pallidal pacemaking 20-100 Hz CV<0.6; Purkinje simple 20-120 Hz + complex 0.2-4 Hz; dentate <3 Hz <50% active; cortex 0.3-20 Hz CV>0.25"), sig))
+            extra = [f"        rates ({b.n_cells()} cells, {b.n_compartments()} compartments, {b.wall / 60:.0f} min):"] + lines
+            with open(os.path.join("results", "brain_rates.txt"), "w") as f:
+                f.write("\n".join(lines) + "\n")
+        else:
+            fn = {"acetylcholine": t_acetylcholine, "sleep": t_sleep, "parkinson": t_parkinson}[name]
+            expect = {"acetylcholine": "acetylcholine level > 1.3; CA1 theta ratio up > 1.3x; cortex not less responsive",
+                      "sleep": "level < 0.5; cortex more synchronous or relay spindle power up; relay bursting up",
+                      "parkinson": "dopamine level < 0.3; GPi up > 8%; motor relay down > 10%"}[name]
+            res = fn(make, tstop=min(a.tstop, 4000.0) if a.tstop < 4000 else 4000.0)
+            results.append((Test(name, lambda m: res, expect), res))
+        for test, res in results:
+            print(f"  [{'OK ' if res.passed else 'OUT'}] {test.name:<40} {res.detail}\n        expected: {test.expect}", flush=True)
+        ok = report(name, results, prefix="brain", figure=not a.no_figure, extra_lines=extra)
+        any_fail |= not ok
+    sys.exit(1 if any_fail else 0)
+
+
+if __name__ == "__main__":
+    main()
