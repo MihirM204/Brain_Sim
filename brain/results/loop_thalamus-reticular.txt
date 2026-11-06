@@ -1,0 +1,4 @@
+thalamus-reticular
+  [OK ] spindle when drive is withdrawn          after the reticular volley: relay rhythm at 8.67 Hz (peak/mean power 11.0), 920 ms of oscillation, relay burst fraction 0.51; relay 0.0 Hz before
+        expected: relay-reticular rhythm 7-14 Hz for >= 300 ms after a reticular volley; relay bursting
+  thalamus-reticular: PASS

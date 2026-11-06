@@ -1,0 +1,6 @@
+olive-cerebellum-deep_nuclei
+  [OK ] Purkinje simple and complex spikes       Purkinje 44 Hz simple spikes (CV 0.39); complex spikes 0.96 Hz, 3.48 spikelets each, then 0.85 spikes in 62 ms (normal 2.75)
+        expected: 30-100 Hz simple spikes; complex spikes 0.3-3 Hz with >= 2 spikelets and a pause
+  [OK ] deep nuclei suppressed by Purkinje volley, then rebound deep nuclear 21 Hz before, 0 Hz during the Purkinje volley (Purkinje 42 -> 86 Hz), 31 Hz in the 200 ms after
+        expected: 5-60 Hz; Purkinje > 1.3x during the volley; deep nuclei < 0.6x; rebound > 1.2x the suppressed rate
+  olive-cerebellum-deep_nuclei: PASS

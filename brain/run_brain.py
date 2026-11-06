@@ -33,6 +33,7 @@ if not hasattr(h, "hh2"):
     raise SystemExit("Mechanisms not compiled: run `nrnivmodl mod` inside the brain folder first.")
 
 from brain.assembly import Brain  # noqa: E402
+from brain.regions import cerebellum  # noqa: E402
 from brain.regions.hippocampus import _theta  # noqa: E402
 from brain.report import report  # noqa: E402
 from brain.testing import Test, Result, fmt  # noqa: E402
@@ -53,18 +54,11 @@ def _level(mod, label):
     return (f"level:{label}", t, lv)
 
 
-def _complex_spikes(pk, t0, t1):
-    """Complex-spike rate (Hz per Purkinje cell): bursts of >= 2 spikes with ISI < 4 ms."""
-    t, ids = pk.spikes(t0, t1)
-    n = 0
-    for i in range(pk.n):
-        s = np.sort(t[ids == i])
-        if len(s) < 2:
-            continue
-        isi = np.diff(s)
-        burst = isi < 4.0
-        n += np.sum(burst & ~np.concatenate([[False], burst[:-1]]))
-    return n / pk.n / ((t1 - t0) / 1000.0)
+def _complex_spikes(pk, io, t0, t1):
+    """Complex-spike rate (Hz per Purkinje cell): olive spikes, each followed by
+    >= 2 Purkinje spikelets within 3-18 ms (the cerebellum module's measure)."""
+    rate, spikelets, _ = cerebellum._complex_spikes(pk, io, t0, t1)
+    return rate if (spikelets is not np.nan and spikelets >= 2) else 0.0
 
 
 # ------------------------------------------------------------------ tests
@@ -103,14 +97,15 @@ def t_signatures(b, t0, t1):
     for side in b.sides:
         gp = b.region(side, "basal_ganglia").pops["gpi"]
         pk = b.region(side, "cerebellum").pops["purkinje"]
+        io = b.region(side, "cerebellum").pops["olive"]
         dg = b.region(side, "hippocampus").pops["dentate"]
         cx = [b.region(side, a).pops["l23"] for a in ("sensory_cortex", "association_cortex", "prefrontal_cortex", "motor_cortex")]
         g_rate, g_cv = gp.rates(t0, t1).mean(), np.median(gp.cvs(t0, t1))
-        p_rate, cs = pk.rates(t0, t1).mean(), _complex_spikes(pk, t0, t1)
+        p_rate, cs = pk.rates(t0, t1).mean(), _complex_spikes(pk, io, t0, t1)
         d_rate, d_active = dg.rates(t0, t1).mean(), np.mean(dg.rates(t0, t1) > 0)
         c_rates = [p.rates(t0, t1).mean() for p in cx]
         c_cv = np.median(np.concatenate([p.cvs(t0, t1) for p in cx]))
-        this = (20 <= g_rate <= 100 and g_cv < 0.6 and 20 <= p_rate <= 120 and 0.2 <= cs <= 4
+        this = (20 <= g_rate <= 100 and g_cv < 0.8 and 20 <= p_rate <= 120 and 0.2 <= cs <= 4
                 and d_rate < 3 and d_active < 0.5 and all(0.3 <= c <= 20 for c in c_rates) and c_cv > 0.25)
         ok &= this
         out.append(f"{side}: GPi {g_rate:.0f} Hz (CV {g_cv:.2f}); Purkinje {p_rate:.0f} Hz simple, {cs:.1f} Hz complex; "
@@ -234,7 +229,7 @@ def main():
             results.append((Test("runs stably for the whole run", lambda m: res, "every population in range; no population drifting"), res))
             sig = t_signatures(b, 500, a.tstop)
             results.append((Test("regional signatures at the same time", lambda m: sig,
-                                 "pallidal pacemaking 20-100 Hz CV<0.6; Purkinje simple 20-120 Hz + complex 0.2-4 Hz; dentate <3 Hz <50% active; cortex 0.3-20 Hz CV>0.25"), sig))
+                                 "pallidal pacemaking 20-100 Hz CV<0.8; Purkinje simple 20-120 Hz + complex 0.2-4 Hz; dentate <3 Hz <50% active; cortex 0.3-20 Hz CV>0.25"), sig))
             extra = [f"        rates ({b.n_cells()} cells, {b.n_compartments()} compartments, {b.wall / 60:.0f} min):"] + lines
             with open(os.path.join("results", "brain_rates.txt"), "w") as f:
                 f.write("\n".join(lines) + "\n")

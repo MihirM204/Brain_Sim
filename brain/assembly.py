@@ -90,7 +90,7 @@ class Brain:
                 r.name, r.side, r.module = f"{side}.{m}", side, m
                 self.regions[(side, m)] = r
         # wire
-        want = set(loops) if loops else set(connectome.LOOPS)
+        want = set(connectome.LOOPS) if loops is None else set(loops)   # [] = no pathways at all
         for p in connectome.PATHWAYS:
             if p.loop not in want:
                 continue

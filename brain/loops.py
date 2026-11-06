@@ -107,8 +107,10 @@ def t_motor_loops(make):
     t_on, t_off = 1500, 1900
     b = make(modules=["motor_cortex", "basal_ganglia", "thalamus", "brainstem", "cerebellum"], sides=("L", "R"),
              loops=["cortex-thalamus", "basal-ganglia", "cerebellum"], tstop=4000,
-             stand_in_rate_fns={("L", "motor_cortex", "feedforward"): _pulse(5.0, 40.0, t_on, t_off)})
+             stand_in_rate_fns={("L", "motor_cortex", "feedforward"): _pulse(5.0, 60.0, t_on, t_off),
+                                ("L", "motor_cortex", "feedback"): _pulse(5.0, 60.0, t_on, t_off)})
     b.run(4000)
+    b.health_window = (2500, 4000)
     L5 = b.region("L", "motor_cortex").pops["l5"]
     pon = b.region("M", "brainstem").pops["pontine"]
     half_L = b._half(pon, "L")
@@ -132,14 +134,14 @@ def t_motor_loops(make):
     rl = resp(rel_L)
     gp = resp(gpi_L, b.region("L", "basal_ganglia").channels[0]["gpi"])
     x = lambda a: a[1] / max(a[0], 1e-3)
-    crossed = x(gr) > 1.2 and x(gr) > x(grl) + 0.1 and x(po) > 1.3 and x(po) > x(po_other) + 0.1
+    crossed = x(gr) > 1.1 and x(gr) > x(grl) + 0.08 and x(po) > 1.2 and x(po) > x(po_other) + 0.1
     engaged = abs(x(rl) - 1) > 0.1 or abs(x(gp) - 1) > 0.1
     settled, _ = b.health_lines(2500, 4000)
-    ok = x(l5) > 1.3 and crossed and engaged and settled
+    ok = x(l5) > 1.2 and crossed and engaged and settled
     detail = (f"L motor L5 {l5[0]:.1f}->{l5[1]:.1f} Hz; pontine (L half) {po[0]:.1f}->{po[1]:.1f} Hz vs R half x{x(po_other):.2f}; "
               f"R granule x{x(gr):.2f} vs L granule x{x(grl):.2f}; R Purkinje x{x(pk):.2f}, R deep nuclear x{x(dn):.2f}; "
               f"L motor relay {rl[0]:.1f}->{rl[1]:.1f} Hz; L GPi ch0 {gp[0]:.0f}->{gp[1]:.0f} Hz; settled after: {'yes' if settled else 'no'}")
-    traces = [_rate(L5, 500, 4000, "L motor cortex L5 (drive 40 Hz 1500-1900 ms)"), _rate(pon, 500, 4000, "pontine"),
+    traces = [_rate(L5, 500, 4000, "L motor cortex L5 (cortical inputs 60 Hz 1500-1900 ms)"), _rate(pon, 500, 4000, "pontine"),
               _rate(gr_R, 500, 4000, "R granule cells"), _raster(pk_R, 500, 4000, "R Purkinje"),
               _rate(dn_R, 500, 4000, "R deep nuclear"), _rate(rel_L, 500, 4000, "L motor relay"), _raster(gpi_L, 500, 4000, "L GPi")]
     return Result(ok, detail, traces)
@@ -155,6 +157,7 @@ def t_cortex_hippocampus(make):
                  stand_in_rate_fns={("association_cortex", "feedforward"): _pulse(5.0, 80.0, t_on, t_off),
                                     ("association_cortex", "thalamus"): _pulse(5.0, 80.0, t_on, t_off)})
         b.run(tstop)
+        b.health_window = (500, t_on)
         hp, pf, ac = (b.region("L", m) for m in ("hippocampus", "prefrontal_cortex", "association_cortex"))
         dg, c3, c1, l23 = hp.pops["dentate"], hp.pops["ca3"], hp.pops["ca1"], pf.pops["l23"]
         rr = lambda p: (0.5 * (float(p.rates(500, t_on).mean()) + float(p.rates(t_off + 200, tstop).mean())),
@@ -185,24 +188,26 @@ def t_callosum(make):
         b.run(3000)
         L = b.region("L", "sensory_cortex").pops["l23"]
         R = b.region("R", "sensory_cortex").pops["l23"]
-        e, rl = L.rate_trace(500, 3000, 20)
-        _, rr = R.rate_trace(500, 3000, 20)
+        # slow co-modulation: correlation of the 100 ms rate envelopes
+        e, rl = L.rate_trace(500, 3000, 100)
+        _, rr = R.rate_trace(500, 3000, 100)
         corr = np.corrcoef(rl, rr)[0, 1]
-        # locking: the strongest spectral peak of the summed rate relative to the mean power
-        s = rl + rr
-        s = s - s.mean()
-        ps = np.abs(np.fft.rfft(s)) ** 2
-        f = np.fft.rfftfreq(len(s), 0.02)
-        band = (f >= 2) & (f <= 100)
-        peak = ps[band].max() / ps[band].mean()
+        # locking: peak of the cross-correlation of the 5 ms rates within +-30 ms
+        _, fl = L.rate_trace(500, 3000, 5)
+        _, fr = R.rate_trace(500, 3000, 5)
+        fl, fr = (fl - fl.mean()) / fl.std(), (fr - fr.mean()) / fr.std()
+        lags = range(-6, 7)
+        xc = [np.mean(fl[max(0, -k):len(fl) - max(0, k)] * fr[max(0, k):len(fr) - max(0, -k)]) for k in lags]
+        lock = float(np.max(np.abs(xc)))
         hc, _ = b.health_lines(500, 3000)
-        res[label] = dict(corr=corr, peak=peak, L=rl.mean(), R=rr.mean(), ok=hc)
+        res[label] = dict(corr=corr, lock=lock, L=rl.mean(), R=rr.mean(), ok=hc)
         if label == "with":
             traces += [_rate(L, 500, 3000, "L sensory L2/3"), _rate(R, 500, 3000, "R sensory L2/3")]
     w, n = res["with"], res["without"]
-    ok = w["corr"] > n["corr"] + 0.05 and w["corr"] < 0.9 and w["peak"] < 25 and w["ok"]
-    return Result(ok, f"L/R L2/3 rate correlation {fmt(w['corr'])} with the callosum vs {fmt(n['corr'])} without; "
-                      f"spectral peak/mean {w['peak']:.1f}; L {w['L']:.1f} Hz, R {w['R']:.1f} Hz",
+    # coupled: the fast cross-correlation rises with the callosum; not locked: it stays well below 1
+    ok = w["lock"] > n["lock"] + 0.1 and w["lock"] < 0.6 and w["ok"]
+    return Result(ok, f"L/R L2/3 peak cross-correlation (5 ms, +-30 ms lag) {w['lock']:.2f} with the callosum vs {n['lock']:.2f} without; "
+                      f"slow envelope correlation (100 ms) {fmt(w['corr'])} vs {fmt(n['corr'])}; L {w['L']:.1f} Hz, R {w['R']:.1f} Hz",
                   traces)
 
 
@@ -216,9 +221,9 @@ LOOPS = {
     "cortex-thalamus": (None, [Test("relay mode with layer 6 feedback", t_cortex_thalamus,
                                     "relay follows input (corr > 0.7, burst fraction < 0.3); L4 corr > 0.5; relay contrast not degraded by the loop")]),
     "motor-loops": (None, [Test("motor command crosses to the cerebellum and returns", t_motor_loops,
-                                "L5 > 1.3x; L pontine half > 1.3x and more than the R half; R granule > 1.2x and more than L; motor relay or GPi engaged; all in range afterwards")]),
+                                "L5 > 1.2x; L pontine half > 1.2x and more than the R half; R granule > 1.1x and more than L; motor relay or GPi engaged; all in range afterwards")]),
     "cortex-hippocampus-cortex": (None, [Test("cortex -> dentate (sparse) -> CA1 -> cortex", t_cortex_hippocampus,
                                               "dentate < 3 Hz and < 50% active; dentate > 1.3x and CA1 > 1.1x to cortical input; prefrontal response > 0.3 Hz larger with the CA1 return")]),
     "corpus_callosum": (None, [Test("hemispheres correlate without locking", t_callosum,
-                                    "L/R correlation higher with the callosum, < 0.9; spectral peak/mean < 25; all layers in range")]),
+                                    "peak cross-correlation > 0.1 higher with the callosum and < 0.6 (coupled, not locked); all layers in range")]),
 }

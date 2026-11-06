@@ -48,11 +48,12 @@ def run_one(name, threads, figure=True, verbose=True):
             print(f"  [{'OK ' if res.passed else 'OUT'}] {test.name:<40} {res.detail}\n        expected: {test.expect}", flush=True)
         if "brain" in last:
             b = last["brain"]
-            ok, lines = b.health_lines(500, b.tstop)
+            t0, t1 = getattr(b, "health_window", (500, b.tstop))   # tests set this to exclude their stimulus
+            ok, lines = b.health_lines(t0, t1)
             hres = Result(ok, "every population inside its physiological range" if ok else
                           "out of range: " + ", ".join(ln.split()[1] for ln in lines if ln.strip().startswith("OUT")), [])
             results.append((Test("health of every region (last assembly)", lambda m: hres, "rates in range, no runaway"), hres))
-            extra += [f"        health of the last assembly ({b.n_cells()} cells, {b.n_compartments()} compartments, {b.wall:.0f} s):"] + lines
+            extra += [f"        health of the last assembly ({b.n_cells()} cells, {b.n_compartments()} compartments, {b.wall:.0f} s; {t0:.0f}-{t1:.0f} ms):"] + lines
             if verbose:
                 print("\n".join(extra[-len(lines) - 1:]), flush=True)
     return report(name, results, prefix="loop", figure=figure, verbose=verbose, extra_lines=extra)
