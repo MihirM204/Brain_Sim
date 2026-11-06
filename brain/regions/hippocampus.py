@@ -33,6 +33,7 @@ from brain.testing import Test, Result, fmt
 ACH_AMP = 0.1      # nA on CA3 cells at full cholinergic drive
 THETA_HZ = 6.0      # septal pacemaker frequency
 DENTATE_BIAS_SD = 0.03   # nA: spread of granule-cell excitability
+DG_ACH = 0.15            # cholinergic depolarisation of granule cells, as a fraction of ACH_AMP
 
 
 def build(threads=None, seed=None, tstop=3000.0, ec_rate_fn=None, acetylcholine=0.0, generated=True):
@@ -83,7 +84,7 @@ def build(threads=None, seed=None, tstop=3000.0, ec_rate_fn=None, acetylcholine=
     # acetylcholine: depolarises pyramidal and basket cells (muscarinic
     # closure of K currents), which makes the CA3-basket loop oscillate
     r.ach_clamps = []          # (clamp, amplitude at acetylcholine = 1)
-    for p, amp in ((c3, ACH_AMP), (c1, 0.6 * ACH_AMP), (bk, 0.4 * ACH_AMP), (bk1, 0.4 * ACH_AMP), (dg, 0.6 * ACH_AMP)):
+    for p, amp in ((c3, ACH_AMP), (c1, 0.4 * ACH_AMP), (bk, 0.4 * ACH_AMP), (bk1, 0.4 * ACH_AMP), (dg, DG_ACH * ACH_AMP)):
         for c in p.cells:
             ic = h.IClamp(c.soma(0.5))
             a1 = amp * (1 + 0.2 * r.rng.standard_normal())
