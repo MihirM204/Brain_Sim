@@ -185,24 +185,28 @@ def t_sleep(make, tstop=4000):
                    _raster(rel[0], 500, tstop, "L sensory relay")])
 
 
-def t_parkinson(make, tstop=4000):
-    """Silence the dopamine cells for the second half."""
+def t_parkinson(make, tstop=5000):
+    """Silence the dopamine cells from 1500 ms; the level (smoothed over 500 ms)
+    is gone by about 3000 ms, so the second window is 3000 ms to the end."""
     b = make(tstop=tstop)
     bs = b.region("M", "brainstem")
     for c in bs.pops["dopamine"].cells:
         ic = h.IClamp(c.soma(0.5))
-        ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, -0.2
+        ic.delay, ic.dur, ic.amp = 1500, 1e9, -0.3
         c.attach(ic)
     b.run(tstop)
-    t0a, t1a, t0b, t1b = 500, tstop / 2, tstop / 2 + 500, tstop
+    t0a, t1a, t0b, t1b = 500, 1500, 3000, tstop
     lv = bs.mods["dopamine"].level
     gpi = [b.region(s, "basal_ganglia").pops["gpi"] for s in b.sides]
+    d2 = [b.region(s, "basal_ganglia").pops["msn_d2"] for s in b.sides]
     rel = [b.region(s, "thalamus").pops["motor_relay"] for s in b.sides]
-    g_a, g_b = (np.mean([p.rates(t0a, t1a).mean() for p in gpi]), np.mean([p.rates(t0b, t1b).mean() for p in gpi]))
-    r_a, r_b = (np.mean([p.rates(t0a, t1a).mean() for p in rel]), np.mean([p.rates(t0b, t1b).mean() for p in rel]))
+    m = lambda pops, t0, t1: float(np.mean([p.rates(t0, t1).mean() for p in pops]))
+    g_a, g_b = m(gpi, t0a, t1a), m(gpi, t0b, t1b)
+    r_a, r_b = m(rel, t0a, t1a), m(rel, t0b, t1b)
+    d_a, d_b = m(d2, t0a, t1a), m(d2, t0b, t1b)
     ok = lv < 0.3 and g_b > 1.08 * g_a and r_b < 0.9 * r_a
-    return Result(ok, f"dopamine level {lv:.2f} in the second half; GPi {g_a:.0f} -> {g_b:.0f} Hz; motor relay {r_a:.1f} -> {r_b:.1f} Hz",
-                  [_level(bs.mods["dopamine"], "dopamine"), _raster(gpi[0], 500, tstop, "L GPi"), _rate(rel[0], 500, tstop, "L motor relay")])
+    return Result(ok, f"dopamine level {lv:.2f} at the end; D2 MSNs {d_a:.1f} -> {d_b:.1f} Hz; GPi {g_a:.0f} -> {g_b:.0f} Hz; motor relay {r_a:.1f} -> {r_b:.1f} Hz",
+                  [_level(bs.mods["dopamine"], "dopamine"), _raster(gpi[0], 500, tstop, "L GPi"), _rate(rel[0], 500, tstop, "L motor relay", 50)])
 
 
 from brain.regions.thalamus import _burst_fraction  # noqa: E402
@@ -238,7 +242,7 @@ def main():
             expect = {"acetylcholine": "acetylcholine level > 1.3; CA1 theta ratio up > 1.3x; cortex not less responsive",
                       "sleep": "level < 0.5; cortex more synchronous or relay spindle power up; relay bursting up",
                       "parkinson": "dopamine level < 0.3; GPi up > 8%; motor relay down > 10%"}[name]
-            res = fn(make, tstop=min(a.tstop, 4000.0) if a.tstop < 4000 else 4000.0)
+            res = fn(make)
             results.append((Test(name, lambda m: res, expect), res))
         for test, res in results:
             print(f"  [{'OK ' if res.passed else 'OUT'}] {test.name:<40} {res.detail}\n        expected: {test.expect}", flush=True)

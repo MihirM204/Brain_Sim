@@ -24,7 +24,7 @@ doc, built in the four phases the doc lays out:
 | 2 modules | 9/9 pass their signature tests and health checks |
 | 3 loops | 7/7 pass (basal ganglia-thalamus, cortex-thalamus, motor loops crossing the midline, cortex-hippocampus-cortex, corpus callosum, plus the two inside-module loops) |
 | 4 whole brain | 10 s stability run PASS: 11,460 cells / 237,200 compartments, every population in range, no drift; signatures at the same time (GPi 60 Hz pacemaking, Purkinje 40 Hz simple + 1 Hz complex spikes, dentate 1.3 Hz with 40% of cells active, cortex 16-19 Hz) |
-| 4 neuromodulators | acetylcholine / sleep / Parkinson runs: written, not yet verified |
+| 4 neuromodulators | all three PASS: more acetylcholine -> stronger CA1 theta (ratio 4.1 -> 5.6) and a more responsive cortex; silencing noradrenaline + acetylcholine -> relay bursting (0.02 -> 0.54) and spindle-band power x3.6; silencing dopamine -> D2 cells 5 -> 12 Hz, GPi 60 -> 69 Hz and synchronous, motor relay 13 -> 9 Hz |
 
 Measured on a 10-core M-series Mac: a module takes 1-3 min per simulated
 second alone; the whole brain about 5-6 min per simulated second (10 s in

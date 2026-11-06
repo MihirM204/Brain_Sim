@@ -32,9 +32,9 @@ from brain.regions.base import Region
 from brain.testing import Test, Result, fmt
 
 N_CHANNELS = 3
-D1_GAIN = lambda da: 0.6 + 0.4 * da          # dopamine boosts cortex->D1 ...
-D2_GAIN = lambda da: 1.4 - 0.4 * da          # ... and damps cortex->D2
-D2_BIAS = lambda da: 0.18 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
+D1_GAIN = lambda da: 0.5 + 0.5 * da          # dopamine boosts cortex->D1 ...
+D2_GAIN = lambda da: 1.6 - 0.6 * da          # ... and damps cortex->D2
+D2_BIAS = lambda da: 0.25 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
 
 
 def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True):

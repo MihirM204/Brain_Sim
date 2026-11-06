@@ -34,7 +34,7 @@ INH_B_AROUSAL = 0.85         # the slow (GABA-B) inhibition is almost shut off w
 RELAY_AROUSAL_BIAS = 0.055
 RELAY_NOISE_RATE, RELAY_NOISE_W = 40.0, 0.0025   # background input to relay cells; scaled by NOISE_FLOOR + (1 - NOISE_FLOOR) * arousal
 NOISE_FLOOR = 0.1
-GPI_W, GPI_K = 0.0006, 6     # basal-ganglia output onto motor / mediodorsal relay cells (calibrated in the loop test)
+GPI_W, GPI_K = 0.001, 6      # basal-ganglia output onto motor / mediodorsal relay cells (calibrated in the loop test)
 
 
 def build(threads=None, seed=None, tstop=3000.0, cortex_rate=8.0, sensory_rate_fn=None,
