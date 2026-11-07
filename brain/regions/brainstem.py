@@ -117,7 +117,7 @@ def t_dopamine_signal(build):
     before = level[(t > 1000) & (t < 1500)].mean()
     during = level[(t > 2000) & (t < 2500)].max()
     after = level[(t > 3700)].mean()
-    ok = 0.6 < before < 1.4 and during > 1.5 and after < 1.4
+    ok = 0.6 < before < 1.3 and during > 1.4 and after < 1.3
     p = r.pops["dopamine"]
     ts, ids = p.spikes(500, 4000)
     return Result(ok, f"dopamine level {fmt(before)} before, peak {fmt(during)} under prefrontal drive, {fmt(after)} after",
@@ -127,5 +127,5 @@ def t_dopamine_signal(build):
 TESTS = [
     Test("modulator groups pacemake", t_pacemaking, "each group 1-5 Hz, ISI CV < 1.0, < 20% silent"),
     Test("pontine cells relay motor cortex", t_pontine_relay, "3-60 Hz; correlation with input pattern > 0.8"),
-    Test("dopamine signal follows drive", t_dopamine_signal, "level ~1 at rest, > 1.5 under drive, back below 1.4 after"),
+    Test("dopamine signal follows drive", t_dopamine_signal, "level ~1 at rest, > 1.4 under drive, back below 1.3 after"),
 ]

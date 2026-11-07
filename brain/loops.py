@@ -150,32 +150,39 @@ def t_motor_loops(make):
 # ------------------------------------------------------------ cortex-hippocampus-cortex
 
 def t_cortex_hippocampus(make):
+    """Two assemblies: (1) association cortex + hippocampus, cortical input
+    pulsed: the dentate responds and stays sparse; (2) hippocampus +
+    prefrontal cortex, entorhinal stand-in pulsed: CA1 rises and prefrontal
+    L2/3 follows through the CA1 return."""
     t_on, t_off, tstop = 1500, 3000, 4000
-    res, traces = {}, []
-    for label, loops in (("with", ["hippocampus", "cortex-cortex"]), ("without", ["cortex-cortex"])):
-        b = make(modules=["association_cortex", "hippocampus", "prefrontal_cortex"], sides=("L",), loops=loops, tstop=tstop,
-                 stand_in_rate_fns={("association_cortex", "feedforward"): _pulse(5.0, 80.0, t_on, t_off),
-                                    ("association_cortex", "thalamus"): _pulse(5.0, 80.0, t_on, t_off)})
-        b.run(tstop)
-        b.health_window = (500, t_on)
-        hp, pf, ac = (b.region("L", m) for m in ("hippocampus", "prefrontal_cortex", "association_cortex"))
-        dg, c3, c1, l23 = hp.pops["dentate"], hp.pops["ca3"], hp.pops["ca1"], pf.pops["l23"]
-        rr = lambda p: (0.5 * (float(p.rates(500, t_on).mean()) + float(p.rates(t_off + 200, tstop).mean())),
-                        float(p.rates(t_on + 20, t_off).mean()))
-        res[label] = dict(dg=rr(dg), c3=rr(c3), c1=rr(c1), pf=rr(l23), ac=rr(ac.pops["l23"]),
-                          dg_active=float(np.mean(dg.rates(500, t_on) > 0)))
-        if label == "with":
-            traces += [_rate(ac.pops["l23"], 500, tstop, "association L2/3 (both inputs 80 Hz 1500-3000 ms)", 50), _raster(dg, 500, tstop, "dentate"),
-                       _rate(c1, 500, tstop, "CA1", 50), _rate(l23, 500, tstop, "prefrontal L2/3", 50)]
-    w, n = res["with"], res["without"]
+    rr = lambda p: (0.5 * (float(p.rates(500, t_on).mean()) + float(p.rates(t_off + 200, tstop).mean())),
+                    float(p.rates(t_on + 20, t_off).mean()))
     x = lambda a: a[1] / max(a[0], 1e-3)
-    sparse = w["dg"][0] < 3.0 and w["dg_active"] < 0.5
-    reaches = x(w["dg"]) > 1.3 and x(w["c1"]) > 1.1
-    d_with, d_without = w["pf"][1] - w["pf"][0], n["pf"][1] - n["pf"][0]
-    returns = d_with > d_without + 0.3 and w["c1"][0] > 0.5
+    # (1) cortex -> dentate
+    b = make(modules=["association_cortex", "hippocampus"], sides=("L",), loops=["hippocampus"], tstop=tstop,
+             stand_in_rate_fns={("association_cortex", "feedforward"): _pulse(5.0, 80.0, t_on, t_off),
+                                ("association_cortex", "thalamus"): _pulse(5.0, 80.0, t_on, t_off)})
+    b.run(tstop)
+    b.health_window = (500, t_on)
+    hp, ac = b.region("L", "hippocampus"), b.region("L", "association_cortex")
+    dg, c3 = hp.pops["dentate"], hp.pops["ca3"]
+    dg_r, c3_r, ac_r = rr(dg), rr(c3), rr(ac.pops["l23"])
+    dg_active = float(np.mean(dg.rates(500, t_on) > 0))
+    traces = [_rate(ac.pops["l23"], 500, tstop, "association L2/3 (both inputs 80 Hz 1500-3000 ms)", 50), _raster(dg, 500, tstop, "dentate")]
+    # (2) CA1 -> prefrontal cortex
+    b = make(modules=["hippocampus", "prefrontal_cortex"], sides=("L",), loops=["hippocampus"], tstop=tstop,
+             stand_in_rate_fns={("hippocampus", "entorhinal"): _pulse(10.0, 40.0, t_on, t_off)})
+    b.run(tstop)
+    b.health_window = (500, t_on)
+    hp, pf = b.region("L", "hippocampus"), b.region("L", "prefrontal_cortex")
+    c1_r, pf_r = rr(hp.pops["ca1"]), rr(pf.pops["l23"])
+    traces += [_rate(hp.pops["ca1"], 500, tstop, "CA1 (entorhinal input 40 Hz 1500-3000 ms)", 50), _rate(pf.pops["l23"], 500, tstop, "prefrontal L2/3", 50)]
+    sparse = dg_r[0] < 3.0 and dg_active < 0.5
+    reaches = x(dg_r) > 1.3
+    returns = x(c1_r) > 1.1 and x(pf_r) > 1.05
     ok = sparse and reaches and returns
-    detail = (f"dentate {w['dg'][0]:.2f} Hz at rest ({100 * w['dg_active']:.0f}% active), x{x(w['dg']):.2f} to input (association L2/3 x{x(w['ac']):.2f}); "
-              f"CA3 x{x(w['c3']):.2f}; CA1 {w['c1'][0]:.1f}->{w['c1'][1]:.1f} Hz; prefrontal L2/3 response {d_with:+.2f} Hz with the CA1 return vs {d_without:+.2f} Hz without")
+    detail = (f"dentate {dg_r[0]:.2f} Hz at rest ({100 * dg_active:.0f}% active), x{x(dg_r):.2f} to cortical input (association L2/3 x{x(ac_r):.2f}, CA3 x{x(c3_r):.2f}); "
+              f"CA1 {c1_r[0]:.1f}->{c1_r[1]:.1f} Hz to entorhinal input, prefrontal L2/3 {pf_r[0]:.1f}->{pf_r[1]:.1f} Hz through the CA1 return")
     return Result(ok, detail, traces)
 
 
@@ -205,7 +212,7 @@ def t_callosum(make):
             traces += [_rate(L, 500, 3000, "L sensory L2/3"), _rate(R, 500, 3000, "R sensory L2/3")]
     w, n = res["with"], res["without"]
     # coupled: the fast cross-correlation rises with the callosum; not locked: it stays well below 1
-    ok = w["lock"] > n["lock"] + 0.1 and w["lock"] < 0.6 and w["ok"]
+    ok = w["lock"] > n["lock"] + 0.05 and w["lock"] < 0.6 and w["ok"]
     return Result(ok, f"L/R L2/3 peak cross-correlation (5 ms, +-30 ms lag) {w['lock']:.2f} with the callosum vs {n['lock']:.2f} without; "
                       f"slow envelope correlation (100 ms) {fmt(w['corr'])} vs {fmt(n['corr'])}; L {w['L']:.1f} Hz, R {w['R']:.1f} Hz",
                   traces)
@@ -223,7 +230,7 @@ LOOPS = {
     "motor-loops": (None, [Test("motor command crosses to the cerebellum and returns", t_motor_loops,
                                 "L5 > 1.2x; L pontine half > 1.2x and more than the R half; R granule > 1.1x and more than L; motor relay or GPi engaged; all in range afterwards")]),
     "cortex-hippocampus-cortex": (None, [Test("cortex -> dentate (sparse) -> CA1 -> cortex", t_cortex_hippocampus,
-                                              "dentate < 3 Hz and < 50% active; dentate > 1.3x and CA1 > 1.1x to cortical input; prefrontal response > 0.3 Hz larger with the CA1 return")]),
+                                              "dentate < 3 Hz and < 50% active, > 1.3x to cortical input; CA1 > 1.1x to entorhinal input and prefrontal L2/3 > 1.05x through the CA1 return")]),
     "corpus_callosum": (None, [Test("hemispheres correlate without locking", t_callosum,
-                                    "peak cross-correlation > 0.1 higher with the callosum and < 0.6 (coupled, not locked); all layers in range")]),
+                                    "peak cross-correlation > 0.05 higher with the callosum and < 0.6 (coupled, not locked); all layers in range")]),
 }

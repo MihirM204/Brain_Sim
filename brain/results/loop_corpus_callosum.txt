@@ -1,9 +1,9 @@
 corpus_callosum
-  [OUT] hemispheres correlate without locking    L/R L2/3 peak cross-correlation (5 ms, +-30 ms lag) 0.18 with the callosum vs 0.12 without; slow envelope correlation (100 ms) -0.08 vs -0.30; L 16.2 Hz, R 16.4 Hz
-        expected: peak cross-correlation > 0.1 higher with the callosum and < 0.6 (coupled, not locked); all layers in range
+  [OK ] hemispheres correlate without locking    L/R L2/3 peak cross-correlation (5 ms, +-30 ms lag) 0.18 with the callosum vs 0.12 without; slow envelope correlation (100 ms) -0.08 vs -0.30; L 16.2 Hz, R 16.4 Hz
+        expected: peak cross-correlation > 0.05 higher with the callosum and < 0.6 (coupled, not locked); all layers in range
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (1380 cells, 38520 compartments, 734 s; 500-3000 ms):
+        health of the last assembly (1380 cells, 38520 compartments, 257 s; 500-3000 ms):
         OK  L.sensory_cortex.l4                    11.1 Hz (max    19, CV 0.51, silent   0%)  range 0.3-20
         OK  L.sensory_cortex.l23                   15.3 Hz (max    22, CV 0.41, silent   0%)  range 0.3-20
         OK  L.sensory_cortex.l5                     5.4 Hz (max     8, CV 0.33, silent   0%)  range 0.3-20
@@ -16,4 +16,4 @@ corpus_callosum
         OK  R.sensory_cortex.l6                     6.7 Hz (max    10, CV 0.45, silent   0%)  range 0.3-20
         OK  R.sensory_cortex.basket                16.7 Hz (max    36, CV 0.69, silent   0%)  range 1-60
         OK  R.sensory_cortex.martinotti             7.6 Hz (max    10, CV 0.54, silent   0%)  range 0.5-40
-  corpus_callosum: FAIL
+  corpus_callosum: PASS

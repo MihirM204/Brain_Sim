@@ -1,23 +1,17 @@
 cortex-hippocampus-cortex
-  [OUT] cortex -> dentate (sparse) -> CA1 -> cortex dentate 0.57 Hz at rest (18% active), x1.40 to input (association L2/3 x1.54); CA3 x1.04; CA1 11.3->11.2 Hz; prefrontal L2/3 response +0.55 Hz with the CA1 return vs +1.14 Hz without
-        expected: dentate < 3 Hz and < 50% active; dentate > 1.3x and CA1 > 1.1x to cortical input; prefrontal response > 0.3 Hz larger with the CA1 return
+  [OK ] cortex -> dentate (sparse) -> CA1 -> cortex dentate 0.55 Hz at rest (18% active), x1.53 to cortical input (association L2/3 x1.53, CA3 x1.11); CA1 11.7->15.9 Hz to entorhinal input, prefrontal L2/3 19.3->20.5 Hz through the CA1 return
+        expected: dentate < 3 Hz and < 50% active, > 1.3x to cortical input; CA1 > 1.1x to entorhinal input and prefrontal L2/3 > 1.05x through the CA1 return
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (1945 cells, 52790 compartments, 1084 s; 500-1500 ms):
-        OK  L.association_cortex.l4                11.8 Hz (max    18, CV 0.45, silent   0%)  range 0.3-20
-        OK  L.association_cortex.l23               15.5 Hz (max    23, CV 0.39, silent   0%)  range 0.3-20
-        OK  L.association_cortex.l5                 5.4 Hz (max     8, CV 0.24, silent   0%)  range 0.3-20
-        OK  L.association_cortex.l6                 6.8 Hz (max    11, CV 0.38, silent   1%)  range 0.3-20
-        OK  L.association_cortex.basket            16.8 Hz (max    32, CV 0.60, silent   0%)  range 1-60
-        OK  L.association_cortex.martinotti         7.6 Hz (max    10, CV 0.48, silent   0%)  range 0.5-40
-        OK  L.hippocampus.dentate                   1.2 Hz (max     7, CV 0.13, silent  53%)  range 0.05-3
-        OK  L.hippocampus.ca3                       4.0 Hz (max     7, CV 0.26, silent   0%)  range 0.5-12
-        OK  L.hippocampus.ca1                      11.4 Hz (max    14, CV 0.38, silent   0%)  range 0.5-15
-        OK  L.hippocampus.basket                   14.4 Hz (max    23, CV 0.88, silent   0%)  range 2-60
-        OK  L.hippocampus.basket_ca1               12.7 Hz (max    17, CV 0.61, silent   0%)  range 2-60
-        OK  L.prefrontal_cortex.l23                14.3 Hz (max    23, CV 0.40, silent   0%)  range 0.3-20
-        OK  L.prefrontal_cortex.l5                  7.4 Hz (max    10, CV 0.25, silent   0%)  range 0.3-20
-        OK  L.prefrontal_cortex.l6                  8.1 Hz (max    12, CV 0.39, silent   0%)  range 0.3-20
-        OK  L.prefrontal_cortex.basket              7.9 Hz (max    23, CV 0.63, silent   1%)  range 1-60
-        OK  L.prefrontal_cortex.martinotti          7.6 Hz (max    12, CV 0.55, silent   0%)  range 0.5-40
-  cortex-hippocampus-cortex: FAIL
+        health of the last assembly (1370 cells, 35885 compartments, 369 s; 500-1500 ms):
+        OK  L.hippocampus.dentate                   1.1 Hz (max     7, CV 0.16, silent  57%)  range 0.05-3
+        OK  L.hippocampus.ca3                       3.8 Hz (max     7, CV 0.20, silent   0%)  range 0.5-12
+        OK  L.hippocampus.ca1                      11.5 Hz (max    14, CV 0.39, silent   0%)  range 0.5-15
+        OK  L.hippocampus.basket                   15.2 Hz (max    20, CV 0.85, silent   0%)  range 2-60
+        OK  L.hippocampus.basket_ca1               13.6 Hz (max    19, CV 0.61, silent   0%)  range 2-60
+        OK  L.prefrontal_cortex.l23                19.1 Hz (max    25, CV 0.37, silent   0%)  range 0.3-20
+        OK  L.prefrontal_cortex.l5                  8.8 Hz (max    12, CV 0.26, silent   0%)  range 0.3-20
+        OK  L.prefrontal_cortex.l6                  6.8 Hz (max    11, CV 0.40, silent   0%)  range 0.3-20
+        OK  L.prefrontal_cortex.basket             16.7 Hz (max    27, CV 0.53, silent   0%)  range 1-60
+        OK  L.prefrontal_cortex.martinotti          7.0 Hz (max    11, CV 0.53, silent   0%)  range 0.5-40
+  cortex-hippocampus-cortex: PASS

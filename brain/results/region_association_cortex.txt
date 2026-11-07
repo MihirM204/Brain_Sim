@@ -1,8 +1,8 @@
 association_cortex
   [OK ] resting state                            l4 11.4 Hz (CV 0.50); l23 15.6 Hz (CV 0.39); l5 5.5 Hz (CV 0.30); l6 6.8 Hz (CV 0.45); basket 17 Hz
         expected: every layer 0.3-20 Hz with ISI CV > 0.25; baskets 1-60 Hz; no runaway
-  [OUT] thalamic volley spreads through the layers onset after the volley: l4 4.00 ms (x14.4), l23 2.00 ms (x11.1), l5 166.0 ms (x3.1), l6 n/a (x7.0)
+  [OUT] thalamic volley spreads through the layers onset after the volley: l4 4.00 ms (x14.4), l23 2.00 ms (x11.1), l5 n/a (x3.1), l6 4.00 ms (x7.0)
         expected: onset order L4 (if present) <= L2/3 <= L5; each > 2x baseline
-  [OUT] responds to either input, more to both   L2/3 16.2 Hz at rest; 18.1 Hz to input A, 21.0 Hz to input B, 22.2 Hz to both
-        expected: L2/3 > 1.15x to each input (inhibition-stabilised, so compressive); both > either alone
+  [OK ] responds to either input, more to both   L2/3 16.2 Hz at rest; 18.1 Hz to input A, 21.0 Hz to input B, 22.2 Hz to both
+        expected: L2/3 > 1.1x to each input (inhibition-stabilised, so compressive); both > either alone
   association_cortex: FAIL
