@@ -15,7 +15,9 @@ src_region / dst_region are module names ("motor_cortex", "thalamus", ...)
 resolved on the same side, or the other side when cross is True; the
 brainstem is a single midline group. `pre` / `post` are optional
 selectors: "ch0".."ch2" pick a basal-ganglia channel, "half" picks the
-half of the (shared) pontine group that serves this side.
+half of the (shared) pontine group that serves this side, "h0"/"h1" the
+first/second half of a population (the two motor channels: GPi channel
+0 -> motor relay half 0 -> motor cortex half 0, and 2 -> 1 -> 1).
 
 Loops (design doc, "Macro wiring"): cortex-thalamus, cortex-cortex, corpus
 callosum, basal ganglia, cerebellum, hippocampus, neuromodulators.
@@ -32,7 +34,8 @@ def P(loop, src_region, src_pop, dst_region, dst_port, scale=1.0, delay=None, cr
 PATHWAYS = [
     # ---- cortex-thalamus: relay cells to the cortex, layer 6 back ------------
     P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0),
-    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=0.35, delay=2.0),
+    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=0.35, delay=2.0, pre="h0", post="h0"),   # two motor channels:
+    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=0.35, delay=2.0, pre="h1", post="h1"),   # relay half -> cortex half
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "prefrontal_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "association_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_sensory", scale=0.6, delay=3.0),
@@ -57,12 +60,19 @@ PATHWAYS = [
     P("callosum", "prefrontal_cortex", "l23", "prefrontal_cortex", "callosal", scale=0.7, cross=True),
     P("callosum", "motor_cortex", "l23", "motor_cortex", "callosal", scale=0.7, cross=True),
     # ---- basal ganglia: layer 5 in, GPi out to the thalamus ------------------
-    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=1.5, delay=3.0, post="ch0"),
-    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=1.5, delay=3.0, post="ch1"),
-    P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=1.5, delay=3.0, post="ch2"),
+    # channels 0 and 2 are the two action channels (motor and prefrontal input,
+    # output to the two halves of the motor relay); channel 1 is the
+    # non-motor loop (prefrontal and association input, output to mediodorsal)
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch0", k=15),
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch2", k=15),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch0", k=15),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch2", k=15),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch1", k=15),
+    P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch1", k=15),
     P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
     P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
-    P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_motor", scale=1.0, delay=2.0, pre="ch0"),
+    P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_motor", scale=1.0, delay=2.0, pre="ch0", post="h0"),
+    P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_motor", scale=1.0, delay=2.0, pre="ch2", post="h1"),
     P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_mediodorsal", scale=1.0, delay=2.0, pre="ch1"),
     # ---- cerebellum: motor cortex -> pons -> opposite cerebellum -> back -----
     P("cerebellum", "motor_cortex", "l5", "brainstem", "motor_cortex", scale=1.0, delay=4.0, post="half"),

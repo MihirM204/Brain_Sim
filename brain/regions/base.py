@@ -102,6 +102,7 @@ class Region:
         self.keep = []           # NEURON objects that must stay alive
         self.n_syn = {}
         self.ncs = {}            # label -> NetCons, so pathways can be scaled during a run
+        self.nc_meta = {}        # label -> (pre_pop, pre_index, post_pop, post_index) per NetCon (connect only)
         self.inputs = {}
         self.callbacks = []      # called every chunk during run(t)
         self._next_gid = 0
@@ -180,6 +181,7 @@ class Region:
                 nc.delay = rng.uniform(*delay) if isinstance(delay, (tuple, list)) else delay
                 cell.attach(nc)
                 self.ncs.setdefault(label, []).append(nc)
+                self.nc_meta.setdefault(label, []).append((pre, int(i), post, j))
                 count += 1
         self.n_syn[label] = self.n_syn.get(label, 0) + count
         return count

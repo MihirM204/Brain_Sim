@@ -53,14 +53,16 @@ for _a in CORTEX:
 
 class Brain:
     def __init__(self, modules=None, sides=("L", "R"), loops=None, threads=None, seed=None, tstop=5000.0,
-                 sensory_rate_fn=None, build_opts=None, stand_in_rate_fns=None, verbose=True):
+                 sensory_rate_fn=None, build_opts=None, stand_in_rate_fns=None, verbose=True, sensory_trains=None):
         """modules: module names to include (default all). loops: names of
         connectome loops to wire (default all whose ends are present).
         sensory_rate_fn(t): rate of the generated sensory trains into the
         sensory thalamus (default 10 Hz). build_opts: {module: {kwargs}}.
         stand_in_rate_fns: {(module, port): rate_fn(t)} replaces the constant
         rate of that stand-in input (the way to inject a pattern into a
-        partial assembly); the key may also be (side, module, port)."""
+        partial assembly); the key may also be (side, module, port).
+        sensory_trains: explicit spike trains (list of arrays, ms) for the
+        sensory thalamus instead of sensory_rate_fn - the world of a task."""
         self.modules = list(modules or ALL_MODULES)
         self.sides = tuple(sides)
         self.tstop = tstop
@@ -84,9 +86,11 @@ class Brain:
                 if m in CORTEX:
                     kw["name"] = m
                 if m == "thalamus":
-                    kw["sensory_rate_fn"] = sensory_rate_fn
+                    kw["sensory_rate_fn"] = None if sensory_trains is not None else sensory_rate_fn
                 kw.update(opts.get(m, {}))
                 r = mod.build(**kw)
+                if m == "thalamus" and sensory_trains is not None:
+                    r.feed("sensory", [r.spike_source(np.asarray(t, dtype=float)) for t in sensory_trains])
                 r.name, r.side, r.module = f"{side}.{m}", side, m
                 self.regions[(side, m)] = r
         # wire
@@ -141,6 +145,8 @@ class Brain:
         pop = r.pops[pop_name]
         if sel == "half":
             return self._half(pop, side)
+        if sel in ("h0", "h1"):
+            return np.array_split(np.arange(pop.n), 2)[int(sel[1])]
         if sel.startswith("ch"):
             return r.channels[int(sel[2:])][pop_name]
         raise ValueError(sel)
@@ -152,6 +158,8 @@ class Brain:
             return None
         if sel == "half":
             return lambda pop: self._half(pop, side)
+        if sel in ("h0", "h1"):
+            return lambda pop: np.array_split(np.arange(pop.n), 2)[int(sel[1])]
         if sel.startswith("ch"):
             ch = int(sel[2:])
             return lambda pop: r.channels[ch][pop.name] if pop.name in r.channels[ch] else None

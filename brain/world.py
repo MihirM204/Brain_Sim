@@ -1,0 +1,163 @@
+"""
+The world of the behaviour phase: stimuli, a go cue, actions, rewards.
+
+The brain learns a task from experience, so the model is given a world
+rather than a program. The world is the sensory input to the sensory
+thalamus (two stimulus patterns and a go cue, as 100 generated spike
+trains), a readout of what the motor cortex does (which of its two
+halves fires at the go cue = action 1 or 2), and a reward that reaches
+the brainstem dopamine cells (a burst for a correct action, a dip for a
+wrong one), from which the striatum learns (plasticity.py).
+
+    task = Task(n_trials=20, delay=0.0, seed=1)
+    trains = task.sensory_trains()              # for Brain(sensory_trains=...)
+    ...
+    for trial in task.trials:                   # Trial(t0, stimulus, t_stim, t_go, t_resp, t_end)
+        b.run(trial.t_resp_end, t_start=True)   # run up to the end of the response window
+        action = task.read_action(b, trial)     # 1, 2 or 0 (no response)
+        task.reward(b, trial, action)           # dopamine burst or dip
+        ...
+
+Trial structure (ms, relative to t0):
+    0           stimulus on (A: trains 0-39 at STIM_HZ; B: trains 40-79), for STIM_MS
+    STIM_MS     stimulus off; delay (no input) for `delay` ms
+    t_go        go cue: trains 80-99 at GO_HZ for GO_MS
+    t_go..+RESP response window: the action is the motor-cortex half (layer 5)
+                with the higher rate, if it exceeds the other by RESP_RATIO
+    then        reward, inter-trial interval
+"""
+import numpy as np
+from neuron import h
+
+from brain.regions.base import Region
+
+N_TRAINS = 100
+STIM_TRAINS = {"A": range(0, 40), "B": range(40, 80)}
+GO_TRAINS = range(80, 100)
+BACKGROUND_HZ = 8.0       # all trains between events (the sensory world is never silent)
+STIM_HZ = 60.0
+STIM_MS = 300.0
+GO_HZ = 80.0
+GO_MS = 100.0
+RESP_MS = 250.0           # response window after the go cue
+RESP_RATIO = 1.15         # the winning half must exceed the other by this factor
+ITI_MS = 600.0            # inter-trial interval after the response window
+REWARD_MS = 200.0
+REWARD_AMP = 0.08         # nA onto each dopamine cell for a correct action (burst)
+PUNISH_AMP = -0.25        # nA for a wrong one (dip)
+MAPPING = {"A": 1, "B": 2}
+
+
+class Trial:
+    def __init__(self, index, t0, stimulus, delay):
+        self.index, self.t0, self.stimulus = index, t0, stimulus
+        self.t_stim_off = t0 + STIM_MS
+        self.t_go = self.t_stim_off + delay
+        self.t_resp_end = self.t_go + RESP_MS
+        self.t_end = self.t_resp_end + ITI_MS
+        self.correct = MAPPING[stimulus]
+        self.action = None
+        self.rates = None
+
+    def __repr__(self):
+        return f"Trial {self.index} {self.stimulus}->{self.correct}: action {self.action}"
+
+
+class Task:
+    def __init__(self, n_trials=20, delay=0.0, seed=1, t_first=1000.0, stimuli=None):
+        """delay: ms between stimulus off and the go cue (0 = no working memory needed).
+        stimuli: explicit sequence ('ABBA...'); default alternates pseudo-randomly."""
+        self.rng = np.random.default_rng(seed)
+        self.delay = delay
+        if stimuli is None:
+            seq = list("AB" * (n_trials // 2 + 1))
+            self.rng.shuffle(seq)
+            stimuli = "".join(seq[:n_trials])
+        self.trials = []
+        t = t_first
+        for i, s in enumerate(stimuli[:n_trials]):
+            tr = Trial(i, t, s, delay)
+            self.trials.append(tr)
+            t = tr.t_end
+        self.tstop = t + 200.0
+        self.clamps = []
+
+    # ------------------------------------------------------------ the world
+    def rate_fn(self, i):
+        """Rate (Hz) of sensory train i as a function of time."""
+        events = []
+        for tr in self.trials:
+            if i in STIM_TRAINS[tr.stimulus]:
+                events.append((tr.t0, tr.t_stim_off, STIM_HZ))
+            if i in GO_TRAINS:
+                events.append((tr.t_go, tr.t_go + GO_MS, GO_HZ))
+
+        def fn(t):
+            for a, b, r in events:
+                if a <= t < b:
+                    return r
+            return BACKGROUND_HZ
+        return fn
+
+    def sensory_trains(self):
+        return [Region.modulated_times(self.rng, self.rate_fn(i), 0, self.tstop) for i in range(N_TRAINS)]
+
+    # ------------------------------------------------------------ readout
+    @staticmethod
+    def motor_halves(b, side="L"):
+        l5 = b.region(side, "motor_cortex").pops["l5"]
+        return l5, np.array_split(np.arange(l5.n), 2)
+
+    def read_action(self, b, trial, side="L"):
+        l5, (h0, h1) = self.motor_halves(b, side)
+        r = l5.rates(trial.t_go, trial.t_resp_end)
+        r0, r1 = float(r[h0].mean()), float(r[h1].mean())
+        base = l5.rates(trial.t_go - 300.0, trial.t_go)
+        b0, b1 = float(base[h0].mean()), float(base[h1].mean())
+        trial.rates = (r0, r1, b0, b1)
+        # the action is the half whose response rises most above its own baseline
+        d0, d1 = r0 - b0, r1 - b1
+        if max(d0, d1) <= 0.3:
+            trial.action = 0
+        elif d0 >= RESP_RATIO * max(d1, 1e-3):
+            trial.action = 1
+        elif d1 >= RESP_RATIO * max(d0, 1e-3):
+            trial.action = 2
+        else:
+            trial.action = 0
+        return trial.action
+
+    # ------------------------------------------------------------ reward
+    def attach(self, b):
+        """One current clamp per dopamine cell, re-aimed at each outcome (made
+        once at build time, since adding point processes mid-run is costly)."""
+        bs = b.region("M", "brainstem")
+        self.clamps = []
+        for c in bs.pops["dopamine"].cells:
+            ic = h.IClamp(c.soma(0.5))
+            ic.delay, ic.dur, ic.amp = 0, 0, 0
+            c.attach(ic)
+            self.clamps.append(ic)
+
+    def reward(self, b, trial, action):
+        """Deliver the outcome to the dopamine cells: a burst for the correct
+        action, a dip for a wrong one, a small dip for no action."""
+        if not self.clamps:
+            self.attach(b)
+        if action == 0:
+            amp = PUNISH_AMP * 0.5
+        else:
+            amp = REWARD_AMP if action == trial.correct else PUNISH_AMP
+        for ic in self.clamps:
+            ic.delay, ic.dur, ic.amp = trial.t_resp_end, REWARD_MS, amp
+        trial.outcome = amp
+        return amp
+
+    # ------------------------------------------------------------ scoring
+    def score(self, trials=None):
+        trials = trials or self.trials
+        done = [t for t in trials if t.action is not None]
+        correct = sum(1 for t in done if t.action == t.correct)
+        acted = sum(1 for t in done if t.action != 0)
+        return dict(n=len(done), correct=correct, acted=acted,
+                    pct=100.0 * correct / max(len(done), 1), pct_of_acted=100.0 * correct / max(acted, 1))
