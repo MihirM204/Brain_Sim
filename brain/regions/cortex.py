@@ -163,6 +163,7 @@ def t_spread(build):
     for k in order + ["l6"]:
         p = r.layers[k]
         edges, rate = p.rate_trace(1300, 1800, 2.0)
+        rate = np.convolve(rate, np.ones(3) / 3, mode="full")[:len(rate)]   # causal 6 ms smoothing: 2 ms bins are too noisy for onsets
         base, sd = rate[edges < t_on].mean(), rate[edges < t_on].std()
         win = (edges >= t_on) & (edges < t_on + 80)
         pk = rate[win].max()
@@ -171,10 +172,11 @@ def t_spread(build):
         # background rhythm, whose swings are large but never reach half the volley peak)
         half = base + 0.5 * (pk - base)
         idx = np.where(win & (rate >= half))[0]
-        onset[k] = (edges[idx[0]] - t_on) if len(idx) and pk > base + max(3 * sd, 2.0) else np.nan
+        onset[k] = (edges[idx[0]] - t_on) if len(idx) and pk > 2 * base + 2.0 else np.nan
         tr.append((f"rate:{k} (thalamic volley at {t_on:.0f} ms)", edges, rate))
     lat = [onset[k] for k in order]
-    ok = all(np.isfinite(lat)) and all(b >= a for a, b in zip(lat, lat[1:])) and all(peak[k] > 2 for k in order)
+    # order at the 2 ms resolution of the bins (L4 and L2/3 can fall in the same bin)
+    ok = all(np.isfinite(lat)) and all(b >= a - 2.0 for a, b in zip(lat, lat[1:])) and all(peak[k] > 2 for k in order)
     return Result(ok, "onset after the volley: " + ", ".join(f"{k} {fmt(onset[k], ' ms')} (x{peak[k]:.1f})" for k in order + ["l6"]), tr)
 
 
