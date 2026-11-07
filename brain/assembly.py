@@ -30,7 +30,7 @@ MIDLINE = ("brainstem",)
 STAND_INS = {
     "thalamus": {"l6_sensory": (150, 8.0), "l6_motor": (150, 8.0), "l6_mediodorsal": (150, 8.0),
                  "l6_reticular": (150, 8.0), "gpi_motor": (60, 40.0), "gpi_mediodorsal": (60, 40.0),
-                 "cerebellar_motor": (16, 30.0), "l5_mediodorsal": (120, 15.0)},
+                 "cerebellar_motor": (16, 45.0), "l5_mediodorsal": (120, 20.0)},
     "basal_ganglia": {"cortex": (300, 4.0), "hyperdirect": (300, 4.0)},
     "cerebellum": {"mossy": (200, 25.0)},
     "brainstem": {"motor_cortex": (48, 10.0)},

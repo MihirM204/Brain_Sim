@@ -1,7 +1,7 @@
 hippocampus
   [OK ] sparse dentate, low-rate fields          dentate 1.15 Hz (36% of cells above 1 Hz); CA3 4.0 Hz; CA1 11.7 Hz; baskets 15 / 13 Hz
         expected: dentate < 3 Hz, < 50% of cells active; CA3/CA1 0.2-15 Hz; baskets 1-80 Hz
-  [OK ] theta under cholinergic drive            with acetylcholine: CA3 theta at 6.00 Hz (theta peak / mean power 24.8, CA3 7.8 Hz); without: theta-band peak 11.2 Hz (ratio 0.56)
+  [OK ] theta under cholinergic drive            with acetylcholine: CA3 theta at 6.00 Hz (theta peak / mean power 14.2, CA3 5.7 Hz); without: theta-band peak 11.2 Hz (ratio 0.56)
         expected: theta 4-10 Hz with theta-band power ratio > 5 and > 1.5x the no-ACh value; CA3 < 30 Hz
   [OK ] stronger input passes through to CA1     dentate 1.1 -> 4.1 Hz; ca3 3.8 -> 5.6 Hz; ca1 11.1 -> 14.5 Hz
         expected: dentate and CA3 > 1.3x, CA1 > 1.2x (compressive) during stronger entorhinal input
