@@ -1,8 +1,8 @@
 sensory_cortex
-  [OK ] resting state                            l4 11.8 Hz (CV 0.50); l23 15.9 Hz (CV 0.39); l5 5.5 Hz (CV 0.30); l6 6.5 Hz (CV 0.45); basket 16 Hz
+  [OK ] resting state                            l4 12.0 Hz (CV 0.59); l23 11.5 Hz (CV 0.51); l5 4.8 Hz (CV 0.43); l6 7.9 Hz (CV 0.53); basket 14 Hz
         expected: every layer 0.3-20 Hz with ISI CV > 0.25; baskets 1-60 Hz; no runaway
-  [OK ] thalamic volley spreads through the layers onset after the volley: l4 6.00 ms (x14.2), l23 8.00 ms (x11.3), l5 60.0 ms (x3.0), l6 8.00 ms (x14.4)
+  [OK ] thalamic volley spreads through the layers onset after the volley: l4 6.00 ms (x13.0), l23 8.00 ms (x15.0), l5 14.0 ms (x7.0), l6 10.0 ms (x5.7)
         expected: onset order L4 (if present) <= L2/3 <= L5; each > 2x baseline
-  [OK ] layer 5 in range                         L5 5.4 Hz
+  [OK ] layer 5 in range                         L5 4.9 Hz
         expected: 0.3-12 Hz
   sensory_cortex: PASS

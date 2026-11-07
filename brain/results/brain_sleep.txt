@@ -1,4 +1,4 @@
 sleep
-  [OK ] sleep                                    noradrenaline+acetylcholine level 0.06 in the second half; cortex synchrony 1.42 -> 1.28; relay spindle-band power 0.38 -> 1.38, relay burst fraction 0.02 -> 0.54
+  [OK ] sleep                                    noradrenaline+acetylcholine level 0.05 in the second half; cortex synchrony 0.75 -> 0.66; relay spindle-band power 0.78 -> 1.57, relay burst fraction 0.02 -> 0.46
         expected: level < 0.5; cortex more synchronous or relay spindle power up; relay bursting up
   sleep: PASS

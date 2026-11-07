@@ -16,15 +16,15 @@ doc, built in the four phases the doc lays out:
    brainstem, the stability run, the regional signatures and the
    neuromodulator manipulations.
 
-## Status (6 Nov 2026)
+## Status (7 Nov 2026)
 
 | phase | result |
 |---|---|
 | 1 cell library | 22/22 cells pass |
 | 2 modules | 9/9 pass their signature tests and health checks |
 | 3 loops | 7/7 pass (basal ganglia-thalamus, cortex-thalamus, motor loops crossing the midline, cortex-hippocampus-cortex, corpus callosum, plus the two inside-module loops) |
-| 4 whole brain | 10 s stability run PASS: 11,460 cells / 237,200 compartments, every population in range, no drift; signatures at the same time (GPi 60 Hz pacemaking, Purkinje 40 Hz simple + 1 Hz complex spikes, dentate 1.3 Hz with 40% of cells active, cortex 16-19 Hz) |
-| 4 neuromodulators | all three PASS: more acetylcholine -> stronger CA1 theta (ratio 4.1 -> 5.6) and a more responsive cortex; silencing noradrenaline + acetylcholine -> relay bursting (0.02 -> 0.54) and spindle-band power x3.6; silencing dopamine -> D2 cells 5 -> 12 Hz, GPi 60 -> 69 Hz and synchronous, motor relay 13 -> 9 Hz |
+| 4 whole brain | 10 s stability run PASS: 11,460 cells / 237,200 compartments, every population in range, no drift; signatures at the same time (GPi 61 Hz pacemaking, Purkinje 49 Hz simple + 1 Hz complex spikes, dentate 0.9 Hz with 40% of cells active, cortex L2/3 10-16 Hz with ISI CV 0.55) |
+| 4 neuromodulators | all three PASS: more acetylcholine -> stronger CA1 theta (ratio 3.4 -> 5.8) and a slightly more responsive cortex; silencing noradrenaline + acetylcholine -> relay bursting (0.02 -> 0.46) and spindle-band power x2; silencing dopamine -> D2 cells 2.5 -> 15 Hz, GPi 62 -> 77 Hz and synchronous, motor relay down 10% |
 
 Measured on a 10-core M-series Mac: a module takes 1-3 min per simulated
 second alone; the whole brain about 5-6 min per simulated second (10 s in
@@ -166,12 +166,11 @@ re-primes any T current and turns a burster into a pacemaker.
   dendritic Ca spike.
 - Spike half-widths run narrow (0.3-0.5 ms) because of the channel
   kinetics at 36 C; the tests accept >= 0.35 ms for pyramids.
-- Every cortical area settles into a population rhythm at about 23 Hz
-  (the pyramid-basket loop; removing either side of the loop removes it,
-  while delays, noise and basket-basket coupling do not change it). Cells
-  still fire irregularly (ISI CV about 0.4) and the rhythm averages out
-  over the >= 1 s windows the tests use, but it is stronger than real
-  cortical beta and is the first thing to weaken before behaviour work.
+- The cortical column's resting state is kept asynchronous by weak
+  recurrence and tonically driven basket cells (see the docstring of
+  regions/cortex.py). With strong coupling every area locked into a
+  23 Hz population rhythm (synchrony index 1.5, spectral peak x25); it
+  is now a weak residual (0.6, x4). Cells fire irregularly (ISI CV 0.5).
 - Relay cells are quiet by themselves: awake firing (about 4 Hz) comes
   from a depolarising arousal current plus fluctuating background input,
   both scaled by the arousal level, and the slow GABA-B inhibition from

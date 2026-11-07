@@ -1,4 +1,4 @@
 parkinson
-  [OK ] parkinson                                dopamine level 0.00 at the end; D2 MSNs 4.7 -> 12.4 Hz; GPi 60 -> 69 Hz; motor relay 13.0 -> 8.7 Hz
+  [OK ] parkinson                                dopamine level 0.00 at the end; D2 MSNs 2.5 -> 14.9 Hz; GPi 62 -> 77 Hz; motor relay 4.3 -> 3.9 Hz
         expected: dopamine level < 0.3; GPi up > 8%; motor relay down > 10%
   parkinson: PASS

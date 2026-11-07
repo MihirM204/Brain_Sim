@@ -1,4 +1,4 @@
 acetylcholine
-  [OK ] acetylcholine                            acetylcholine level 1.35 in the second half; CA1 theta ratio 4.1 -> 5.6; cortex L2/3 18.2 -> 36.0 Hz
+  [OK ] acetylcholine                            acetylcholine level 1.35 in the second half; CA1 theta ratio 3.4 -> 5.8; cortex L2/3 13.6 -> 14.5 Hz
         expected: acetylcholine level > 1.3; CA1 theta ratio up > 1.3x; cortex not less responsive
   acetylcholine: PASS

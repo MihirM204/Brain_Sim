@@ -37,9 +37,16 @@ CELLS = {"l23": l23_pyramidal.Cell, "l4": l4_stellate.Cell, "l5": l5_pyramidal.C
 
 
 def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
-          thalamic_rate_fn=None, cortical_rate_fn=None, nmda=False, g_exc=0.5, g_inh=2.0, noise_rate=20.0, noise_w=0.004,
-          generated=True, g_bb=1.0, g_pb=1.0, inh_tau=(8.0, 8.0), basket_noise=0.5):
-    """Ports (afferent pathways): "thalamus" (relay cells -> L4 or L2/3 + L5 basal, L6,
+          thalamic_rate_fn=None, cortical_rate_fn=None, nmda=False, g_exc=0.25, g_inh=2.0, noise_rate=40.0, noise_w=0.004,
+          generated=True, g_bb=1.0, g_pb=0.5, inh_tau=(8.0, 8.0), basket_noise=3.0, k_pb=12, g_mt=1.0):
+    """Asynchronous resting state: recurrent excitation (g_exc) and the
+    pyramid->basket coupling (g_pb) are kept weak relative to a dense,
+    balanced background (noise_rate), and the baskets get their own tonic
+    drive (basket_noise) so they fire steadily instead of only on population
+    volleys. With strong coupling the column locks into a 23 Hz rhythm
+    (synchrony index 1.5); with these values it is 0.5-0.7.
+
+    Ports (afferent pathways): "thalamus" (relay cells -> L4 or L2/3 + L5 basal, L6,
     baskets), "feedforward" (lower cortical area -> basal dendrites and baskets),
     "feedback" (higher area -> apical tufts), "callosal" (matching area of the
     other hemisphere -> L2/3), "hippocampal" (CA1 -> L2/3 and L5). generated=False
@@ -87,7 +94,7 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
 
     # excitatory column
     if has_l4:
-        r.connect(pops["l4"], pops["l23"], k=15, w=0.0015 * g_exc, delay=(1.0, 2.0), target="basal", label="l4->l23")
+        r.connect(pops["l4"], pops["l23"], k=15, w=0.0009, delay=(1.0, 2.0), target="basal", label="l4->l23")        # feedforward: not scaled with the recurrence
         r.connect(pops["l4"], pops["l4"], k=8, w=0.0006 * g_exc, delay=(1.0, 2.0), label="l4->l4")
         r.connect(pops["l6"], pops["l4"], k=6, w=0.0004 * g_exc, delay=(1.0, 2.0), label="l6->l4")
     if nmda:
@@ -98,7 +105,7 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
         r.connect(pops["l23"], pops["l23"], k=20, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", syn=nmda_syn, label="l23->l23 (AMPA+NMDA)")
     else:
         r.connect(pops["l23"], pops["l23"], k=20, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", label="l23->l23")
-    r.connect(pops["l23"], pops["l5"], k=15, w=0.0012 * g_exc, delay=(1.0, 2.0), target="basal", label="l23->l5")
+    r.connect(pops["l23"], pops["l5"], k=15, w=0.0006, delay=(1.0, 2.0), target="basal", label="l23->l5")         # feedforward
     r.connect(pops["l5"], pops["l5"], k=10, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", label="l5->l5")
     r.connect(pops["l5"], pops["l6"], k=10, w=0.0008 * g_exc, delay=(1.0, 2.0), label="l5->l6")
     r.connect(pops["l6"], pops["l6"], k=6, w=0.0005 * g_exc, delay=(1.0, 2.0), label="l6->l6")
@@ -108,7 +115,7 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
         sy.tau1, sy.tau2, sy.e = 1.0, r.rng.uniform(*inh_tau), -75.0
         return sy
     for k, p in pops.items():
-        r.connect(p, bk, k=12, w=0.0012 * g_pb, delay=INH_DELAY, label="pyramids->basket")
+        r.connect(p, bk, k=k_pb, w=0.0012 * g_pb, delay=INH_DELAY, label="pyramids->basket")
         r.connect(bk, p, k=10, w=0.003 * g_inh, delay=INH_DELAY, syn=gaba, label="basket->pyramids")
     r.connect(bk, bk, k=6, w=0.0015 * g_bb, delay=INH_DELAY, label="basket->basket")
     # cells differ in excitability, so the column does not lock into one rhythm
@@ -119,7 +126,7 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
             c.attach(ic)
     for k in ("l23", "l5"):
         r.connect(pops[k], mt, k=10, w=0.001, delay=1.0, label="pyramids->martinotti")
-        r.connect(mt, pops[k], k=8, w=0.002 * g_inh, delay=1.0, target="apical", label="martinotti->tufts")
+        r.connect(mt, pops[k], k=8, w=0.002 * g_inh * g_mt, delay=1.0, target="apical", label="martinotti->tufts")
     # background noise: a little independent drive to every cell
     # background: balanced, fluctuating excitation and inhibition (the
     # "high-conductance state"), so cells fire irregularly from fluctuations

@@ -35,15 +35,15 @@ PATHWAYS = [
     P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "prefrontal_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "association_cortex", "thalamus", scale=0.35, delay=2.0),
-    P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_sensory", scale=0.4, delay=3.0),
-    P("cortex-thalamus", "motor_cortex", "l6", "thalamus", "l6_motor", scale=0.4, delay=3.0),
-    P("cortex-thalamus", "prefrontal_cortex", "l6", "thalamus", "l6_mediodorsal", scale=0.4, delay=3.0, k=3),
-    P("cortex-thalamus", "association_cortex", "l6", "thalamus", "l6_mediodorsal", scale=0.4, delay=3.0, k=3),
-    P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_reticular", scale=0.4, delay=3.0, k=2),
-    P("cortex-thalamus", "motor_cortex", "l6", "thalamus", "l6_reticular", scale=0.4, delay=3.0, k=2),
-    P("cortex-thalamus", "prefrontal_cortex", "l6", "thalamus", "l6_reticular", scale=0.4, delay=3.0, k=2),
-    P("cortex-thalamus", "association_cortex", "l6", "thalamus", "l6_reticular", scale=0.4, delay=3.0, k=2),
-    P("cortex-thalamus", "sensory_cortex", "l5", "thalamus", "l5_mediodorsal", scale=1.0, delay=3.0),   # driving input to higher-order thalamus
+    P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_sensory", scale=0.6, delay=3.0),
+    P("cortex-thalamus", "motor_cortex", "l6", "thalamus", "l6_motor", scale=0.6, delay=3.0),
+    P("cortex-thalamus", "prefrontal_cortex", "l6", "thalamus", "l6_mediodorsal", scale=0.6, delay=3.0, k=3),
+    P("cortex-thalamus", "association_cortex", "l6", "thalamus", "l6_mediodorsal", scale=0.6, delay=3.0, k=3),
+    P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "motor_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "prefrontal_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "association_cortex", "l6", "thalamus", "l6_reticular", scale=0.6, delay=3.0, k=2),
+    P("cortex-thalamus", "sensory_cortex", "l5", "thalamus", "l5_mediodorsal", scale=1.5, delay=3.0),   # driving input to higher-order thalamus
     # ---- cortex-cortex: the forward stream and top-down feedback ------------
     P("cortex-cortex", "sensory_cortex", "l23", "association_cortex", "feedforward", scale=0.25, delay=(3.0, 5.0)),
     P("cortex-cortex", "association_cortex", "l23", "prefrontal_cortex", "feedforward", scale=0.25, delay=(3.0, 5.0)),
@@ -57,16 +57,16 @@ PATHWAYS = [
     P("callosum", "prefrontal_cortex", "l23", "prefrontal_cortex", "callosal", scale=0.7, cross=True),
     P("callosum", "motor_cortex", "l23", "motor_cortex", "callosal", scale=0.7, cross=True),
     # ---- basal ganglia: layer 5 in, GPi out to the thalamus ------------------
-    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=0.7, delay=3.0, post="ch0"),
-    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=0.7, delay=3.0, post="ch1"),
-    P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=0.7, delay=3.0, post="ch2"),
-    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "hyperdirect", scale=0.7, delay=2.0, k=5),
-    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "hyperdirect", scale=0.7, delay=2.0, k=5),
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=1.5, delay=3.0, post="ch0"),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=1.5, delay=3.0, post="ch1"),
+    P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=1.5, delay=3.0, post="ch2"),
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
     P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_motor", scale=1.0, delay=2.0, pre="ch0"),
     P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_mediodorsal", scale=1.0, delay=2.0, pre="ch1"),
     # ---- cerebellum: motor cortex -> pons -> opposite cerebellum -> back -----
     P("cerebellum", "motor_cortex", "l5", "brainstem", "motor_cortex", scale=1.0, delay=4.0, post="half"),
-    P("cerebellum", "brainstem", "pontine", "cerebellum", "mossy", scale=1.0, delay=3.0, cross=True, pre="half"),
+    P("cerebellum", "brainstem", "pontine", "cerebellum", "mossy", scale=2.5, delay=3.0, cross=True, pre="half"),   # mossy fibres carry more than the motor-cortex copy
     P("cerebellum", "cerebellum", "deep_nuclear", "thalamus", "cerebellar_motor", scale=1.0, delay=4.0, cross=True),
     # ---- hippocampus: association cortex in (entorhinal), CA1 out -----------
     P("hippocampus", "association_cortex", "l23", "hippocampus", "entorhinal", scale=0.2, delay=3.0),

@@ -3,7 +3,7 @@ basal_ganglia-thalamus
         expected: motor relay > 1.3x with D1 drive, < 0.85x with D2 drive (channel 0)
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (1180 cells, 17020 compartments, 199 s; 500-3400 ms):
+        health of the last assembly (1180 cells, 17020 compartments, 195 s; 500-3400 ms):
         OK  L.thalamus.sensory_relay               13.8 Hz (max    22, CV 0.92, silent   0%)  range 1-40
         OK  L.thalamus.motor_relay                  1.1 Hz (max     4, CV 0.80, silent   9%)  range 1-40
         OK  L.thalamus.mediodorsal_relay            2.0 Hz (max     5, CV 0.82, silent   2%)  range 1-40
