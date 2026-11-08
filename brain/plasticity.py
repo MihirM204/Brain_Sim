@@ -30,7 +30,7 @@ TAU_PAIR = 30.0       # ms, a post spike this long after a pre spike counts as a
 A_PLUS = 1.0          # eligibility per pairing
 ETA = 0.02            # weight change per unit eligibility per unit dopamine deviation per 100 ms
 W_MIN, W_MAX = 0.2, 3.0
-DEAD_BAND = 0.1       # |level - 1| below this is "as expected": no learning
+DEAD_BAND = 0.25      # |level - 1| below this is "as expected" (tonic fluctuation): no learning
 NORM_EVERY = 500.0    # ms
 
 

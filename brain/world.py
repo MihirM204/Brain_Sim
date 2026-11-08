@@ -19,7 +19,8 @@ wrong one), from which the striatum learns (plasticity.py).
         ...
 
 Trial structure (ms, relative to t0):
-    0           stimulus on (A: trains 0-39 at STIM_HZ; B: trains 40-79), for STIM_MS
+    0           stimulus on (A: trains 0-39 at STIM_HZ; B: trains 40-79), for STIM_MS;
+                with no delay it stays on through the response
     STIM_MS     stimulus off; delay (no input) for `delay` ms
     t_go        go cue: trains 80-99 at GO_HZ for GO_MS
     t_go..+RESP response window: the action is the motor-cortex half (layer 5)
@@ -38,21 +39,26 @@ BACKGROUND_HZ = 8.0       # all trains between events (the sensory world is neve
 STIM_HZ = 60.0
 STIM_MS = 300.0
 GO_HZ = 80.0
-GO_MS = 100.0
+GO_MS = 250.0           # the go cue lasts through the response window
 RESP_MS = 250.0           # response window after the go cue
 RESP_RATIO = 1.15         # the winning half must exceed the other by this factor
 ITI_MS = 600.0            # inter-trial interval after the response window
-REWARD_MS = 200.0
-REWARD_AMP = 0.08         # nA onto each dopamine cell for a correct action (burst)
-PUNISH_AMP = -0.25        # nA for a wrong one (dip)
+REWARD_MS = 300.0
+REWARD_AMP = 0.3          # nA onto each dopamine cell for a correct action (a phasic burst: the cells double their rate)
+PUNISH_AMP = -0.25        # nA for a wrong one (a pause in firing: the dip)
 MAPPING = {"A": 1, "B": 2}
+VALUE_RATE = 0.2          # how fast the expectation of reward follows experience
 
 
 class Trial:
     def __init__(self, index, t0, stimulus, delay):
         self.index, self.t0, self.stimulus = index, t0, stimulus
-        self.t_stim_off = t0 + STIM_MS
-        self.t_go = self.t_stim_off + delay
+        if delay > 0:            # delayed task: the stimulus is gone when the go cue comes
+            self.t_stim_off = t0 + STIM_MS
+            self.t_go = self.t_stim_off + delay
+        else:                    # no delay: the stimulus stays on through the response
+            self.t_go = t0 + STIM_MS
+            self.t_stim_off = self.t_go + RESP_MS
         self.t_resp_end = self.t_go + RESP_MS
         self.t_end = self.t_resp_end + ITI_MS
         self.correct = MAPPING[stimulus]
@@ -81,6 +87,7 @@ class Task:
             t = tr.t_end
         self.tstop = t + 200.0
         self.clamps = []
+        self.value = {}           # expected reward per stimulus (the critic)
 
     # ------------------------------------------------------------ the world
     def rate_fn(self, i):
@@ -98,6 +105,12 @@ class Task:
                     return r
             return BACKGROUND_HZ
         return fn
+
+    @staticmethod
+    def sensory_groups():
+        """The topographic map: stimulus A, stimulus B and the go cue each
+        excite their own patch of the sensory relay (a third each)."""
+        return [list(STIM_TRAINS["A"]), list(STIM_TRAINS["B"]), list(GO_TRAINS)]
 
     def sensory_trains(self):
         return [Region.modulated_times(self.rng, self.rate_fn(i), 0, self.tstop) for i in range(N_TRAINS)]
@@ -140,17 +153,24 @@ class Task:
             self.clamps.append(ic)
 
     def reward(self, b, trial, action):
-        """Deliver the outcome to the dopamine cells: a burst for the correct
-        action, a dip for a wrong one, a small dip for no action."""
+        """Deliver the outcome to the dopamine cells as a reward prediction
+        error: dopamine neurons fire for reward that is better than expected
+        and pause for reward that is worse (Schultz 1997). The expectation is
+        a running estimate of how often this stimulus has been rewarded (in
+        the brain it reaches the dopamine cells from the striatum and the
+        VTA's GABA cells; here it is computed directly). So early on a correct
+        choice brings a full burst, and once the task is learned the burst
+        shrinks while an error brings a deep pause."""
         if not self.clamps:
             self.attach(b)
-        if action == 0:
-            amp = PUNISH_AMP * 0.5
-        else:
-            amp = REWARD_AMP if action == trial.correct else PUNISH_AMP
+        r = 1.0 if action == trial.correct else 0.0
+        v = self.value.get(trial.stimulus, 0.5)
+        rpe = r - v
+        self.value[trial.stimulus] = v + VALUE_RATE * rpe
+        amp = (REWARD_AMP if rpe > 0 else -PUNISH_AMP) * rpe / 0.5
         for ic in self.clamps:
             ic.delay, ic.dur, ic.amp = trial.t_resp_end, REWARD_MS, amp
-        trial.outcome = amp
+        trial.outcome, trial.rpe = amp, rpe
         return amp
 
     # ------------------------------------------------------------ scoring

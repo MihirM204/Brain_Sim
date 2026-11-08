@@ -33,6 +33,8 @@ from brain.testing import Test, Result, fmt
 INH_DELAY = (0.5, 3.0)   # ms, spread of the delays in the pyramid-basket loop (a fixed 1 ms delay locks the column into a 25 Hz rhythm)
 BIAS_SD = 0.02           # nA, spread of cell excitability
 LAYERS = ("l4", "l23", "l5", "l6")
+N_COLUMNS = 3            # the vertical pathway L4 -> L2/3 -> L5 -> L6 stays within a column (a third of
+                         # each layer); horizontal (recurrent) connections and inhibition span the area
 CELLS = {"l23": l23_pyramidal.Cell, "l4": l4_stellate.Cell, "l5": l5_pyramidal.Cell, "l6": l6_pyramidal.Cell}
 
 
@@ -65,6 +67,7 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
     r.cortical_rate_fn = cortical_rate_fn or (lambda t: 5.0)
     if has_l4:
         r.port("thalamus", pops["l4"], w=0.0015, k=12, delay=2.0, label="thalamus->l4")
+        r.port("thalamus", pops["l5"], w=0.0008, k=8, delay=2.0, target="basal", label="thalamus->l5")   # core thalamic axons also reach L5
     else:
         r.port("thalamus", pops["l23"], w=0.0012, k=10, delay=2.0, target="basal", label="thalamus->l23")
         r.port("thalamus", pops["l5"], w=0.0012, k=10, delay=2.0, target="basal", label="thalamus->l5")
@@ -92,9 +95,15 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
         r.feed("feedback", cx)
         r.feed("feedforward", cx)
 
-    # excitatory column
+    # excitatory column: the vertical (feedforward) pathway stays within its column
+    def column(pre, post, **kw):
+        cols_pre = np.array_split(np.arange(pre.n), N_COLUMNS)
+        cols_post = np.array_split(np.arange(post.n), N_COLUMNS)
+        for a, b in zip(cols_pre, cols_post):
+            r.connect(pre, post, pre_idx=a, post_idx=b, **kw)
+
     if has_l4:
-        r.connect(pops["l4"], pops["l23"], k=15, w=0.0009, delay=(1.0, 2.0), target="basal", label="l4->l23")        # feedforward: not scaled with the recurrence
+        column(pops["l4"], pops["l23"], k=15, w=0.0009, delay=(1.0, 2.0), target="basal", label="l4->l23")        # feedforward: not scaled with the recurrence
         r.connect(pops["l4"], pops["l4"], k=8, w=0.0006 * g_exc, delay=(1.0, 2.0), label="l4->l4")
         r.connect(pops["l6"], pops["l4"], k=6, w=0.0004 * g_exc, delay=(1.0, 2.0), label="l6->l4")
     if nmda:
@@ -105,9 +114,9 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
         r.connect(pops["l23"], pops["l23"], k=20, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", syn=nmda_syn, label="l23->l23 (AMPA+NMDA)")
     else:
         r.connect(pops["l23"], pops["l23"], k=20, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", label="l23->l23")
-    r.connect(pops["l23"], pops["l5"], k=15, w=0.0006, delay=(1.0, 2.0), target="basal", label="l23->l5")         # feedforward
+    column(pops["l23"], pops["l5"], k=15, w=0.0006, delay=(1.0, 2.0), target="basal", label="l23->l5")         # feedforward
     r.connect(pops["l5"], pops["l5"], k=10, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", label="l5->l5")
-    r.connect(pops["l5"], pops["l6"], k=10, w=0.0008 * g_exc, delay=(1.0, 2.0), label="l5->l6")
+    column(pops["l5"], pops["l6"], k=10, w=0.0008 * g_exc, delay=(1.0, 2.0), label="l5->l6")
     r.connect(pops["l6"], pops["l6"], k=6, w=0.0005 * g_exc, delay=(1.0, 2.0), label="l6->l6")
     # inhibition
     def gaba(seg):                      # GABA-A with a spread of decay times

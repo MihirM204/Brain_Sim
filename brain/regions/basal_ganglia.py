@@ -32,6 +32,7 @@ from brain.regions.base import Region
 from brain.testing import Test, Result, fmt
 
 N_CHANNELS = 3
+TS_W = (0.003, 0.0015, 0.0)    # thalamostriatal weight onto D1, D2, FS cells (intralaminar input favours the projection cells)
 D1_GAIN = lambda da: 0.5 + 0.5 * da          # dopamine boosts cortex->D1 ...
 D2_GAIN = lambda da: 1.6 - 0.6 * da          # ... and damps cortex->D2
 D2_BIAS = lambda da: 0.25 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
@@ -70,16 +71,40 @@ def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, gener
     r.port("cortex", d2, w=w_d2, k=30, delay=3.0, label="cortex->d2")
     r.port("cortex", fs, w=0.001, k=20, delay=3.0, label="cortex->fs")
     r.port("hyperdirect", st, w=0.0005, k=10, delay=2.0, label="cortex->stn (hyperdirect)")
+    # thalamostriatal input (intralaminar thalamus): salient events, such as a
+    # cue to act, reach every channel of the striatum directly
+    r.port("thalamostriatal", d1, w=TS_W[0], k=10, delay=2.0, label="thalamus->d1")
+    r.port("thalamostriatal", d2, w=TS_W[1], k=10, delay=2.0, label="thalamus->d2")
+    if TS_W[2] > 0:
+        r.port("thalamostriatal", fs, w=TS_W[2], k=10, delay=2.0, label="thalamus->fs")
     if generated:
         cortex = [r.spike_source(Region.poisson_times(r.rng, 4.0, 0, tstop)) for _ in range(300)]
         r.feed("cortex", cortex)
         r.feed("hyperdirect", cortex)
     r.dopamine = dopamine
 
+    r.da_now = dopamine
+
     def set_dopamine(level):
-        """Rescale the dopamine-dependent weights and the D2 bias to a new level."""
-        r.scale_pathway("cortex->d1", D1_GAIN(level) / D1_GAIN(r.dopamine))
-        r.scale_pathway("cortex->d2", D2_GAIN(level) / D2_GAIN(r.dopamine))
+        """Rescale the dopamine-dependent cortical input to D1 and D2 cells and
+        the D2 bias to a new level. Weights are multiplied by the change in
+        gain, so changes made by learning (plasticity.py) are kept; this
+        covers both generated (feed) and wired (connectome) cortical input."""
+        level = max(0.0, float(level))
+        g1 = D1_GAIN(level) / D1_GAIN(r.da_now)
+        g2 = D2_GAIN(level) / D2_GAIN(r.da_now)
+        r.da_now = level
+        for label, ncs in r.ncs.items():
+            if label in ("cortex->d1", "cortex->d2"):
+                g = g1 if label.endswith("d1") else g2
+                for nc in ncs:
+                    nc.weight[0] *= g
+            elif label.endswith("basal_ganglia:cortex"):
+                for nc, m in zip(ncs, r.nc_meta.get(label, [])):
+                    if m[2].name == "msn_d1":
+                        nc.weight[0] *= g1
+                    elif m[2].name == "msn_d2":
+                        nc.weight[0] *= g2
         for ic in r.d2_bias:
             ic.amp = D2_BIAS(level)
     r.set_dopamine = set_dopamine

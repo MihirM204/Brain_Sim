@@ -53,7 +53,8 @@ for _a in CORTEX:
 
 class Brain:
     def __init__(self, modules=None, sides=("L", "R"), loops=None, threads=None, seed=None, tstop=5000.0,
-                 sensory_rate_fn=None, build_opts=None, stand_in_rate_fns=None, verbose=True, sensory_trains=None):
+                 sensory_rate_fn=None, build_opts=None, stand_in_rate_fns=None, verbose=True, sensory_trains=None,
+                 sensory_groups=None):
         """modules: module names to include (default all). loops: names of
         connectome loops to wire (default all whose ends are present).
         sensory_rate_fn(t): rate of the generated sensory trains into the
@@ -62,7 +63,11 @@ class Brain:
         rate of that stand-in input (the way to inject a pattern into a
         partial assembly); the key may also be (side, module, port).
         sensory_trains: explicit spike trains (list of arrays, ms) for the
-        sensory thalamus instead of sensory_rate_fn - the world of a task."""
+        sensory thalamus instead of sensory_rate_fn - the world of a task.
+        sensory_groups: lists of train indices, one per patch of the sensory
+        map: group g reaches only the g-th third of the sensory relay cells
+        (a topographic map, as receptive fields are); without it every relay
+        cell samples all trains."""
         self.modules = list(modules or ALL_MODULES)
         self.sides = tuple(sides)
         self.tstop = tstop
@@ -90,7 +95,16 @@ class Brain:
                 kw.update(opts.get(m, {}))
                 r = mod.build(**kw)
                 if m == "thalamus" and sensory_trains is not None:
-                    r.feed("sensory", [r.spike_source(np.asarray(t, dtype=float)) for t in sensory_trains])
+                    srcs = [r.spike_source(np.asarray(t, dtype=float)) for t in sensory_trains]
+                    if sensory_groups is None:
+                        r.feed("sensory", srcs)
+                    else:
+                        spec = r.ports["sensory"][0]
+                        pop = spec["post"]
+                        patches = np.array_split(np.arange(pop.n), len(sensory_groups))
+                        for g, idxs in enumerate(sensory_groups):
+                            r.drive(pop, [srcs[i] for i in idxs], w=spec["w"], k=spec["k"], delay=spec["delay"],
+                                    post_idx=patches[g], label=f"sensory patch {g}->sensory_relay")
                 r.name, r.side, r.module = f"{side}.{m}", side, m
                 self.regions[(side, m)] = r
         # wire
@@ -145,8 +159,8 @@ class Brain:
         pop = r.pops[pop_name]
         if sel == "half":
             return self._half(pop, side)
-        if sel in ("h0", "h1"):
-            return np.array_split(np.arange(pop.n), 2)[int(sel[1])]
+        if sel[0] in "ht" and sel[1:].isdigit():
+            return np.array_split(np.arange(pop.n), 2 if sel[0] == "h" else 3)[int(sel[1:])]
         if sel.startswith("ch"):
             return r.channels[int(sel[2:])][pop_name]
         raise ValueError(sel)
@@ -158,8 +172,8 @@ class Brain:
             return None
         if sel == "half":
             return lambda pop: self._half(pop, side)
-        if sel in ("h0", "h1"):
-            return lambda pop: np.array_split(np.arange(pop.n), 2)[int(sel[1])]
+        if sel[0] in "ht" and sel[1:].isdigit():
+            return lambda pop: np.array_split(np.arange(pop.n), 2 if sel[0] == "h" else 3)[int(sel[1:])]
         if sel.startswith("ch"):
             ch = int(sel[2:])
             return lambda pop: r.channels[ch][pop.name] if pop.name in r.channels[ch] else None

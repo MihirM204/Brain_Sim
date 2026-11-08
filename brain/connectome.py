@@ -33,9 +33,11 @@ def P(loop, src_region, src_pop, dst_region, dst_port, scale=1.0, delay=None, cr
 
 PATHWAYS = [
     # ---- cortex-thalamus: relay cells to the cortex, layer 6 back ------------
-    P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0),
-    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=0.35, delay=2.0, pre="h0", post="h0"),   # two motor channels:
-    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=0.35, delay=2.0, pre="h1", post="h1"),   # relay half -> cortex half
+    P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0, pre="t0", post="t0"),  # topographic:
+    P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0, pre="t1", post="t1"),  # each patch of the
+    P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0, pre="t2", post="t2"),  # map to its own patch
+    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=2.0, delay=2.0, pre="h0", post="h0"),   # two motor channels:
+    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=2.0, delay=2.0, pre="h1", post="h1"),   # relay half -> cortex half
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "prefrontal_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "association_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_sensory", scale=0.6, delay=3.0),
@@ -63,14 +65,17 @@ PATHWAYS = [
     # channels 0 and 2 are the two action channels (motor and prefrontal input,
     # output to the two halves of the motor relay); channel 1 is the
     # non-motor loop (prefrontal and association input, output to mediodorsal)
-    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch0", k=15),
-    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch2", k=15),
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, pre="h0", post="ch0", k=15),   # closed loops: each motor
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, pre="h1", post="ch2", k=15),   # half drives its own channel
     P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch0", k=15),
     P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch2", k=15),
     P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch1", k=15),
     P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch1", k=15),
+    P("basal-ganglia", "sensory_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch0", k=15),   # sensory cortex reaches
+    P("basal-ganglia", "sensory_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch2", k=15),   # the action channels too
     P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
     P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
+    P("basal-ganglia", "thalamus", "sensory_relay", "basal_ganglia", "thalamostriatal", scale=2.0, delay=2.0, pre="t2"),  # salient-event (go cue) patch -> striatum
     P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_motor", scale=1.0, delay=2.0, pre="ch0", post="h0"),
     P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_motor", scale=1.0, delay=2.0, pre="ch2", post="h1"),
     P("basal-ganglia", "basal_ganglia", "gpi", "thalamus", "gpi_mediodorsal", scale=1.0, delay=2.0, pre="ch1"),

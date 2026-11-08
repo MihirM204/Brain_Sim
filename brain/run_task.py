@@ -33,10 +33,14 @@ MODULES_ONE_SIDE = ["brainstem", "cerebellum", "thalamus", "basal_ganglia", "hip
                     "sensory_cortex", "association_cortex", "prefrontal_cortex", "motor_cortex"]
 
 
-def decode(pop, trials, t_len=300.0):
+def decode(pop, trials, t_len=300.0, columns=3):
     """Leave-one-out nearest-centroid decoding of the stimulus from a
-    population's rates during the stimulus."""
-    X = np.array([pop.rates(tr.t0, tr.t0 + t_len) for tr in trials])
+    population's rates during the stimulus. The map is topographic, so a
+    downstream reader sees column-pooled activity: rates are averaged within
+    each cortical column before decoding (single-cell vectors with only a
+    few training trials are mostly noise)."""
+    X = np.array([[c.mean() for c in np.array_split(np.asarray(pop.rates(tr.t0, tr.t0 + t_len)), columns)]
+                  for tr in trials])
     y = np.array([tr.stimulus for tr in trials])
     hits = 0
     for i in range(len(trials)):
@@ -53,7 +57,7 @@ def run(args):
     print(f"world: {args.trials} trials, delay {args.delay:.0f} ms, {task.tstop / 1000:.1f} s of simulated time", flush=True)
     print("building the brain ... (about a minute)", flush=True)
     b = Brain(modules=MODULES_ONE_SIDE, sides=sides, tstop=task.tstop, threads=args.threads,
-              sensory_trains=task.sensory_trains(), seed=args.seed)
+              sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), seed=args.seed)
     task.attach(b)
     learner = None
     if not args.no_learning:

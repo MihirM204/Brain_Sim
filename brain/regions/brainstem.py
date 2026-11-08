@@ -54,7 +54,9 @@ def build(threads=None, seed=None, motor_rate_fn=None, tstop=3000.0, prefrontal=
         # weak independent noise so cells fire out of step
         r.poisson(p, rate=50.0, w=0.0015, label=f"noise->{name}")
         r.poisson(p, rate=50.0, w=0.0015, kind="I", label=f"noise->{name}")
-        r.mods[name] = Modulator(name, p, baseline=baseline, tau=500.0)
+        # dopamine is read on the time scale of phasic reward signals (a few hundred ms);
+        # the others are slower state signals
+        r.mods[name] = Modulator(name, p, baseline=baseline, tau=300.0 if name == "dopamine" else 500.0)
         r.callbacks.append(r.mods[name].update)
 
     pon = r.pop("pontine", pontine.Cell, r.count("brainstem", "pontine"))
