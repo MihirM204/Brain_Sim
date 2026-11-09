@@ -32,10 +32,10 @@ from brain.regions.base import Region
 from brain.testing import Test, Result, fmt
 
 GROUPS = {               # name: (bias current nA, baseline rate Hz)
-    "dopamine": (0.0, 4.1),
-    "noradrenaline": (-0.02, 3.2),
-    "serotonin": (-0.01, 3.6),
-    "acetylcholine": (0.02, 4.4),
+    "dopamine": (0.0, 4.2),
+    "noradrenaline": (-0.02, 4.0),
+    "serotonin": (-0.01, 3.9),
+    "acetylcholine": (0.02, 4.5),
 }
 
 

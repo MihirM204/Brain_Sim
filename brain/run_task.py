@@ -108,7 +108,7 @@ def run(args):
     b.run(task.tstop, show=False, t_start=True, callbacks=callbacks)
     sc = task.score()
     bar.close(f"{len(task.trials)} trials, {sc['correct']} correct, {task.tstop / 1000:.1f} s simulated")
-    return task, b, lines
+    return task, b, lines, learner
 
 
 def main():
@@ -123,7 +123,7 @@ def main():
     ap.add_argument("--name", default=None)
     a = ap.parse_args()
     name = a.name or (f"world_check" if a.no_learning else f"learn_delay{a.delay:.0f}")
-    task, b, lines = run(a)
+    task, b, lines, learner = run(a)
     sc = task.score()
     half = len(task.trials) // 2
     sc1, sc2 = task.score(task.trials[:half]), task.score(task.trials[half:])
@@ -140,6 +140,34 @@ def main():
         res = Result(ok, f"first half {sc1['pct']:.0f}% correct, second half {sc2['pct']:.0f}% ({sc2['correct']}/{sc2['n']}); "
                          f"stimulus decodable from sensory L2/3 in {dec:.0f}%", [])
         results.append((Test("learns the mapping from reward", lambda m: res, "second half >= 75% correct and better than the first"), res))
+    if learner is not None:
+        # what was learned: sensory L5 column A / B -> D1 and D2 of motor channels 0 (action 1) and 2 (action 2)
+        l5s = b.region("L", "sensory_cortex").pops["l5"]
+        cols = np.array_split(np.arange(l5s.n), 3)
+        chans = b.region("L", "basal_ganglia").channels
+        mp = learner.mapping(l5s, cols[:2], [{"d1": chans[0]["msn_d1"], "d2": chans[0]["msn_d2"]},
+                                             {"d1": chans[2]["msn_d1"], "d2": chans[2]["msn_d2"]}])
+        wl = []
+        for gi, stim in enumerate("AB"):
+            wl.append(f"{stim} -> action 1: D1 {mp[(gi, 0, 'd1')]:.2f} D2 {mp[(gi, 0, 'd2')]:.2f} | "
+                      f"action 2: D1 {mp[(gi, 1, 'd1')]:.2f} D2 {mp[(gi, 1, 'd2')]:.2f}")
+        # the mapping is learned when, in the D1 ("go") weights, channel 1's cells listen more to A than
+        # to B and channel 2's cells more to B than to A (each cell's total input is normalised, so this
+        # within-cell contrast is where learning shows), and A thereby favours action 1 and B action 2
+        bias_1 = mp[(0, 0, 'd1')] - mp[(1, 0, 'd1')]
+        bias_2 = mp[(1, 1, 'd1')] - mp[(0, 1, 'd1')]
+        bias_a = mp[(0, 0, 'd1')] - mp[(0, 1, 'd1')]
+        bias_b = mp[(1, 1, 'd1')] - mp[(1, 0, 'd1')]
+        res = Result(bias_1 > 0.05 and bias_2 > 0.05,
+                     f"go-weight contrast: channel 1 A-B {bias_1:+.2f}, channel 2 B-A {bias_2:+.2f}; "
+                     f"stimulus bias toward the rewarded action: A {bias_a:+.2f}, B {bias_b:+.2f} (w/w0); " + "; ".join(wl), [])
+        results.append((Test("striatal weights encode the mapping", lambda m: res, "channel 1 prefers A and channel 2 prefers B by > 0.05 w/w0"), res))
+        lines = lines + ["weights (w/w0):"] + ["  " + x for x in wl]
+    # the reward signal must stay alive: dopamine cells still pacing at the end
+    da_cells = b.region("M", "brainstem").pops["dopamine"]
+    da_end = float(np.mean(da_cells.rates(task.tstop - 2000.0, task.tstop)))
+    res = Result(da_end >= 1.5, f"dopamine cells fire {da_end:.1f} Hz over the last 2 s", [])
+    results.append((Test("dopamine cells stay alive", lambda m: res, "still pacing >= 1.5 Hz at the end (no depolarisation block)"), res))
     # traces: dopamine level, motor L5 halves, sensory L2/3
     t, _, lv = b.region("M", "brainstem").mods["dopamine"].levels()
     l5, (h0, h1) = task.motor_halves(b)

@@ -36,9 +36,10 @@ TS_W = (0.003, 0.0015, 0.0)    # thalamostriatal weight onto D1, D2, FS cells (i
 D1_GAIN = lambda da: 0.5 + 0.5 * da          # dopamine boosts cortex->D1 ...
 D2_GAIN = lambda da: 1.6 - 0.6 * da          # ... and damps cortex->D2
 D2_BIAS = lambda da: 0.25 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
+LAT_W, LAT_K = 0.008, 12      # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
 
 
-def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True):
+def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True, lateral=1.0):
     """drive: list of (kind, channel, t_on, t_off, rate) cortical drives,
     kind "D1" or "D2" (which MSN population of that channel is driven).
     generated=False leaves the ports "cortex" (striatum) and "hyperdirect" (STN)
@@ -119,6 +120,15 @@ def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, gener
     for a in (d1, d2):
         for b in (d1, d2):
             r.connect(a, b, k=6, w=0.0003, delay=1.0, label="msn->msn")
+    # action selection in the striatum: the D1 cells of each channel inhibit the
+    # D1 cells of the other channels (MSN collaterals reach across channels), so
+    # when a go cue excites every channel, the one that gets ahead silences the
+    # rest and only the chosen channel's D1 cells stay active
+    if lateral > 0:
+        for i, ch in enumerate(r.channels):
+            others = np.concatenate([o["msn_d1"] for j, o in enumerate(r.channels) if j != i])
+            r.connect(d1, d1, k=LAT_K, w=LAT_W * lateral, delay=1.0, pre_idx=ch["msn_d1"], post_idx=others,
+                      label="d1->d1 (other channels)")
     # direct and indirect paths, channel by channel
     for ch in r.channels:
         r.connect(d1, gpi, k=24, w=0.015, delay=3.0, erev=-80.0, pre_idx=ch["msn_d1"], post_idx=ch["gpi"], label="d1->gpi (direct)")

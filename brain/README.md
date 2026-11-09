@@ -16,7 +16,7 @@ doc, built in the four phases the doc lays out:
    brainstem, the stability run, the regional signatures and the
    neuromodulator manipulations.
 
-## Status (7 Nov 2026)
+## Status (9 Nov 2026)
 
 | phase | result |
 |---|---|
@@ -24,6 +24,7 @@ doc, built in the four phases the doc lays out:
 | 2 modules | 9/9 pass their signature tests and health checks |
 | 3 loops | 7/7 pass (basal ganglia-thalamus, cortex-thalamus, motor loops crossing the midline, cortex-hippocampus-cortex, corpus callosum, plus the two inside-module loops) |
 | 4 whole brain | 10 s stability run PASS: 11,460 cells / 237,200 compartments, every population in range, no drift; signatures at the same time (GPi 61 Hz pacemaking, Purkinje 49 Hz simple + 1 Hz complex spikes, dentate 0.9 Hz with 40% of cells active, cortex L2/3 10-16 Hz with ISI CV 0.55) |
+| 5 behaviour | world check PASS (stimulus decodable from sensory L2/3 in 100% of trials, actions produced, dopamine cells alive); the 60-trial learning run is being iterated: see "Phase 5" below |
 | 4 neuromodulators | all three PASS: more acetylcholine -> stronger CA1 theta (ratio 3.4 -> 5.8) and a slightly more responsive cortex; silencing noradrenaline + acetylcholine -> relay bursting (0.02 -> 0.46) and spindle-band power x2; silencing dopamine -> D2 cells 2.5 -> 15 Hz, GPi 62 -> 77 Hz and synchronous, motor relay down 10% |
 
 Measured on a 10-core M-series Mac: a module takes 1-3 min per simulated
@@ -45,7 +46,12 @@ python brain/run_loop.py basal_ganglia-thalamus
 python brain/run_brain.py --tstop 2000 # phase 4: a short whole-brain run
 python brain/run_brain.py              # the 10 s stability run (about 2 h)
 python brain/run_brain.py --test all   # plus acetylcholine, sleep and Parkinson runs
+python brain/run_task.py --trials 6 --no-learning   # phase 5: the world works (about 20 min)
+python brain/run_task.py --trials 60                # phase 5: learn A->1, B->2 from reward (about 3 h)
 ```
+
+The phase-5 runner shows a live progress bar (trial, phase, score,
+dopamine level) and prints one line per trial.
 
 All runners accept `--threads N` (default from `config.json`, 10) and
 `--no-figure`. Each prints `[OK ]`/`[OUT]` lines with the measured numbers
@@ -175,10 +181,47 @@ re-primes any T current and turns a burster into a pacemaker.
   from a depolarising arousal current plus fluctuating background input,
   both scaled by the arousal level, and the slow GABA-B inhibition from
   the reticular nucleus is nearly shut off when awake.
+- Phase 5 is still being tuned: the choice in the world check is at
+  chance (as it should be before learning), and the learned-weight
+  readout is what tells whether training worked.
 - Long-range pathways are scaled down (0.2-0.7 of the per-synapse
   strength the ports were calibrated with) because real source
   populations fire 2-4x faster than the generated stand-in trains; the
   factors live in `connectome.py` and were set on the whole-brain runs.
+
+## Phase 5: learning a task the way the brain does
+
+`world.py` is a two-alternative task: stimulus A or B lights up its own
+patch of the sensory thalamus for 300 ms, a go cue then reaches the
+striatum through the intralaminar thalamus, and the brain's response is
+whichever half of motor cortex layer 5 rises more in the next 250 ms
+(action 1 or 2). A correct response gives the dopamine cells a reward
+current, a wrong one a dip, scaled by the reward prediction error
+(outcome minus the value the brain has come to expect for that stimulus,
+starting from zero: a naive brain expects nothing, so at first only
+rewards teach). `plasticity.py` is the three-factor corticostriatal rule:
+each cortex -> striatum synapse keeps an eligibility trace (1 s) of its
+pre-post pairings above its own running average (a covariance rule, so
+the background pairings every synapse gets carry no credit), and phasic
+dopamine, read against the tonic level, turns eligibility into weight
+change (+ for D1, - for D2). `run_task.py` runs trials, learns, and
+reports the choices, the dopamine level and the learned weights from the
+A and B columns onto each action channel.
+
+The circuit for it: topographic sensory map, cortical columns, closed
+cortico-basal ganglia-thalamo-cortical loops per action channel, D1 -> D1
+collateral inhibition between channels (the striatum picks one), lateral
+inhibition between the two motor representations in motor cortex (the
+cortex follows), and a thalamostriatal go cue.
+
+Lessons from the first runs: (1) the dopamine cells went into
+depolarisation block under a 0.4 nA reward current and, later, under
+prefrontal drive, and the model cell had no way out of it; they now have
+a slowly inactivating persistent Na current and an M-current, which is
+how real dopamine neurons recover, and `run_task.py` checks they are
+still pacing at the end. (2) The learning rule compared dopamine with a
+fixed level, so a drift of the tonic level read as punishment on every
+trial; it now reads the phasic signal against a 10 s running tonic level.
 
 ## The nine modules and what each test checks
 

@@ -36,7 +36,7 @@ N_TRAINS = 100
 STIM_TRAINS = {"A": range(0, 40), "B": range(40, 80)}
 GO_TRAINS = range(80, 100)
 BACKGROUND_HZ = 8.0       # all trains between events (the sensory world is never silent)
-STIM_HZ = 60.0
+STIM_HZ = 80.0
 STIM_MS = 300.0
 GO_HZ = 80.0
 GO_MS = 250.0           # the go cue lasts through the response window
@@ -44,8 +44,10 @@ RESP_MS = 250.0           # response window after the go cue
 RESP_RATIO = 1.15         # the winning half must exceed the other by this factor
 ITI_MS = 600.0            # inter-trial interval after the response window
 REWARD_MS = 300.0
-REWARD_AMP = 0.3          # nA onto each dopamine cell for a correct action (a phasic burst: the cells double their rate)
-PUNISH_AMP = -0.25        # nA for a wrong one (a pause in firing: the dip)
+REWARD_AMP = 0.2          # nA onto each dopamine cell at the largest positive prediction error (a phasic burst:
+                          # the cells go from ~4 to ~7 Hz). Kept below ~0.2 nA: stronger drive pushes these cells into
+                          # depolarisation block (stuck near -30 mV, silent), which ended the first training run
+PUNISH_AMP = -0.25        # nA at the largest negative prediction error (a pause in firing: the dip)
 MAPPING = {"A": 1, "B": 2}
 VALUE_RATE = 0.2          # how fast the expectation of reward follows experience
 
@@ -164,10 +166,10 @@ class Task:
         if not self.clamps:
             self.attach(b)
         r = 1.0 if action == trial.correct else 0.0
-        v = self.value.get(trial.stimulus, 0.5)
+        v = self.value.get(trial.stimulus, 0.0)     # a naive animal expects nothing: at first only rewards teach
         rpe = r - v
         self.value[trial.stimulus] = v + VALUE_RATE * rpe
-        amp = (REWARD_AMP if rpe > 0 else -PUNISH_AMP) * rpe / 0.5
+        amp = (REWARD_AMP if rpe > 0 else PUNISH_AMP) * min(1.0, abs(rpe) / 0.5)   # full burst or dip from |rpe| 0.5, never above the caps
         for ic in self.clamps:
             ic.delay, ic.dur, ic.amp = trial.t_resp_end, REWARD_MS, amp
         trial.outcome, trial.rpe = amp, rpe

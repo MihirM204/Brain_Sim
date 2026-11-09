@@ -11,7 +11,11 @@ Signature (Grace & Bunney 1984 and later work on all four groups):
 
 Mechanism: a persistent Na and L-type Ca current slowly depolarise the cell
 between spikes; each spike admits Ca, which opens SK (kca) channels and
-produces the long AHP that sets the slow rhythm.
+produces the long AHP that sets the slow rhythm. The persistent Na current
+inactivates slowly and an M-current builds up during long depolarisation, so
+under strong drive the cell goes into depolarisation block and comes out of
+it again when the drive stops (Grace & Bunney; Tucker et al. 2012).
+- recovers from depolarisation block within seconds of a strong input ending
 """
 import numpy as np
 
@@ -33,9 +37,13 @@ class Cell(base.Cell):
         # soma: slow, broad spikes
         # low Na density -> broad spikes; L-type Ca + SK -> long AHP
         self.insert(soma, "na", gnabar=0.05)
-        self.insert(soma, "kdr", gkbar=0.012)
+        self.insert(soma, "kdr", gkbar=0.009)
         self.passive(soma, g=0.00004, e=-62)
-        self.insert(soma, "nap", gnabar=0.0003)
+        # persistent Na with slow inactivation: drives the pacemaker, and switches
+        # off after seconds of depolarisation so a strong input (or a reward
+        # current) cannot leave the cell latched in depolarisation block
+        self.insert(soma, "napi", gnabar=0.001, hvhalf=-55, htau=1000)
+        self.insert(soma, "km", gkbar=0.001, vhalf=-35)    # M-current: pulls a long-depolarised cell back down
         self.insert(soma, "cal", gcabar=0.0002, vhalf=0)
         self.insert(soma, "cad", taur=40)
         self.insert(soma, "kca", gkbar=0.004, kd=0.0005, tau=40)
@@ -96,9 +104,21 @@ def t_sag_rebound(cell):
                   [("-0.12 nA step", t, v)])
 
 
+def t_block_recovery(cell):
+    """A strong input drives the cell into depolarisation block; once the
+    input stops the cell must come out of it and pace again."""
+    r = clamp(cell, [(1000, 2000, 0.4)], tstop=6000)
+    during = rate(r["spikes"], 1500, 2000)
+    after = rate(r["spikes"], 4000, 6000)
+    ok = in_range(after, 1.0, 6.0)
+    return Result(ok, f"{fmt(during, ' Hz')} at the end of a 1 s, 0.4 nA step (block), {fmt(after, ' Hz')} 2-4 s after it",
+                  [("+0.4 nA for 1 s", r["t"], r["v"])])
+
+
 TESTS = [
     Test("spontaneous pacemaking", t_spontaneous, "1-5 Hz, ISI CV < 0.3"),
     Test("spike shape", t_shape, "width 0.8-4 ms, AHP 4-30 mV below the inter-spike level"),
     Test("limited maximum rate", t_drive, "5-15 Hz with 0.15 nA"),
     Test("sag and rebound", t_sag_rebound, "sag > 2 mV, at least 1 rebound spike"),
+    Test("recovers from depolarisation block", t_block_recovery, "pacing again at 1-6 Hz within 2 s of a strong step ending"),
 ]

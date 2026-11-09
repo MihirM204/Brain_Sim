@@ -40,7 +40,7 @@ CELLS = {"l23": l23_pyramidal.Cell, "l4": l4_stellate.Cell, "l5": l5_pyramidal.C
 
 def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
           thalamic_rate_fn=None, cortical_rate_fn=None, nmda=False, g_exc=0.25, g_inh=2.0, noise_rate=40.0, noise_w=0.004,
-          generated=True, g_bb=1.0, g_pb=0.5, inh_tau=(8.0, 8.0), basket_noise=3.0, k_pb=12, g_mt=1.0):
+          generated=True, g_bb=1.0, g_pb=0.5, inh_tau=(8.0, 8.0), basket_noise=3.0, k_pb=12, g_mt=1.0, g_compete=2.0, g_col=1.0):
     """Asynchronous resting state: recurrent excitation (g_exc) and the
     pyramid->basket coupling (g_pb) are kept weak relative to a dense,
     balanced background (noise_rate), and the baskets get their own tonic
@@ -114,7 +114,7 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
         r.connect(pops["l23"], pops["l23"], k=20, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", syn=nmda_syn, label="l23->l23 (AMPA+NMDA)")
     else:
         r.connect(pops["l23"], pops["l23"], k=20, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", label="l23->l23")
-    column(pops["l23"], pops["l5"], k=15, w=0.0006, delay=(1.0, 2.0), target="basal", label="l23->l5")         # feedforward
+    column(pops["l23"], pops["l5"], k=15, w=0.0006 * g_col, delay=(1.0, 2.0), target="basal", label="l23->l5")   # feedforward
     r.connect(pops["l5"], pops["l5"], k=10, w=0.0006 * g_exc, delay=(1.0, 3.0), target="basal", label="l5->l5")
     column(pops["l5"], pops["l6"], k=10, w=0.0008 * g_exc, delay=(1.0, 2.0), label="l5->l6")
     r.connect(pops["l6"], pops["l6"], k=6, w=0.0005 * g_exc, delay=(1.0, 2.0), label="l6->l6")
@@ -127,6 +127,20 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
         r.connect(p, bk, k=k_pb, w=0.0012 * g_pb, delay=INH_DELAY, label="pyramids->basket")
         r.connect(bk, p, k=10, w=0.003 * g_inh, delay=INH_DELAY, syn=gaba, label="basket->pyramids")
     r.connect(bk, bk, k=6, w=0.0015 * g_bb, delay=INH_DELAY, label="basket->basket")
+    if name == "motor_cortex" and g_compete > 0:
+        # competing actions inhibit each other: layer-5 cells of one action
+        # channel (half of the area) reach, through horizontal axons, the
+        # basket cells sitting among the other channel, which inhibit it
+        # (surround inhibition between motor representations). Ties between
+        # the two channels then break into one winner.
+        l5 = pops["l5"]
+        h5 = np.array_split(np.arange(l5.n), 2)
+        hb = np.array_split(np.arange(bk.n), 2)
+        for a, b in ((0, 1), (1, 0)):
+            r.connect(l5, bk, k=10, w=0.0015 * g_compete, delay=(1.0, 2.0), pre_idx=h5[a], post_idx=hb[b],
+                      label="l5->basket (other channel)")
+            r.connect(bk, l5, k=6, w=0.003 * g_inh * g_compete, delay=INH_DELAY, syn=gaba, pre_idx=hb[b],
+                      post_idx=h5[b], label="basket->l5 (own channel)")
     # cells differ in excitability, so the column does not lock into one rhythm
     for p in list(pops.values()) + [bk]:
         for c in p.cells:

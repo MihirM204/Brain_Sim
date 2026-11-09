@@ -17,8 +17,12 @@ context, and one that was punished becomes harder.
     brain.run(t, callbacks=[learner.step])      # every chunk of the run
 
 Applied in Python to the NetCons of the cortex -> D1 / D2 pathways:
-    e  <- e * exp(-dt / TAU_E) + A_PLUS * (pre-post pairings within TAU_PAIR ms)
-    w  <- w + ETA * w0 * e * (dopamine level - 1) * sign      (+1 for D1, -1 for D2)
+    e  <- e * exp(-dt / TAU_E) + A_PLUS * (pairings within TAU_PAIR ms - this synapse's usual pairings)
+    w  <- w + ETA * w0 * e * (dopamine level - tonic level) * sign   (+1 for D1, -1 for D2)
+where the tonic level is the dopamine level smoothed over TAU_TONIC: the
+striatum reads the phasic burst or dip against the current background,
+not against a fixed value, so a slow drift in tonic dopamine is not
+mistaken for a run of punishments.
 with w kept in [W_MIN, W_MAX] * w0, and a slow normalisation of each
 cell's total input, so learning redistributes strength rather than
 inflating it.
@@ -28,9 +32,11 @@ import numpy as np
 TAU_E = 1000.0        # ms, eligibility decay
 TAU_PAIR = 30.0       # ms, a post spike this long after a pre spike counts as a pairing
 A_PLUS = 1.0          # eligibility per pairing
-ETA = 0.02            # weight change per unit eligibility per unit dopamine deviation per 100 ms
+ETA = 0.08            # weight change per unit eligibility per unit dopamine deviation per 100 ms
 W_MIN, W_MAX = 0.2, 3.0
-DEAD_BAND = 0.25      # |level - 1| below this is "as expected" (tonic fluctuation): no learning
+DEAD_BAND = 0.25      # |level - tonic| below this is "as expected" (tonic fluctuation): no learning
+TAU_BAR = 20000.0     # ms, running average of each synapse's pairing rate (the covariance baseline)
+TAU_TONIC = 10000.0   # ms, time scale of the tonic (background) dopamine level the phasic signal is read against
 NORM_EVERY = 500.0    # ms
 
 
@@ -59,11 +65,13 @@ class CorticostriatalLearning:
         self.post_key = np.array([id(m[2]) for m in meta])
         self.post_idx = np.array([m[3] for m in meta])
         self.e = np.zeros(self.n)
+        self.pbar = np.zeros(self.n)   # expected pairings per step, per synapse
         self._seen = {k: 0 for k in self.pops}
         self._recent = {k: (np.zeros(0), np.zeros(0, dtype=int)) for k in self.pops}
         self._last_t = 0.0
         self._last_norm = 0.0
         self.t_enable = 500.0     # ignore the start-up transient of the dopamine level
+        self.tonic = 1.0          # slow estimate of the background dopamine level
         self.log = []         # (t, mean eligibility, mean w/w0 D1, mean w/w0 D2, dopamine level)
 
     def _update_recent(self, t, dt):
@@ -98,6 +106,7 @@ class CorticostriatalLearning:
             cells = np.unique(bi)
             active_pre |= (self.pre_key == k) & np.isin(self.pre_idx, cells)
             active_post |= (self.post_key == k) & np.isin(self.post_idx, cells)
+        pairs_now = np.zeros(self.n)
         for i in np.where(active_pre & active_post)[0]:
             pt, pi = self._recent[self.pre_key[i]]
             qt, qi = self._recent[self.post_key[i]]
@@ -105,13 +114,19 @@ class CorticostriatalLearning:
             post_t = qt[qi == self.post_idx[i]]
             d = post_t[None, :] - pre_t[:, None]
             new = (post_t[None, :] > t - dt)               # count each pairing once: when the post spike is new
-            pairs = int(np.sum((d > 0) & (d <= TAU_PAIR) & new))
-            if pairs:
-                self.e[i] += A_PLUS * pairs
+            pairs_now[i] = np.sum((d > 0) & (d <= TAU_PAIR) & new)
+        # covariance rule: eligibility is the pairing rate above or below this synapse's own
+        # running average, so the background pairings every synapse gets all the time
+        # (cells fire at ~5 Hz everywhere) carry no credit; only the extra pairings on the
+        # stimulus columns and the chosen channel do, and a synapse quieter than usual
+        # gets negative eligibility (Loewenstein & Seung 2006)
+        self.e += A_PLUS * (pairs_now - self.pbar)
+        self.pbar += (1.0 - np.exp(-dt / TAU_BAR)) * (pairs_now - self.pbar)
         # dopamine turns eligibility into weight change
-        dev = self.da.level - 1.0
+        self.tonic += (1.0 - np.exp(-dt / TAU_TONIC)) * (self.da.level - self.tonic)
+        dev = self.da.level - self.tonic
         if abs(dev) > DEAD_BAND:
-            idx = np.where(self.e > 1e-3)[0]
+            idx = np.where(np.abs(self.e) > 1e-3)[0]
             if len(idx):
                 dw = self.eta * self.e[idx] * dev * self.sign[idx] * (dt / 100.0) * self.w0[idx]
                 for j, i in enumerate(idx):
@@ -138,6 +153,20 @@ class CorticostriatalLearning:
                 f = 1.0 + 0.1 * (tot0 / tot - 1.0)
                 for i in np.where(m)[0]:
                     self.ncs[i].weight[0] *= f
+
+    def mapping(self, pre_pop, pre_groups, post_channels):
+        """Mean w/w0 from each group of pre cells (e.g. the sensory L5 columns
+        for stimulus A and B) onto the D1 and D2 cells of each channel: a
+        table of what has been learned. Returns {(group, channel): (d1, d2)}."""
+        w = self.weights()
+        out = {}
+        for gi, g in enumerate(pre_groups):
+            pre = (self.pre_key == id(pre_pop)) & np.isin(self.pre_idx, g)
+            for ci, ch in enumerate(post_channels):
+                for name, sgn in (("d1", 1.0), ("d2", -1.0)):
+                    m = pre & (self.sign == sgn) & np.isin(self.post_idx, ch[name])
+                    out[(gi, ci, name)] = float(w[m].mean()) if m.any() else float("nan")
+        return out
 
     def summary(self):
         w = self.weights()
