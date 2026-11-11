@@ -40,7 +40,7 @@ ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cor
 ap.add_argument("--ctx-scale", type=float, default=None, help="cortex -> striatum pathway scale (model: 1.0)")
 ap.add_argument("--d2-w", type=float, default=None, help="factor on the cortex -> D2 weight (model: 1.0)")
 ap.add_argument("--learned", type=float, default=0.0,
-                help="impose the sensory L5 -> D1/D2 weights (w/w0) learned in the 60-trial run of 11 Nov 2026, "
+                help="impose the sensory L5 -> D1/D2 weights (w/w0) learned in the 120-trial run of 11 Nov 2026, "
                      "scaled by this factor (1 = as learned, 0 = naive)")
 ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
 a = ap.parse_args()
@@ -64,9 +64,10 @@ task = Task(n_trials=a.trials, delay=0.0, seed=a.seed, stimuli=stimuli)
 modules = ["brainstem", "thalamus", "basal_ganglia", "motor_cortex"] if a.small else rt.MODULES_ONE_SIDE
 b = Brain(modules=modules, sides=("L",), tstop=task.tstop, threads=a.threads,
           sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), verbose=False, build_opts=opts)
-LEARNED = {   # (stimulus column, channel 0 = action 1 / 1 = action 2, d1|d2): w/w0 after the 60-trial run
-    (0, 0, "d1"): 1.54, (0, 0, "d2"): 0.83, (0, 1, "d1"): 1.06, (0, 1, "d2"): 0.97,
-    (1, 0, "d1"): 0.84, (1, 0, "d2"): 0.74, (1, 1, "d1"): 1.35, (1, 1, "d2"): 0.83}
+LEARNED = {   # (stimulus column, channel 0 = action 1 / 1 = action 2, d1|d2): w/w0 after the
+              # 120-trial phasic-cue run (task_learn_delay0_phasic120, 11 Nov 2026)
+    (0, 0, "d1"): 1.37, (0, 0, "d2"): 0.82, (0, 1, "d1"): 0.59, (0, 1, "d2"): 0.85,
+    (1, 0, "d1"): 0.80, (1, 0, "d2"): 0.76, (1, 1, "d1"): 1.82, (1, 1, "d2"): 0.65}
 if a.learned and not a.small:
     from brain.plasticity import CorticostriatalLearning
     lr = CorticostriatalLearning(b, side="L")

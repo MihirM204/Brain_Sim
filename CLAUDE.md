@@ -62,7 +62,9 @@ Solved along the way (details in the README):
 
 **Update 11 Nov 2026:** go cue made phasic (no background between cues);
 60-trial run: second half 57% (was 17%), weights encode the mapping,
-still rising -> next: `--trials 120` (README item 7).
+120-trial run: 37% second half, no trend (60-trial gain was luck), but
+weights encode the mapping strongly -> the decision ignores learned input;
+next: make it count (README item 8).
 
 **Open problem: the striatal decision is too weak in the full brain.**
 In the reduced circuit (brainstem, thalamus, BG, motor cortex) the go cue

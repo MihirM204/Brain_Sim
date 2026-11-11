@@ -306,6 +306,22 @@ not collapse before learning could act. Weight contrasts are larger
 59), and ~1 in 5 trials gives no action. The trend is still rising at
 trial 60, so the next step is a longer run (120 trials) before changing
 the model.
+(8) The 120-trial run (`task_learn_delay0_phasic120`, same settings, seed 1,
+so a different A/B order): behaviour FAIL, first half 40%, second half 37%
+(22/60), no rising trend (20-trial blocks: 7, 7, 10, 4, 8, 10 correct).
+The 57% of run (7) was luck of the trial order, not learning. Yet the
+weights encode the mapping more strongly than in any run so far (D1 w/w0:
+A -> action 1 1.37 vs action 2 0.59; B -> action 2 1.82 vs action 1 0.80;
+contrasts +0.58 / +1.23). So learning works and the decision does not
+use it: the striatal winner matched the stimulus in 51/120 trials, the
+wrong channel won in 47 and neither won in 22; and 41/120 trials gave no
+action. The sensory L5 input that carries the learned contrast is only one
+of four cortical inputs to each MSN, and the go cue (thalamostriatal)
+still dominates the drive in the response window, so a near-even D1 -> D1
+race decides the winner. Next: make the learned input matter in the
+decision (go-cue weight `--ts`, the share of sensory vs other cortical
+input to the motor channels), tested with `probe_decision.py --learned`
+before another long run.
 
 ## The nine modules and what each test checks
 
