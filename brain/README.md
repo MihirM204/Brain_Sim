@@ -322,6 +322,15 @@ race decides the winner. Next: make the learned input matter in the
 decision (go-cue weight `--ts`, the share of sensory vs other cortical
 input to the motor channels), tested with `probe_decision.py --learned`
 before another long run.
+(9) Go-cue probe (8 trials each, the weights of run (8) imposed with
+`--learned 1`): go cue 0.006 -> striatal winner right / wrong / none =
+2 / 3 / 3, behaviour 2 correct, 2 wrong, 4 no action; go cue 0.004 ->
+4 / 4 / 0, behaviour 3 / 2 / 3. Both at chance: weakening the go cue
+does not make the learned weights steer the choice (at 0.004 channel 2
+still won 3 of 4 A trials). The learned contrast itself may be carrying
+little signal into the striatum; next, measure how selective sensory L5
+columns are during the stimulus and what share of each motor-channel
+MSN's input comes from sensory L5.
 
 ## The nine modules and what each test checks
 
