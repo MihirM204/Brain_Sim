@@ -1,10 +1,10 @@
 basal_ganglia
-  [OK ] resting state                            striatum D1 0.00 Hz, D2 0.00 Hz; GPe 30 Hz; STN 9 Hz; GPi 59 Hz (CV 0.39)
+  [OK ] resting state                            striatum D1 0.00 Hz, D2 0.00 Hz; GPe 30 Hz; STN 9 Hz; GPi 58 Hz (CV 0.38)
         expected: striatum < 2 Hz; GPi 40-90 Hz; GPe 15-70 Hz; STN 5-50 Hz
-  [OK ] direct path releases its channel         channel-0 D1 cells 13.9 Hz under drive; their GPi 59 -> 28 Hz; other channels' GPi 59 -> 60 Hz
+  [OK ] direct path releases its channel         channel-0 D1 cells 13.9 Hz under drive; their GPi 57 -> 27 Hz; other channels' GPi 57 -> 58 Hz
         expected: driven D1 > 2 Hz; that channel's GPi < 0.5x; other channels > 0.7x
-  [OK ] indirect path holds back                 channel-0 D2 cells 13.9 Hz; GPe 31 -> 21 Hz; STN 10 -> 30 Hz; GPi (all) 59 -> 67 Hz
+  [OK ] indirect path holds back                 channel-0 D2 cells 13.9 Hz; GPe 30 -> 22 Hz; STN 7 -> 29 Hz; GPi (all) 57 -> 66 Hz
         expected: GPe < 0.75x (the STN-GPe loop re-excites it); STN > 1.2x; GPi > 1.1x
-  [OK ] dopamine loss raises output, weakens release GPi 59 Hz with dopamine, 77 Hz without; direct-path pause to 0.47 of baseline with dopamine, 1.02 without; D2 0.00 -> 10.44 Hz
+  [OK ] dopamine loss raises output, weakens release GPi 57 Hz with dopamine, 74 Hz without; direct-path pause to 0.46 of baseline with dopamine, 1.06 without; D2 0.00 -> 10.44 Hz
         expected: GPi > 1.1x without dopamine; weaker pause
   basal_ganglia: PASS

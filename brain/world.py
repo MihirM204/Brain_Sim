@@ -35,12 +35,16 @@ from brain.regions.base import Region
 N_TRAINS = 100
 STIM_TRAINS = {"A": range(0, 40), "B": range(40, 80)}
 GO_TRAINS = range(80, 100)
-BACKGROUND_HZ = 8.0       # all trains between events (the sensory world is never silent)
+BACKGROUND_HZ = 8.0       # stimulus trains between events (the sensory world is never silent)
+GO_BACKGROUND_HZ = 0.0    # go-cue trains between cues: the cue is phasic. With 8 Hz background the go-cue
+                          # patch of the relay fired ~20 Hz between cues and, through the thalamostriatal
+                          # input, drove D1 -> D1 competition all the time, locking in one channel (60-trial
+                          # run, 11 Nov 2026: weights learned the mapping, the choice ignored it)
 STIM_HZ = 80.0
 STIM_MS = 300.0
 GO_HZ = 80.0
-GO_MS = 250.0           # the go cue lasts through the response window
-RESP_MS = 250.0           # response window after the go cue
+GO_MS = 400.0           # the go cue lasts through the response window
+RESP_MS = 400.0           # response window after the go cue
 RESP_RATIO = 1.15         # the winning half must exceed the other by this factor
 ITI_MS = 600.0            # inter-trial interval after the response window
 REWARD_MS = 300.0
@@ -105,7 +109,8 @@ class Task:
             for a, b, r in events:
                 if a <= t < b:
                     return r
-            return BACKGROUND_HZ
+            return rest
+        rest = GO_BACKGROUND_HZ if i in GO_TRAINS else BACKGROUND_HZ
         return fn
 
     @staticmethod
@@ -130,17 +135,33 @@ class Task:
         base = l5.rates(trial.t_go - 300.0, trial.t_go)
         b0, b1 = float(base[h0].mean()), float(base[h1].mean())
         trial.rates = (r0, r1, b0, b1)
-        # the action is the half whose response rises most above its own baseline
-        d0, d1 = r0 - b0, r1 - b1
-        if max(d0, d1) <= 0.3:
-            trial.action = 0
-        elif d0 >= RESP_RATIO * max(d1, 1e-3):
+        # the action is the motor representation that wins during the response:
+        # one half must out-fire the other by RESP_RATIO. The two halves share slow
+        # swings of the whole area (both up or both down over a second), which a
+        # reader of their difference does not see; the earlier rise-above-own-
+        # baseline rule turned every down-swing into "no action"
+        if r0 >= RESP_RATIO * max(r1, 1e-3):
             trial.action = 1
-        elif d1 >= RESP_RATIO * max(d0, 1e-3):
+        elif r1 >= RESP_RATIO * max(r0, 1e-3):
             trial.action = 2
         else:
             trial.action = 0
         return trial.action
+
+    def choice_trace(self, b, trial, side="L"):
+        """Where the choice stands at each stage during the response: striatal D1
+        of the two motor channels, their GPi output, and the two motor relay
+        halves (diagnostic for the trial line)."""
+        bg = b.region(side, "basal_ganglia")
+        d1 = bg.pops["msn_d1"].rates(trial.t_go, trial.t_resp_end)
+        gpi = bg.pops["gpi"].rates(trial.t_go, trial.t_resp_end)
+        ch = bg.channels
+        rel = b.region(side, "thalamus").pops["motor_relay"]
+        rr = rel.rates(trial.t_go, trial.t_resp_end)
+        h = np.array_split(np.arange(rel.n), 2)
+        return (float(d1[ch[0]["msn_d1"]].mean()), float(d1[ch[2]["msn_d1"]].mean()),
+                float(gpi[ch[0]["gpi"]].mean()), float(gpi[ch[2]["gpi"]].mean()),
+                float(rr[h[0]].mean()), float(rr[h[1]].mean()))
 
     # ------------------------------------------------------------ reward
     def attach(self, b):

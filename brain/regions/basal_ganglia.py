@@ -32,14 +32,14 @@ from brain.regions.base import Region
 from brain.testing import Test, Result, fmt
 
 N_CHANNELS = 3
-TS_W = (0.003, 0.0015, 0.0)    # thalamostriatal weight onto D1, D2, FS cells (intralaminar input favours the projection cells)
+TS_W = (0.006, 0.0015, 0.0)      # thalamostriatal weight onto D1, D2, FS cells (intralaminar input favours the projection cells)
 D1_GAIN = lambda da: 0.5 + 0.5 * da          # dopamine boosts cortex->D1 ...
 D2_GAIN = lambda da: 1.6 - 0.6 * da          # ... and damps cortex->D2
 D2_BIAS = lambda da: 0.25 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
-LAT_W, LAT_K = 0.008, 12      # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
+LAT_W, LAT_K = 0.012, 12      # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
 
 
-def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True, lateral=1.0):
+def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True, lateral=1.0, fs_cortex_w=0.001, d2_cortex=1.0):
     """drive: list of (kind, channel, t_on, t_off, rate) cortical drives,
     kind "D1" or "D2" (which MSN population of that channel is driven).
     generated=False leaves the ports "cortex" (striatum) and "hyperdirect" (STN)
@@ -59,7 +59,7 @@ def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, gener
     # cortical input: 300 generated layer-5 trains at a low background rate,
     # plus "candidate action" drives onto one channel's D1 or D2 cells
     w_d1 = 0.003 * D1_GAIN(dopamine)      # dopamine boosts D1 input ...
-    w_d2 = 0.003 * D2_GAIN(dopamine)      # ... and damps D2 input
+    w_d2 = 0.003 * D2_GAIN(dopamine) * d2_cortex   # ... and damps D2 input (d2_cortex: extra factor on it)
     # dopamine also keeps D2 cells quiet: without it they are more excitable and
     # fire to background cortical input (the Parkinsonian "indirect-path overdrive")
     r.d2_bias = []
@@ -68,9 +68,15 @@ def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, gener
         ic.delay, ic.dur, ic.amp = 0, 1e9, D2_BIAS(dopamine)
         c.attach(ic)
         r.d2_bias.append(ic)
-    r.port("cortex", d1, w=w_d1, k=30, delay=3.0, label="cortex->d1")
-    r.port("cortex", d2, w=w_d2, k=30, delay=3.0, label="cortex->d2")
-    r.port("cortex", fs, w=0.001, k=20, delay=3.0, label="cortex->fs")
+    # every striatal cell keeps its calibrated cortical fan-in (30 per MSN, 20 per
+    # FS cell) however many cortical areas reach it: the fan-in is a total shared
+    # between the pathways reaching that cell (shared=True). Without it the FS
+    # cells, which sit outside the channels and so receive every pathway, got
+    # ~120 inputs in the full brain and smothered the D1 cells, and the MSN drive
+    # changed 3x between a motor-only build and the full brain
+    r.port("cortex", d1, w=w_d1, k=30, delay=3.0, label="cortex->d1", shared=True)
+    r.port("cortex", d2, w=w_d2, k=30, delay=3.0, label="cortex->d2", shared=True)
+    r.port("cortex", fs, w=fs_cortex_w, k=20, delay=3.0, label="cortex->fs", shared=True)
     r.port("hyperdirect", st, w=0.0005, k=10, delay=2.0, label="cortex->stn (hyperdirect)")
     # thalamostriatal input (intralaminar thalamus): salient events, such as a
     # cue to act, reach every channel of the striatum directly

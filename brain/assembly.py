@@ -114,20 +114,42 @@ class Brain:
                 self.regions[(side, m)] = r
         # wire
         want = set(connectome.LOOPS) if loops is None else set(loops)   # [] = no pathways at all
+        live = []
         for p in connectome.PATHWAYS:
             if p.loop not in want:
                 continue
             for side in self.sides:
                 src = self.region(side, p.src_region)
                 dst = self.region(self._other(side) if p.cross else side, p.dst_region)
-                if src is None or dst is None:
-                    continue
-                n = dst.wire(p.dst_port, src.pops[p.src_pop], scale=p.scale, delay=p.delay, k=p.k,
-                             pre_idx=self._select(src, p.src_pop, p.pre, side),
-                             post_idx=self._selector(dst, p.post, side),
-                             label=f"{src.name}.{p.src_pop}->{dst.name}:{p.dst_port}")
-                self.pathways.append((p, side, n))
-                self.fed.add((dst.side, dst.module, p.dst_port))
+                if src is not None and dst is not None:
+                    live.append((p, side, src, dst))
+        # shared-fan-in targets split their k between the pathways that reach the
+        # same cells: key = (port, target population, which of its cells)
+        def share_keys(p, side, dst):
+            sel = self._selector(dst, p.post, side)
+            keys = {}
+            for j, s in enumerate(getattr(dst, "ports", {}).get(p.dst_port, [])):
+                if s.get("shared"):
+                    idx = sel(s["post"]) if sel is not None else None
+                    keys[j] = (dst.name, p.dst_port, j, None if idx is None else tuple(np.asarray(idx).tolist()))
+            return keys
+        n_into = {}
+        for p, side, src, dst in live:
+            for key in share_keys(p, side, dst).values():
+                n_into[key] = n_into.get(key, 0) + 1
+        seen = {}
+        for p, side, src, dst in live:
+            share = {}
+            for j, key in share_keys(p, side, dst).items():
+                i = seen[key] = seen.get(key, -1) + 1
+                share[j] = (i, n_into[key])
+            n = dst.wire(p.dst_port, src.pops[p.src_pop], scale=p.scale, delay=p.delay, k=p.k,
+                         share=share,
+                         pre_idx=self._select(src, p.src_pop, p.pre, side),
+                         post_idx=self._selector(dst, p.post, side),
+                         label=f"{src.name}.{p.src_pop}->{dst.name}:{p.dst_port}")
+            self.pathways.append((p, side, n))
+            self.fed.add((dst.side, dst.module, p.dst_port))
         # stand-ins for everything left unfed
         self.stand_ins = []
         for (side, m), r in self.regions.items():

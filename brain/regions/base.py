@@ -250,10 +250,13 @@ class Region:
     # spike trains (feed); in the whole brain, it is wired to the real
     # source population (wire) at the same per-synapse strength, so each
     # region is calibrated once.
-    def port(self, name, post, w, k=1, delay=1.0, kind="E", target=None, post_idx=None, label=None):
+    def port(self, name, post, w, k=1, delay=1.0, kind="E", target=None, post_idx=None, label=None, shared=False):
+        """shared=True: k is the cell's total fan-in from this port however many
+        pathways reach that cell (wire() splits it between them), so its drive
+        stays at calibration whether one cortical area is wired or several."""
         self.ports = getattr(self, "ports", {})
         self.ports.setdefault(name, []).append(dict(post=post, w=w, k=k, delay=delay, kind=kind,
-                                                   target=target, post_idx=post_idx,
+                                                   target=target, post_idx=post_idx, shared=shared,
                                                    label=label or f"{name}->{post.name}"))
 
     def feed(self, name, sources):
@@ -262,14 +265,24 @@ class Region:
             self.drive(s["post"], sources, w=s["w"], kind=s["kind"], target=s["target"], k=s["k"],
                        delay=s["delay"], label=s["label"], post_idx=s["post_idx"])
 
-    def wire(self, name, pre, scale=1.0, delay=None, pre_idx=None, post_idx=None, label=None, k=None):
+    def wire(self, name, pre, scale=1.0, delay=None, pre_idx=None, post_idx=None, label=None, k=None, share=None):
         """Wire port `name` to a real source population (possibly of another
         region). delay overrides the port's (number or (min, max)); pre_idx /
-        post_idx restrict the cells on either side; k overrides the fan-in."""
+        post_idx restrict the cells on either side; k overrides the fan-in,
+        except for shared targets: there share[j] = (i, n) says this is the
+        i-th of n pathways reaching the cells of the port's j-th target, and
+        it gets its part of that target's k (no share: the whole k)."""
         n = 0
-        for s in getattr(self, "ports", {}).get(name, []):
+        for j, s in enumerate(getattr(self, "ports", {}).get(name, [])):
             pidx = post_idx(s["post"]) if callable(post_idx) else post_idx
-            n += self.connect(pre, s["post"], k=s["k"] if k is None else k, w=s["w"] * scale,
+            if s.get("shared"):
+                i, n_paths = (share or {}).get(j, (0, 1))
+                kk = s["k"] * (i + 1) // n_paths - s["k"] * i // n_paths   # parts sum to k
+                if kk == 0:
+                    continue
+            else:
+                kk = s["k"] if k is None else k
+            n += self.connect(pre, s["post"], k=kk, w=s["w"] * scale,
                               delay=s["delay"] if delay is None else delay, kind=s["kind"],
                               target=s["target"], post_idx=s["post_idx"] if pidx is None else pidx,
                               pre_idx=pre_idx,

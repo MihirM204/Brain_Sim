@@ -1,0 +1,112 @@
+"""Probe: how strong is the striatal decision in the full brain?
+
+Builds the one-sided full brain, runs a few trials with no learning and
+prints, per trial, the activity at each stage of the choice during the
+response window: striatal fast-spiking interneurons, D1 cells of the two
+motor channels, their GPi output, the motor relay halves and the motor
+cortex halves. Options let you try a change without editing the model.
+
+    python brain/probe_decision.py                       # current settings
+    python brain/probe_decision.py --fs-w 0.0004         # weaker cortex -> FS input
+    python brain/probe_decision.py --lateral 1.5 --ts 0.006
+    python brain/probe_decision.py --learned             # impose the weights the 60-trial run learned
+
+Run from the repo root with the venv active (about 3 min per trial on the Mac).
+"""
+import argparse
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+os.chdir(HERE)                      # the compiled mechanisms load from here
+
+import numpy as np
+
+from brain import connectome
+from brain.assembly import Brain
+from brain.regions import basal_ganglia as bgm
+from brain.world import Task
+import brain.run_task as rt
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--trials", type=int, default=4)
+ap.add_argument("--seed", type=int, default=4)
+ap.add_argument("--threads", type=int, default=None)
+ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model: 0.001)")
+ap.add_argument("--lateral", type=float, default=1.0, help="D1 -> D1 between-channel inhibition factor")
+ap.add_argument("--ts", type=float, default=None, help="thalamostriatal (go cue) weight onto D1 (model: 0.006)")
+ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cortex scale (model: 2.0)")
+ap.add_argument("--ctx-scale", type=float, default=None, help="cortex -> striatum pathway scale (model: 1.0)")
+ap.add_argument("--d2-w", type=float, default=None, help="factor on the cortex -> D2 weight (model: 1.0)")
+ap.add_argument("--learned", type=float, default=0.0,
+                help="impose the sensory L5 -> D1/D2 weights (w/w0) learned in the 60-trial run of 11 Nov 2026, "
+                     "scaled by this factor (1 = as learned, 0 = naive)")
+ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
+a = ap.parse_args()
+
+if a.ts is not None:
+    bgm.TS_W = (a.ts, bgm.TS_W[1], bgm.TS_W[2])
+if a.tc is not None:
+    connectome.PATHWAYS = [p._replace(scale=a.tc) if (p.src_pop == "motor_relay" and p.dst_region == "motor_cortex") else p
+                           for p in connectome.PATHWAYS]
+if a.ctx_scale is not None:
+    connectome.PATHWAYS = [p._replace(scale=a.ctx_scale) if (p.dst_region == "basal_ganglia" and p.dst_port == "cortex") else p
+                           for p in connectome.PATHWAYS]
+opts = {"basal_ganglia": {"lateral": a.lateral}}
+if a.fs_w is not None:
+    opts["basal_ganglia"]["fs_cortex_w"] = a.fs_w
+if a.d2_w is not None:
+    opts["basal_ganglia"]["d2_cortex"] = a.d2_w
+
+stimuli = "".join("AB"[i % 2] for i in range(a.trials))
+task = Task(n_trials=a.trials, delay=0.0, seed=a.seed, stimuli=stimuli)
+modules = ["brainstem", "thalamus", "basal_ganglia", "motor_cortex"] if a.small else rt.MODULES_ONE_SIDE
+b = Brain(modules=modules, sides=("L",), tstop=task.tstop, threads=a.threads,
+          sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), verbose=False, build_opts=opts)
+LEARNED = {   # (stimulus column, channel 0 = action 1 / 1 = action 2, d1|d2): w/w0 after the 60-trial run
+    (0, 0, "d1"): 1.54, (0, 0, "d2"): 0.83, (0, 1, "d1"): 1.06, (0, 1, "d2"): 0.97,
+    (1, 0, "d1"): 0.84, (1, 0, "d2"): 0.74, (1, 1, "d1"): 1.35, (1, 1, "d2"): 0.83}
+if a.learned and not a.small:
+    from brain.plasticity import CorticostriatalLearning
+    lr = CorticostriatalLearning(b, side="L")
+    l5s = b.region("L", "sensory_cortex").pops["l5"]
+    cols = np.array_split(np.arange(l5s.n), 3)
+    chans = b.region("L", "basal_ganglia").channels
+    n_set = 0
+    for (gi, ci, name), f in LEARNED.items():
+        post = chans[(0, 2)[ci]]["msn_" + name]
+        m = (lr.pre_key == id(l5s)) & np.isin(lr.pre_idx, cols[gi]) & (lr.sign == (1.0 if name == "d1" else -1.0)) \
+            & np.isin(lr.post_idx, post)
+        for i in np.where(m)[0]:
+            lr.ncs[i].weight[0] = lr.w0[i] * (1.0 + a.learned * (f - 1.0))
+        n_set += int(m.sum())
+    print(f"learned weights imposed (x{a.learned}) on {n_set} sensory L5 -> striatum synapses")
+b.run(task.tstop, show=True)
+bg = b.region("L", "basal_ganglia")
+fs, d1, d2 = bg.pops["striatal_fs"], bg.pops["msn_d1"], bg.pops["msn_d2"]
+print(f"settings: fs_w {a.fs_w or 0.001} lateral {a.lateral} ts {bgm.TS_W[0]} tc {a.tc or 2.0} ctx {a.ctx_scale or 1.0} d2 {a.d2_w or 1.0} | "
+      f"rest: FS {fs.rates(300, 900).mean():.1f} Hz, D1 {d1.rates(300, 900).mean():.2f}, D2 {d2.rates(300, 900).mean():.2f}")
+da = b.modulators.get("dopamine")
+if da is not None and da.trace:
+    lv = np.array([x[2] for x in da.trace])
+    print(f"dopamine level: mean {lv.mean():.2f}, min {lv.min():.2f}, max {lv.max():.2f}")
+l5 = {m: b.region("L", m).pops["l5"].rates(300, 900).mean() for m in ("motor_cortex", "prefrontal_cortex", "association_cortex", "sensory_cortex")
+      if b.region("L", m) is not None}
+rel = b.region("L", "thalamus").pops["sensory_relay"]
+go_patch = np.array_split(np.arange(rel.n), 3)[2]
+gaps = [(tr.t_resp_end + 200.0, tr.t_end) for tr in task.trials]
+gap_rate = np.mean([rel.rates(*g)[go_patch].mean() for g in gaps])
+gap_d1 = np.mean([d1.rates(*g).mean() for g in gaps])
+print(f"between cues: go-cue relay patch {gap_rate:.1f} Hz, D1 {gap_d1:.2f} Hz")
+print("rest L5 rates (Hz): " + ", ".join(f"{m.split('_')[0]} {v:.1f}" for m, v in l5.items()))
+for tr in task.trials:
+    act = task.read_action(b, tr)
+    d10, d12, g0, g2, m0, m1 = task.choice_trace(b, tr)
+    r0, r1, _, _ = tr.rates
+    w = (tr.t_go, tr.t_resp_end)
+    cue = rel.rates(*w)[go_patch].mean()
+    pre = d1.rates(tr.t_go - 300.0, tr.t_go).mean()
+    print(f"  {tr.stimulus}: action {act}  go-cue relay {cue:.0f}  D1 before {pre:.1f}  FS {fs.rates(*w).mean():.1f}  D2 {d2.rates(*w).mean():.1f}  "
+          f"{'correct' if act == tr.correct else 'wrong' if act else '-'}  D1 {d10:.0f}/{d12:.0f}  GPi {g0:.0f}/{g2:.0f}  relay {m0:.1f}/{m1:.1f}  motor {r0:.1f}/{r1:.1f}")
+print("a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)")

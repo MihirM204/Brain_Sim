@@ -1,54 +1,54 @@
 motor-loops
-  [OK ] motor command crosses to the cerebellum and returns L motor L5 6.2->12.4 Hz; pontine (L half) 12.0->22.1 Hz vs R half x0.95; R granule x1.58 vs L granule x1.07; R Purkinje x1.04, R deep nuclear x0.84; L motor relay 6.1->6.5 Hz; L GPi ch0 57->47 Hz; settled after: yes
+  [OK ] motor command crosses to the cerebellum and returns L motor L5 8.4->10.6 Hz; pontine (L half) 14.2->21.1 Hz vs R half x0.99; R granule x1.46 vs L granule x0.88; R Purkinje x1.21, R deep nuclear x0.94; L motor relay 7.5->6.2 Hz; L GPi ch0 53->42 Hz; settled after: yes
         expected: L5 > 1.2x; L pontine half > 1.2x and more than the R half; R granule > 1.1x and more than L; motor relay or GPi engaged; all in range afterwards
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (6190 cells, 93100 compartments, 596 s; 2500-4000 ms):
-        OK  L.motor_cortex.l23                      9.4 Hz (max    15, CV 0.48, silent   0%)  range 0.3-20
-        OK  L.motor_cortex.l5                       5.9 Hz (max    11, CV 0.40, silent   0%)  range 0.3-20
-        OK  L.motor_cortex.l6                       8.3 Hz (max    13, CV 0.48, silent   0%)  range 0.3-20
-        OK  L.motor_cortex.basket                  11.3 Hz (max    40, CV 0.87, silent   0%)  range 1-60
-        OK  L.motor_cortex.martinotti               4.3 Hz (max     6, CV 0.66, silent   0%)  range 0.5-40
-        OK  R.motor_cortex.l23                      9.8 Hz (max    16, CV 0.50, silent   0%)  range 0.3-20
-        OK  R.motor_cortex.l5                       5.7 Hz (max    11, CV 0.38, silent   0%)  range 0.3-20
-        OK  R.motor_cortex.l6                       7.9 Hz (max    13, CV 0.51, silent   0%)  range 0.3-20
-        OK  R.motor_cortex.basket                  10.8 Hz (max    35, CV 0.84, silent   0%)  range 1-60
-        OK  R.motor_cortex.martinotti               4.2 Hz (max     7, CV 0.71, silent   0%)  range 0.5-40
-        OK  L.basal_ganglia.msn_d1                  0.2 Hz (max     2, CV nan, silent  78%)  range 0-8
-        OK  L.basal_ganglia.msn_d2                  0.2 Hz (max     3, CV 0.64, silent  76%)  range 0-8
-        OK  L.basal_ganglia.striatal_fs             0.7 Hz (max     2, CV nan, silent  25%)  range 0-60
-        OK  L.basal_ganglia.gpe                    30.3 Hz (max    32, CV 0.17, silent   0%)  range 15-80
-        OK  L.basal_ganglia.gpi                    59.6 Hz (max    65, CV 0.41, silent   0%)  range 20-100
-        OK  L.basal_ganglia.stn                    10.2 Hz (max    18, CV 0.98, silent   0%)  range 5-50
-        OK  R.basal_ganglia.msn_d1                  0.2 Hz (max     2, CV nan, silent  76%)  range 0-8
-        OK  R.basal_ganglia.msn_d2                  0.2 Hz (max     3, CV 0.50, silent  77%)  range 0-8
-        OK  R.basal_ganglia.striatal_fs             0.5 Hz (max     3, CV 0.64, silent  40%)  range 0-60
-        OK  R.basal_ganglia.gpe                    30.4 Hz (max    31, CV 0.19, silent   0%)  range 15-80
-        OK  R.basal_ganglia.gpi                    58.6 Hz (max    65, CV 0.42, silent   0%)  range 20-100
-        OK  R.basal_ganglia.stn                    10.0 Hz (max    17, CV 0.97, silent   0%)  range 5-50
-        OK  L.thalamus.sensory_relay               20.3 Hz (max    33, CV 0.88, silent   0%)  range 1-40
-        OK  L.thalamus.motor_relay                  4.4 Hz (max    10, CV 0.70, silent   1%)  range 1-40
-        OK  L.thalamus.mediodorsal_relay            3.1 Hz (max     9, CV 0.71, silent   2%)  range 1-40
-        OK  L.thalamus.reticular                   16.1 Hz (max    29, CV 0.73, silent   0%)  range 2-50
-        OK  R.thalamus.sensory_relay               21.0 Hz (max    36, CV 0.90, silent   0%)  range 1-40
-        OK  R.thalamus.motor_relay                  4.1 Hz (max    11, CV 0.58, silent   3%)  range 1-40
-        OK  R.thalamus.mediodorsal_relay            3.3 Hz (max    11, CV 0.72, silent   3%)  range 1-40
-        OK  R.thalamus.reticular                   15.7 Hz (max    27, CV 0.75, silent   0%)  range 2-50
-        OK  M.brainstem.dopamine                    4.1 Hz (max     5, CV 0.06, silent   0%)  range 1-8
-        OK  M.brainstem.noradrenaline               3.3 Hz (max     4, CV 0.07, silent   0%)  range 1-8
-        OK  M.brainstem.serotonin                   3.7 Hz (max     5, CV 0.09, silent   0%)  range 1-8
-        OK  M.brainstem.acetylcholine               4.7 Hz (max     5, CV 0.05, silent   0%)  range 1-8
-        OK  M.brainstem.pontine                    10.7 Hz (max    17, CV 0.63, silent   0%)  range 1-40
-        OK  L.cerebellum.granule                   14.7 Hz (max    28, CV 0.66, silent   0%)  range 0.1-20
-        OK  L.cerebellum.golgi                     21.7 Hz (max    23, CV 0.32, silent   0%)  range 2-40
-        OK  L.cerebellum.purkinje                  48.7 Hz (max    51, CV 0.48, silent   0%)  range 20-120
-        OK  L.cerebellum.deep_nuclear              23.9 Hz (max    27, CV 0.85, silent   0%)  range 5-80
+        health of the last assembly (6190 cells, 93100 compartments, 1083 s; 2500-4000 ms):
+        OK  L.motor_cortex.l23                     15.6 Hz (max    24, CV 0.45, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.l5                      10.8 Hz (max    14, CV 0.50, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.l6                      12.5 Hz (max    18, CV 0.51, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.basket                  30.3 Hz (max    47, CV 0.97, silent   0%)  range 1-60
+        OK  L.motor_cortex.martinotti              13.7 Hz (max    15, CV 0.58, silent   0%)  range 0.5-40
+        OK  R.motor_cortex.l23                     14.2 Hz (max    21, CV 0.59, silent   0%)  range 0.3-20
+        OK  R.motor_cortex.l5                       8.0 Hz (max    13, CV 0.58, silent   0%)  range 0.3-20
+        OK  R.motor_cortex.l6                      10.2 Hz (max    17, CV 0.57, silent   0%)  range 0.3-20
+        OK  R.motor_cortex.basket                  23.7 Hz (max    40, CV 0.99, silent   0%)  range 1-60
+        OK  R.motor_cortex.martinotti              11.4 Hz (max    14, CV 0.72, silent   0%)  range 0.5-40
+        OK  L.basal_ganglia.msn_d1                  6.4 Hz (max    15, CV 0.64, silent  17%)  range 0-8
+        OK  L.basal_ganglia.msn_d2                  7.2 Hz (max    12, CV 0.51, silent  33%)  range 0-8
+        OK  L.basal_ganglia.striatal_fs            15.4 Hz (max    19, CV 1.00, silent   0%)  range 0-60
+        OK  L.basal_ganglia.gpe                    29.5 Hz (max    32, CV 0.52, silent   0%)  range 15-80
+        OK  L.basal_ganglia.gpi                    55.0 Hz (max    73, CV 0.81, silent   0%)  range 20-100
+        OK  L.basal_ganglia.stn                    30.2 Hz (max    45, CV 1.18, silent   0%)  range 5-50
+        OK  R.basal_ganglia.msn_d1                  6.1 Hz (max    16, CV 0.90, silent  13%)  range 0-8
+        OK  R.basal_ganglia.msn_d2                  4.9 Hz (max     9, CV 0.76, silent  33%)  range 0-8
+        OK  R.basal_ganglia.striatal_fs             5.8 Hz (max     8, CV 0.72, silent   0%)  range 0-60
+        OK  R.basal_ganglia.gpe                    29.5 Hz (max    32, CV 0.49, silent   0%)  range 15-80
+        OK  R.basal_ganglia.gpi                    55.3 Hz (max    73, CV 0.82, silent   0%)  range 20-100
+        OK  R.basal_ganglia.stn                    21.9 Hz (max    36, CV 1.19, silent   0%)  range 5-50
+        OK  L.thalamus.sensory_relay               12.8 Hz (max    22, CV 0.89, silent   0%)  range 1-40
+        OK  L.thalamus.motor_relay                  9.6 Hz (max    20, CV 0.75, silent   0%)  range 1-40
+        OK  L.thalamus.mediodorsal_relay            2.6 Hz (max     7, CV 0.64, silent   1%)  range 1-40
+        OK  L.thalamus.reticular                   18.7 Hz (max    30, CV 0.70, silent   0%)  range 2-50
+        OK  R.thalamus.sensory_relay               16.5 Hz (max    27, CV 0.89, silent   0%)  range 1-40
+        OK  R.thalamus.motor_relay                  6.5 Hz (max    17, CV 0.77, silent   0%)  range 1-40
+        OK  R.thalamus.mediodorsal_relay            3.0 Hz (max     8, CV 0.77, silent   2%)  range 1-40
+        OK  R.thalamus.reticular                   15.5 Hz (max    25, CV 0.76, silent   0%)  range 2-50
+        OK  M.brainstem.dopamine                    4.4 Hz (max     5, CV 0.05, silent   0%)  range 1-8
+        OK  M.brainstem.noradrenaline               4.0 Hz (max     5, CV 0.06, silent   0%)  range 1-8
+        OK  M.brainstem.serotonin                   4.2 Hz (max     5, CV 0.06, silent   0%)  range 1-8
+        OK  M.brainstem.acetylcholine               4.7 Hz (max     5, CV 0.04, silent   0%)  range 1-8
+        OK  M.brainstem.pontine                    14.0 Hz (max    19, CV 0.60, silent   0%)  range 1-40
+        OK  L.cerebellum.granule                   18.0 Hz (max    27, CV 0.61, silent   0%)  range 0.1-20
+        OK  L.cerebellum.golgi                     24.6 Hz (max    26, CV 0.42, silent   0%)  range 2-40
+        OK  L.cerebellum.purkinje                  44.0 Hz (max    49, CV 0.43, silent   0%)  range 20-120
+        OK  L.cerebellum.deep_nuclear              24.8 Hz (max    27, CV 0.76, silent   0%)  range 5-80
         OK  L.cerebellum.olive                      1.0 Hz (max     3, CV 0.86, silent  31%)  range 0.2-5
-        OK  L.cerebellum.basket                     3.7 Hz (max     9, CV 0.54, silent   0%)  range 3-60
-        OK  R.cerebellum.granule                   15.3 Hz (max    29, CV 0.66, silent   0%)  range 0.1-20
-        OK  R.cerebellum.golgi                     22.0 Hz (max    23, CV 0.29, silent   0%)  range 2-40
-        OK  R.cerebellum.purkinje                  48.0 Hz (max    50, CV 0.40, silent   0%)  range 20-120
-        OK  R.cerebellum.deep_nuclear              23.0 Hz (max    27, CV 0.83, silent   0%)  range 5-80
+        OK  L.cerebellum.basket                    15.7 Hz (max    23, CV 0.77, silent   0%)  range 3-60
+        OK  R.cerebellum.granule                   16.7 Hz (max    26, CV 0.62, silent   0%)  range 0.1-20
+        OK  R.cerebellum.golgi                     25.9 Hz (max    27, CV 0.58, silent   0%)  range 2-40
+        OK  R.cerebellum.purkinje                  44.9 Hz (max    47, CV 0.53, silent   0%)  range 20-120
+        OK  R.cerebellum.deep_nuclear              26.3 Hz (max    29, CV 0.79, silent   0%)  range 5-80
         OK  R.cerebellum.olive                      0.5 Hz (max     1, CV nan, silent  44%)  range 0.2-5
-        OK  R.cerebellum.basket                     6.1 Hz (max    12, CV 0.68, silent   0%)  range 3-60
+        OK  R.cerebellum.basket                    16.0 Hz (max    22, CV 0.90, silent   0%)  range 3-60
   motor-loops: PASS

@@ -62,17 +62,23 @@ PATHWAYS = [
     P("callosum", "prefrontal_cortex", "l23", "prefrontal_cortex", "callosal", scale=0.7, cross=True),
     P("callosum", "motor_cortex", "l23", "motor_cortex", "callosal", scale=0.7, cross=True),
     # ---- basal ganglia: layer 5 in, GPi out to the thalamus ------------------
+    # cortex -> striatum: each striatal cell keeps its calibrated fan-in (shared
+    # between the pathways that reach it, so k here is ignored for those cells);
+    # scale 1.0 gives each MSN the same cortical drive as the old 15 inputs x 2.0
+    # in a motor-only build (the motor-loops test needs it); in the full brain it
+    # is a third of the old drive (45 x 2.0, which ran resting D1 7 / D2 14 Hz).
+    # The full-brain decision is cleanest near 0.6 (README, phase 5, lesson 5)
     # channels 0 and 2 are the two action channels (motor and prefrontal input,
     # output to the two halves of the motor relay); channel 1 is the
     # non-motor loop (prefrontal and association input, output to mediodorsal)
-    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, pre="h0", post="ch0", k=15),   # closed loops: each motor
-    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, pre="h1", post="ch2", k=15),   # half drives its own channel
-    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch0", k=15),
-    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch2", k=15),
-    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch1", k=15),
-    P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch1", k=15),
-    P("basal-ganglia", "sensory_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch0", k=15),   # sensory cortex reaches
-    P("basal-ganglia", "sensory_cortex", "l5", "basal_ganglia", "cortex", scale=2.0, delay=3.0, post="ch2", k=15),   # the action channels too
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, pre="h0", post="ch0", k=15),   # closed loops: each motor
+    P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, pre="h1", post="ch2", k=15),   # half drives its own channel
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, post="ch0", k=15),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, post="ch2", k=15),
+    P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, post="ch1", k=15),
+    P("basal-ganglia", "association_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, post="ch1", k=15),
+    P("basal-ganglia", "sensory_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, post="ch0", k=15),   # sensory cortex reaches
+    P("basal-ganglia", "sensory_cortex", "l5", "basal_ganglia", "cortex", scale=1.0, delay=3.0, post="ch2", k=15),   # the action channels too
     P("basal-ganglia", "motor_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
     P("basal-ganglia", "prefrontal_cortex", "l5", "basal_ganglia", "hyperdirect", scale=1.0, delay=2.0, k=5),
     P("basal-ganglia", "thalamus", "sensory_relay", "basal_ganglia", "thalamostriatal", scale=2.0, delay=2.0, pre="t2"),  # salient-event (go cue) patch -> striatum

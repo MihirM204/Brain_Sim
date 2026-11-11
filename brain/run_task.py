@@ -99,10 +99,11 @@ def run(args):
         action = task.read_action(b, tr)
         amp = task.reward(b, tr, action)
         r0, r1, b0, b1 = tr.rates
+        d10, d12, g0, g2, m0, m1 = task.choice_trace(b, tr)
         verdict = "no action" if action == 0 else ("correct" if action == tr.correct else "wrong")
         line = (f"trial {tr.index + 1:2d}  stimulus {tr.stimulus} (wants {tr.correct})  action {action}  {verdict:<9}  "
-                f"motor halves {b0:.1f}/{b1:.1f} -> {r0:.1f}/{r1:.1f} Hz  outcome {amp:+.2f} nA  "
-                f"dopamine {da.level:.2f}  [{(time.time() - t_wall) / 60:.0f} min]")
+                f"D1 {d10:.0f}/{d12:.0f} GPi {g0:.0f}/{g2:.0f} relay {m0:.1f}/{m1:.1f} motor {r0:.1f}/{r1:.1f} Hz  "
+                f"outcome {amp:+.2f} nA  dopamine {da.level:.2f}  [{(time.time() - t_wall) / 60:.0f} min]")
         lines.append(line)
         say(line)
     b.run(task.tstop, show=False, t_start=True, callbacks=callbacks)

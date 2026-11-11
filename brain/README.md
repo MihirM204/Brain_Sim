@@ -222,6 +222,90 @@ how real dopamine neurons recover, and `run_task.py` checks they are
 still pacing at the end. (2) The learning rule compared dopamine with a
 fixed level, so a drift of the tonic level read as punishment on every
 trial; it now reads the phasic signal against a 10 s running tonic level.
+(3) Plain pre-post pairing gave every cortex -> striatum synapse the same
+credit, because the striatal cells fire only at the go cue, when every
+column and both channels are active; the covariance eligibility, sharper
+sensory columns, a stronger stimulus and striatal winner-take-all are what
+make the credit specific. (4) Reading the action as a rise above each
+half's own baseline turned the slow swings of the whole motor area into
+"no action"; the action is now the half that out-fires the other.
+(5) In the full brain the striatal decision was weak (winner D1 10-18 Hz,
+GPi barely dipping) because of a wiring artefact: the fast-spiking
+interneurons belong to no channel, so a channel-selective pathway
+("post=ch0") fell back to reaching *all* of them, and every one of the 8
+cortex -> striatum pathways gave each FS cell its full fan-in: ~120
+inputs at 2x weight instead of the 20 they were calibrated with (FS 138 Hz,
+smothering the D1 cells). Ports can now declare a *shared* fan-in
+(`Region.port(..., shared=True)`): the assembly splits the port's k between
+the pathways that reach the same cells, so every striatal cell keeps its
+calibrated cortical fan-in (30 per MSN, 20 per FS cell) in any build. With
+the FS fix alone the go cue gives a clean winner (D1 54/0, GPi 4/85 Hz),
+but the old cortex -> striatum scale (2.0, 45 inputs per action-channel
+MSN) then runs the resting striatum at D1 7 / D2 14 Hz.
+
+The open conflict (4-trial probes, so noisy). Per-MSN cortical drive in
+"units" = inputs x scale:
+
+| setting | units per MSN (full brain) | rest D1/D2 Hz | decision | motor-loops test |
+|---|---|---|---|---|
+| FS fix, scale 2.0 (no MSN sharing) | 90 | 7.5 / 14 | 3 of 4 clean | PASS |
+| FS fix, scale 0.4 (no MSN sharing) + go cue 0.006 | 18 | 3.7 / 1.0 | 3 clean + 1 partial, both actions | FAIL (L5 x1.198, needs 1.2) |
+| shared, scale 0.6 + go cue 0.006 | 18 | 3.9 / 1.1 | 2 of 4 | FAIL (crossing: R granule not above L) |
+| shared, scale 1.0 + go cue 0.006 (current) | 30 | 5.5 / 4.9 | weak (D1 <= 22 Hz, D2 11-15 in the window) | PASS |
+
+The full brain decides best near 18 units; the motor-loops test passes
+near 30, the drive it had at HEAD (15 inputs x 2.0 in a motor-only build).
+FS cells are silent at rest under calibrated input (as in the loop test).
+Also tried with scale 0.4: D1 -> D1 lateral inhibition x1.5 gives very
+clean winners (37/1) but always the same channel (2 of 2 stimuli -> action
+2, 4/4), which would stop the brain from ever trying action 1.
+4-trial probes turned out to be too noisy to rank settings (the same
+setting run at 6 and at 10 threads gave quite different trials). 12-trial
+probes, go cue 0.006: scale 1.0 (current) -> rest D1/D2 5.6/6.1 Hz, a
+clean striatal winner in 7/12 trials, 7/12 actions, channel 2 winning 6 of
+7; scale 0.6 -> rest 4.0/1.2, 8/12 clean, 7/12 actions, channels 5:3
+(before the fixes: 6/20 actions). The striatum is all-or-nothing: either a
+strong winner (D1 ~40/2, GPi ~12/70) or neither channel responds (D1 1/1)
+although the go cue arrives every time, which looks like the two channels
+holding each other down; and about 1 in 4 wins does not reach motor cortex
+when the whole motor area is busy (11-12 Hz). Learning should break the
+tie (the rewarded channel's cortical weights give it the head start), so
+the next test is the 60-trial run at scale 1.0.
+(6) The 60-trial run at scale 1.0 (11 Nov 2026): behaviour FAIL, 16/60
+correct, 5/30 in the second half, but the weight test PASSES by a wide
+margin (channel 1 A-B +0.70, channel 2 B-A +0.29 w/w0, needed > 0.05):
+the corticostriatal synapses learned the mapping and the choice ignores
+it. Channel 2 wins most trials whatever the stimulus; by the end A ->
+action 2 nearly every time, and as the value of A fell the prediction
+error went to ~0 and learning on A stopped. The wiring into the two
+channels is symmetric (synapse counts and weights within 1-3% at every
+stage). Measuring weight x source rate into each channel: at rest every
+excitatory input to D1 is balanced within 1%, yet channel 2's D1 cells
+fire 5.4 Hz vs 3.4 Hz, and the rest follows from that (channel 2 inhibits
+channel 1 18% harder, its relay half drives motor L5 27% more). The
+go-cue (thalamostriatal) input dominates the resting D1 drive (~1870 vs
+~250 from each cortical area) because the go-cue patch of the sensory
+relay fires ~20 Hz between cues; so the D1 -> D1 competition runs all the
+time, locks in whichever channel gets ahead, and the learned cortical
+weights (a seventh of the drive) cannot overturn it.
+(7) Phasic go cue (11 Nov 2026): the go-cue trains now have no background
+between cues (`world.GO_BACKGROUND_HZ = 0`; stimulus trains keep 8 Hz).
+The go-cue relay patch drops from ~20 to 2.4 Hz between cues, D1 to
+2.1 Hz. 8-trial probes (`probe_decision.py`): naive weights, striatal
+winner channel 1 / 2 / none = 1 / 5 / 2 (both channels can win, still a
+channel-2 bias); with the weights of run (6) imposed (`--learned 1`) the
+striatal winner matched the stimulus in only 4/8, so those weights were too
+weak to steer the choice. The 60-trial run (`task_learn_delay0_phasic`):
+behaviour still FAIL but much better: first half 43%, second half 57%
+(17/30; run (6): 17%), last 15 trials 10/15; the striatal winner matched
+the stimulus in 13 of the last 18 trials. Unlike run (6), channel 1 now
+wins A trials (A -> action 1 in 8 of trials 43-58), because value on A did
+not collapse before learning could act. Weight contrasts are larger
+(channel 1 A-B +0.81, channel 2 B-A +0.56, D2 now also biased: A -> action
+2 D2 1.29). Remaining errors: channel 1 now sometimes wins B trials (52,
+59), and ~1 in 5 trials gives no action. The trend is still rising at
+trial 60, so the next step is a longer run (120 trials) before changing
+the model.
 
 ## The nine modules and what each test checks
 
