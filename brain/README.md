@@ -345,6 +345,17 @@ did not predict the winner: the D1 -> D1 race is decided by noise. So
 the learned signal is real but far too small a share of the input. Next:
 cortex (sensory L5 in particular) must carry a large share of the
 striatal drive, with the go cue as a smaller, gating input.
+(11) Rebalancing probes (8 trials each, go cue 0.0025, `--sens-scale` on
+sensory L5 -> striatum). Striatal winner right / wrong / none, behaviour
+correct / wrong / no action:
+sensory x5 naive: 2 / 4 / 2, 2 / 1 / 5 (channel 1 and 2 each won 3: the
+channel-2 bias is gone, but 2 clear striatal wins never reached motor
+cortex); sensory x5 + weights of run (8): 4 / 2 / 2, **6 / 2 / 0** (every
+trial acted; excitatory drive difference had the right sign on both
+stimuli); sensory x8 + learned: 2 / 4 / 2, 1 / 3 / 4 (FS cells driven to
+12-20 Hz suppress D1). At x5 sensory L5 is ~27% of the early D1 drive (go
+cue ~62%), from ~3%. Promising but 8 trials cannot separate 6/8 from
+chance (p ~0.15); next, confirm x5 / 0.0025 with 16-trial probes.
 
 ## The nine modules and what each test checks
 
