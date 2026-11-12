@@ -38,6 +38,7 @@ ap.add_argument("--lateral", type=float, default=1.0, help="D1 -> D1 between-cha
 ap.add_argument("--ts", type=float, default=None, help="thalamostriatal (go cue) weight onto D1 (model: 0.006)")
 ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cortex scale (model: 2.0)")
 ap.add_argument("--ctx-scale", type=float, default=None, help="cortex -> striatum pathway scale (model: 1.0)")
+ap.add_argument("--sens-scale", type=float, default=None, help="sensory cortex L5 -> striatum pathway scale (model: 1.0)")
 ap.add_argument("--d2-w", type=float, default=None, help="factor on the cortex -> D2 weight (model: 1.0)")
 ap.add_argument("--learned", type=float, default=0.0,
                 help="impose the sensory L5 -> D1/D2 weights (w/w0) learned in the 120-trial run of 11 Nov 2026, "
@@ -52,6 +53,10 @@ if a.tc is not None:
                            for p in connectome.PATHWAYS]
 if a.ctx_scale is not None:
     connectome.PATHWAYS = [p._replace(scale=a.ctx_scale) if (p.dst_region == "basal_ganglia" and p.dst_port == "cortex") else p
+                           for p in connectome.PATHWAYS]
+if a.sens_scale is not None:
+    connectome.PATHWAYS = [p._replace(scale=a.sens_scale) if (p.src_region == "sensory_cortex" and p.dst_region == "basal_ganglia"
+                                                           and p.dst_port == "cortex") else p
                            for p in connectome.PATHWAYS]
 opts = {"basal_ganglia": {"lateral": a.lateral}}
 if a.fs_w is not None:
@@ -86,7 +91,7 @@ if a.learned and not a.small:
 b.run(task.tstop, show=True)
 bg = b.region("L", "basal_ganglia")
 fs, d1, d2 = bg.pops["striatal_fs"], bg.pops["msn_d1"], bg.pops["msn_d2"]
-print(f"settings: fs_w {a.fs_w or 0.001} lateral {a.lateral} ts {bgm.TS_W[0]} tc {a.tc or 2.0} ctx {a.ctx_scale or 1.0} d2 {a.d2_w or 1.0} | "
+print(f"settings: fs_w {a.fs_w or 0.001} lateral {a.lateral} ts {bgm.TS_W[0]} tc {a.tc or 2.0} ctx {a.ctx_scale or 1.0} sens {a.sens_scale or 1.0} d2 {a.d2_w or 1.0} | "
       f"rest: FS {fs.rates(300, 900).mean():.1f} Hz, D1 {d1.rates(300, 900).mean():.2f}, D2 {d2.rates(300, 900).mean():.2f}")
 da = b.modulators.get("dopamine")
 if da is not None and da.trace:
