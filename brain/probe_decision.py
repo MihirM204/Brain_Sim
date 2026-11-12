@@ -111,3 +111,56 @@ for tr in task.trials:
     print(f"  {tr.stimulus}: action {act}  go-cue relay {cue:.0f}  D1 before {pre:.1f}  FS {fs.rates(*w).mean():.1f}  D2 {d2.rates(*w).mean():.1f}  "
           f"{'correct' if act == tr.correct else 'wrong' if act else '-'}  D1 {d10:.0f}/{d12:.0f}  GPi {g0:.0f}/{g2:.0f}  relay {m0:.1f}/{m1:.1f}  motor {r0:.1f}/{r1:.1f}")
 print("a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)")
+
+# ---- readout 1: how selective is sensory L5 for the stimulus? (rates per column, stimulus window)
+if b.region("L", "sensory_cortex") is not None:
+    l5s = b.region("L", "sensory_cortex").pops["l5"]
+    cols = np.array_split(np.arange(l5s.n), 3)
+    print("sensory L5 column rates (Hz) during the stimulus (t0..go) and the response (go..end); columns A / B / go:")
+    for stim in "AB":
+        trs = [tr for tr in task.trials if tr.stimulus == stim]
+        for nm, win in (("stimulus", lambda tr: (tr.t0, tr.t_go)), ("response", lambda tr: (tr.t_go, tr.t_resp_end))):
+            r = np.mean([[l5s.rates(*win(tr))[c].mean() for c in cols] for tr in trs], axis=0)
+            print(f"  {stim} {nm:<8}: {r[0]:5.1f} / {r[1]:5.1f} / {r[2]:5.1f}   (A-B column contrast {r[0] - r[1]:+.1f})")
+
+# ---- readout 2: input drive (sum of weight x presynaptic rate per cell) onto the D1 cells of
+# channel 1 (ch0) and channel 2 (ch2) in the response window, by source pathway
+ch = bg.channels
+cell_sets = {0: np.asarray(ch[0]["msn_d1"]), 1: np.asarray(ch[2]["msn_d1"])}
+paths = []
+for label, lst in bg.ncs.items():
+    meta = bg.nc_meta.get(label)
+    if not meta or len(meta) != len(lst):
+        continue
+    keep = [k for k, m in enumerate(meta) if m[2] is d1]
+    if not keep:
+        continue
+    pre_pops = [meta[k][0] for k in keep]
+    paths.append((label, np.array([lst[k].weight[0] for k in keep]), pre_pops,
+                  np.array([meta[k][1] for k in keep]), np.array([meta[k][3] for k in keep])))
+if paths:
+    def drive_table(win_fn, title):
+        print(title)
+        tot = {(s_, k): np.zeros(2) for s_ in "AB" for k in "EI"}
+        for label, w, pre_pops, pre_idx, post_idx in paths:
+            kind = "I" if pre_pops[0].kind == "I" else "E"
+            out = {}
+            for stim in "AB":
+                vals = []
+                for tr in (x for x in task.trials if x.stimulus == stim):
+                    rates = {id(pp): np.asarray(pp.rates(*win_fn(tr))) for pp in pre_pops}
+                    contrib = w * np.array([rates[id(pp)][i] for pp, i in zip(pre_pops, pre_idx)])
+                    vals.append([contrib[np.isin(post_idx, cell_sets[c])].sum() / len(cell_sets[c]) for c in (0, 1)])
+                out[stim] = np.mean(vals, axis=0)
+                tot[(stim, kind)] += out[stim]
+            if max(out["A"].max(), out["B"].max()) < 1e-4:
+                continue
+            print(f"  {kind} {label:<58} A {out['A'][0]:7.3f} / {out['A'][1]:7.3f}   B {out['B'][0]:7.3f} / {out['B'][1]:7.3f}")
+        for k, nm in (("E", "excitatory total"), ("I", "inhibitory total")):
+            ta, tb = tot[("A", k)], tot[("B", k)]
+            print(f"  {k} {nm:<58} A {ta[0]:7.3f} / {ta[1]:7.3f}   B {tb[0]:7.3f} / {tb[1]:7.3f}"
+                  f"   ch1-ch2: A {ta[0] - ta[1]:+.3f}, B {tb[0] - tb[1]:+.3f}")
+        print("    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)")
+    drive_table(lambda tr: (tr.t_go, tr.t_go + 50.0),
+                "drive onto D1 (sum of w x pre rate per cell, uS*Hz), channel 1 / channel 2, first 50 ms after the go cue (before the race settles):")
+    drive_table(lambda tr: (tr.t_go, tr.t_resp_end), "same, whole response window (includes the winner's feedback):")

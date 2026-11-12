@@ -331,6 +331,20 @@ still won 3 of 4 A trials). The learned contrast itself may be carrying
 little signal into the striatum; next, measure how selective sensory L5
 columns are during the stimulus and what share of each motor-channel
 MSN's input comes from sensory L5.
+(10) Drive readouts (`probe_decision.py`, 8 trials, weights of run (8),
+go cue 0.006). Sensory L5 is selective: column A / B fire 8.9 / 5.1 Hz on
+A trials and 5.6 / 10.3 on B trials. But the input to the D1 cells is
+almost all go cue: in the first 50 ms after the cue the excitatory drive
+(sum of w x presynaptic rate per cell) onto channel-1 / channel-2 D1 is
+thalamostriatal 7.4-7.6, motor L5 0.30-0.34, prefrontal L5 0.22-0.24,
+sensory L5 0.22-0.26 (uS*Hz). The go cue is ~90% of the excitatory drive,
+the same for both channels, and sensory L5 ~3%; the learned weights move
+the channel difference by ~0.01, ~0.1% of the drive. The total excitatory
+difference between channels (~1%) had the wrong sign on both stimuli and
+did not predict the winner: the D1 -> D1 race is decided by noise. So
+the learned signal is real but far too small a share of the input. Next:
+cortex (sensory L5 in particular) must carry a large share of the
+striatal drive, with the go cue as a smaller, gating input.
 
 ## The nine modules and what each test checks
 
