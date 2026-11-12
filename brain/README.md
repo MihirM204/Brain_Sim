@@ -356,6 +356,17 @@ stimuli); sensory x8 + learned: 2 / 4 / 2, 1 / 3 / 4 (FS cells driven to
 12-20 Hz suppress D1). At x5 sensory L5 is ~27% of the early D1 drive (go
 cue ~62%), from ~3%. Promising but 8 trials cannot separate 6/8 from
 chance (p ~0.15); next, confirm x5 / 0.0025 with 16-trial probes.
+(12) 16-trial confirmation at sensory x5, go cue 0.0025. Learned weights
+(run 8): striatal winner right / wrong / none 9 / 6 / 1, but A trials only
+3/8 right and B 6/8: channel 2 won 11 of 15, so mostly a channel-2 bias,
+not the stimulus; behaviour 4 correct / 4 wrong / 8 no action. Naive:
+winner 5 / 9 / 2, channels balanced (channel 1 won 6, channel 2 won 8);
+behaviour 3 / 7 / 6. Not confirmed: the 6/8 of item (11) was noise. Two
+problems with this setting: (a) striatal winners are weaker (D1 ~20 Hz
+instead of ~45, GPi down to ~30 instead of ~10), so half the trials give
+no action; (b) the imposed weights barely change the early sensory drive
+onto D1 (A trials 1.41 / 1.44 vs naive 1.36 / 1.39), so weights learned
+under the old input balance are a weak test of the new one.
 
 ## The nine modules and what each test checks
 
