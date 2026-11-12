@@ -20,6 +20,10 @@ from brain.cells import base as cellbase  # noqa: F401  (loads stdrun, sets cels
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = json.load(open(os.path.join(os.path.dirname(HERE), "config.json")))
+# BRAIN_SCALE overrides config.json's scale for this process (develop at 1.0,
+# confirm at 4.363 = 50k cells): `BRAIN_SCALE=1 python brain/run_task.py ...`
+if os.environ.get("BRAIN_SCALE"):
+    CONFIG["scale"] = float(os.environ["BRAIN_SCALE"])
 
 SYN = {   # (tau_rise, tau_decay, reversal) for each transmitter effect
     "E": (0.5, 3.0, 0.0),        # AMPA-like
@@ -370,6 +374,11 @@ def simulate(regions, tstop, dt=None, chunk=10.0, v_init=-65.0, show=True, threa
     else:
         t_begin = h.t
     n_chunks = int(np.ceil((tstop - t_begin) / chunk))
+    try:                                   # live activity feed for the viewer (brain/live.py); never stops a run
+        from brain import live
+        feed = live.attach(regions, name, tstop)
+    except Exception:
+        feed = None
     bar = None
     if show:
         try:
@@ -384,8 +393,12 @@ def simulate(regions, tstop, dt=None, chunk=10.0, v_init=-65.0, show=True, threa
                 cb(h.t)
         for cb in callbacks:
             cb(h.t)
+        if feed:
+            feed(h.t)
         if bar and i % 10 == 0:
             bar.update(i, info=f"t = {h.t:.0f} ms")
+    if feed:
+        feed.close()
     if bar:
         bar.close(f"{tstop:.0f} ms in {time.time() - t0:.0f} s")
     return time.time() - t0

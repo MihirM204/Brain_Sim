@@ -24,6 +24,7 @@ from neuron import h  # noqa: E402
 if not hasattr(h, "hh2"):
     raise SystemExit("Mechanisms not compiled: run `nrnivmodl mod` inside the brain folder first.")
 
+from brain import live  # noqa: E402
 from brain.assembly import Brain  # noqa: E402
 from brain.report import report  # noqa: E402
 from brain.testing import Test, Result  # noqa: E402
@@ -89,6 +90,11 @@ def run(args):
         sc = task.score([x for x in task.trials if x.action is not None])
         info = f"{sc['correct']}/{sc['n']} correct, dopamine {da.level:.2f}" if sc["n"] else f"dopamine {da.level:.2f}"
         bar.update(t, phase=phase, info=info)
+        if tr is None:
+            live.note(f"{phase}  |  {info}")
+        else:
+            live.note(f"trial {tr.index + 1}/{len(task.trials)}  stimulus {tr.stimulus} (wants {tr.correct})  "
+                      f"{step}  |  {info}")
 
     callbacks = [show] + ([learner.step] if learner else [])
     # settle, then trial by trial: run to the end of the response window, read the action, reward
