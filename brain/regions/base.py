@@ -269,15 +269,16 @@ class Region:
         """Wire port `name` to a real source population (possibly of another
         region). delay overrides the port's (number or (min, max)); pre_idx /
         post_idx restrict the cells on either side; k overrides the fan-in,
-        except for shared targets: there share[j] = (i, n) says this is the
-        i-th of n pathways reaching the cells of the port's j-th target, and
-        it gets its part of that target's k (no share: the whole k)."""
+        except for shared targets: there share[j] = (c, part, total) says this
+        pathway's part of the cells of the port's j-th target runs from c to
+        c + part out of total, and it gets that fraction of the target's k
+        (no share: the whole k)."""
         n = 0
         for j, s in enumerate(getattr(self, "ports", {}).get(name, [])):
             pidx = post_idx(s["post"]) if callable(post_idx) else post_idx
             if s.get("shared"):
-                i, n_paths = (share or {}).get(j, (0, 1))
-                kk = s["k"] * (i + 1) // n_paths - s["k"] * i // n_paths   # parts sum to k
+                c, part, total = (share or {}).get(j, (0.0, 1.0, 1.0))
+                kk = int(np.floor(s["k"] * (c + part) / total + 1e-9)) - int(np.floor(s["k"] * c / total + 1e-9))   # parts sum to k
                 if kk == 0:
                     continue
             else:

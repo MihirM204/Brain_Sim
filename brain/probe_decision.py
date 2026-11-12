@@ -39,10 +39,17 @@ ap.add_argument("--ts", type=float, default=None, help="thalamostriatal (go cue)
 ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cortex scale (model: 2.0)")
 ap.add_argument("--ctx-scale", type=float, default=None, help="cortex -> striatum pathway scale (model: 1.0)")
 ap.add_argument("--sens-scale", type=float, default=None, help="sensory cortex L5 -> striatum pathway scale (model: 1.0)")
+ap.add_argument("--sens-share", type=float, default=None,
+                help="sensory L5 -> striatum part of each MSN's fixed cortical fan-in, relative to the other pathways (model: 1.0)")
+ap.add_argument("--sens-cols", action="store_true",
+                help="sensory L5 -> striatum from the stimulus columns (A, B) only, not the go-cue column")
 ap.add_argument("--d2-w", type=float, default=None, help="factor on the cortex -> D2 weight (model: 1.0)")
 ap.add_argument("--learned", type=float, default=0.0,
                 help="impose the sensory L5 -> D1/D2 weights (w/w0) learned in the 120-trial run of 11 Nov 2026, "
                      "scaled by this factor (1 = as learned, 0 = naive)")
+ap.add_argument("--bias", type=float, default=0.0,
+                help="extra fraction on the go-cue (thalamostriatal) weight onto channel-1 D1 cells only: "
+                     "how large a channel bias the striatal race needs before it follows it")
 ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
 a = ap.parse_args()
 
@@ -58,6 +65,18 @@ if a.sens_scale is not None:
     connectome.PATHWAYS = [p._replace(scale=a.sens_scale) if (p.src_region == "sensory_cortex" and p.dst_region == "basal_ganglia"
                                                            and p.dst_port == "cortex") else p
                            for p in connectome.PATHWAYS]
+if a.sens_share is not None:
+    connectome.PATHWAYS = [p._replace(share=a.sens_share) if (p.src_region == "sensory_cortex" and p.dst_region == "basal_ganglia"
+                                                           and p.dst_port == "cortex") else p
+                           for p in connectome.PATHWAYS]
+if a.sens_cols:     # each sensory pathway -> two, from column A (t0) and column B (t1), half the share each
+    new = []
+    for p in connectome.PATHWAYS:
+        if p.src_region == "sensory_cortex" and p.dst_region == "basal_ganglia" and p.dst_port == "cortex":
+            new += [p._replace(pre="t0", share=p.share / 2), p._replace(pre="t1", share=p.share / 2)]
+        else:
+            new.append(p)
+    connectome.PATHWAYS = new
 opts = {"basal_ganglia": {"lateral": a.lateral}}
 if a.fs_w is not None:
     opts["basal_ganglia"]["fs_cortex_w"] = a.fs_w
@@ -88,6 +107,19 @@ if a.learned and not a.small:
             lr.ncs[i].weight[0] = lr.w0[i] * (1.0 + a.learned * (f - 1.0))
         n_set += int(m.sum())
     print(f"learned weights imposed (x{a.learned}) on {n_set} sensory L5 -> striatum synapses")
+if a.bias:
+    bg0 = b.region("L", "basal_ganglia")
+    ch1 = set(np.asarray(bg0.channels[0]["msn_d1"]).tolist())
+    n_b = 0
+    for label, lst in bg0.ncs.items():
+        meta = bg0.nc_meta.get(label)
+        if "thalamostriatal" not in label or not meta or len(meta) != len(lst):
+            continue
+        for nc, m in zip(lst, meta):
+            if m[2] is bg0.pops["msn_d1"] and m[3] in ch1:
+                nc.weight[0] *= 1.0 + a.bias
+                n_b += 1
+    print(f"channel-1 bias x{1 + a.bias:.2f} on {n_b} go-cue -> D1 synapses")
 b.run(task.tstop, show=True)
 bg = b.region("L", "basal_ganglia")
 fs, d1, d2 = bg.pops["striatal_fs"], bg.pops["msn_d1"], bg.pops["msn_d2"]

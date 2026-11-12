@@ -133,16 +133,18 @@ class Brain:
                     idx = sel(s["post"]) if sel is not None else None
                     keys[j] = (dst.name, p.dst_port, j, None if idx is None else tuple(np.asarray(idx).tolist()))
             return keys
+        # (each pathway's part is proportional to its `share`, equal by default)
         n_into = {}
         for p, side, src, dst in live:
             for key in share_keys(p, side, dst).values():
-                n_into[key] = n_into.get(key, 0) + 1
+                n_into[key] = n_into.get(key, 0.0) + p.share
         seen = {}
         for p, side, src, dst in live:
             share = {}
             for j, key in share_keys(p, side, dst).items():
-                i = seen[key] = seen.get(key, -1) + 1
-                share[j] = (i, n_into[key])
+                c = seen.get(key, 0.0)
+                seen[key] = c + p.share
+                share[j] = (c, p.share, n_into[key])
             n = dst.wire(p.dst_port, src.pops[p.src_pop], scale=p.scale, delay=p.delay, k=p.k,
                          share=share,
                          pre_idx=self._select(src, p.src_pop, p.pre, side),

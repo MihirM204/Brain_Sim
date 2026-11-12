@@ -27,6 +27,22 @@ doc, built in the four phases the doc lays out:
 | 5 behaviour | world check PASS (stimulus decodable from sensory L2/3 in 100% of trials, actions produced, dopamine cells alive); the 60-trial learning run is being iterated: see "Phase 5" below |
 | 4 neuromodulators | all three PASS: more acetylcholine -> stronger CA1 theta (ratio 3.4 -> 5.8) and a slightly more responsive cortex; silencing noradrenaline + acetylcholine -> relay bursting (0.02 -> 0.46) and spindle-band power x2; silencing dopamine -> D2 cells 2.5 -> 15 Hz, GPi 62 -> 77 Hz and synchronous, motor relay down 10% |
 
+**Scale (12 Nov 2026):** `config.json` now has `"scale": 4.363`, which
+gives 50,015 cells (1.04 million compartments; one-sided task brain
+25,287). Every fan-in is a fixed k per cell, so per-cell drive does not
+change with size. A 2 s whole-brain check at both sizes on the same code
+gave matching rates (nearly all within 20%), every population in range at
+both, and a drift flag at both (different populations each time: with 2 s
+the test's thirds are 500 ms, so start-up settling trips it; the test is
+meant for the 10 s run). GPi CV 0.77-0.79 at 11k, 0.80-0.82 at 50k
+(limit 0.8). 50k needs ~6 GB and ~23 min per simulated second (11k: ~5
+min). Logs: `results/11k_now_*` and `results/50k_*`. The full 10 s
+stability run at 50k then **passed** (13 Nov 2026, 3 h 47 min): every
+population in range, no drift, all signatures (GPi 56 Hz CV 0.79-0.80,
+Purkinje 46-47 Hz + 0.9-1.0 Hz complex, dentate 0.8-0.9 Hz with 35-37%
+active, cortex L2/3 11-16 Hz CV 0.54-0.55); log `results/50k_10s_*`.
+Set scale back to 1.0 for fast iteration.
+
 Measured on a 10-core M-series Mac: a module takes 1-3 min per simulated
 second alone; the whole brain about 5-6 min per simulated second (10 s in
 about an hour when the machine stays awake - use `caffeinate -i`).
@@ -367,6 +383,27 @@ instead of ~45, GPi down to ~30 instead of ~10), so half the trials give
 no action; (b) the imposed weights barely change the early sensory drive
 onto D1 (A trials 1.41 / 1.44 vs naive 1.36 / 1.39), so weights learned
 under the old input balance are a weak test of the new one.
+(13) How big a bias does the striatal race need? (12 Nov 2026, logs in
+`results/probes/`.) Reduced build, 8 trials, same seed, extra go-cue
+weight onto channel-1 D1 only (`probe_decision.py --bias`): channel 1
+won 4/8 at +0%, 5/8 at +3%, 5/8 at +10%, 8/8 at +30%. The race follows
+a channel advantage reliably only at ~20-30% of the D1 drive; below
+~10% trial noise decides it. The learned weights gave ~0.1%.
+Then the full brain with sensory L5 given 2/3 of each MSN's fixed
+cortical fan-in (20 of 30 synapses, A and B columns only: new pathway
+`share` in `connectome.py`, probe `--sens-share 4 --sens-cols`), go cue
+0.006 or 0.003, naive vs the run-8 weights imposed. Correct / wrong /
+no action: go 0.006 naive 1/3/4, learned 2/2/4; go 0.003 naive 1/0/7,
+learned 3/2/3. Not a meaningful improvement. The drive readout says
+why: even with twice the synapses, sensory L5 gives only 0.25-0.4
+uS*Hz onto D1 against 3.7-7.6 from the go cue (cortical synapses: 0.003
+uS at ~7 Hz; go cue: 0.006 x2 at ~70 Hz). The whole cortical input is
+~10% of the drive, so no reallocation of it, and no learned weights on
+it, can reach the ~25% the race needs. And weakening the go cue alone
+(0.003) leaves most trials with no action. Conclusion: with purely
+additive inputs the go cue either dominates or fails to trigger; the
+model needs cortex and go cue to combine multiplicatively (the go cue
+gates, cortex chooses).
 
 ## The nine modules and what each test checks
 

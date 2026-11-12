@@ -1,6 +1,6 @@
 {
   "_comment": "Cell counts per module. Cortex, thalamus, basal ganglia, hippocampus and cerebellum counts are per hemisphere; the brainstem is one midline group. Every number here is a setting: scale them together to grow the brain.",
-  "scale": 1.0,
+  "scale": 4.363,
   "brainstem": {
     "dopamine": 24,
     "noradrenaline": 16,

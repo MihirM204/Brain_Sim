@@ -24,11 +24,14 @@ callosum, basal ganglia, cerebellum, hippocampus, neuromodulators.
 """
 from collections import namedtuple
 
-Pathway = namedtuple("Pathway", "loop src_region src_pop dst_region dst_port scale delay cross k pre post")
+Pathway = namedtuple("Pathway", "loop src_region src_pop dst_region dst_port scale delay cross k pre post share")
 
 
-def P(loop, src_region, src_pop, dst_region, dst_port, scale=1.0, delay=None, cross=False, k=None, pre=None, post=None):
-    return Pathway(loop, src_region, src_pop, dst_region, dst_port, scale, delay, cross, k, pre, post)
+def P(loop, src_region, src_pop, dst_region, dst_port, scale=1.0, delay=None, cross=False, k=None, pre=None, post=None,
+      share=1.0):
+    """share: for ports with a shared fan-in (the striatum), this pathway's relative
+    part of the target cells' fixed total k (default: equal parts)."""
+    return Pathway(loop, src_region, src_pop, dst_region, dst_port, scale, delay, cross, k, pre, post, share)
 
 
 PATHWAYS = [

@@ -1,0 +1,43 @@
+Warning: no DISPLAY environment variable.
+--No graphics will be displayed.
+  brain done in 1h54m  11600 ms in 6854 s
+settings: fs_w 0.001 lateral 1.0 ts 0.006 tc 2.0 ctx 1.0 sens 1.0 d2 1.0 | rest: FS 0.0 Hz, D1 2.31, D2 1.35
+dopamine level: mean 1.07, min 0.88, max 1.75
+between cues: go-cue relay patch 2.6 Hz, D1 1.51 Hz
+rest L5 rates (Hz): motor 11.1, prefrontal 7.4, association 7.0, sensory 6.3
+  A: action 1  go-cue relay 69  D1 before 1.3  FS 0.2  D2 13.7  correct  D1 50/1  GPi 9/77  relay 7.9/1.2  motor 10.4/4.7
+  B: action 0  go-cue relay 69  D1 before 2.1  FS 0.0  D2 12.1  -  D1 26/1  GPi 37/72  relay 3.1/2.0  motor 5.4/5.1
+  A: action 0  go-cue relay 67  D1 before 0.4  FS 0.0  D2 11.5  -  D1 22/2  GPi 43/72  relay 6.8/6.0  motor 8.9/8.6
+  B: action 0  go-cue relay 67  D1 before 1.3  FS 0.2  D2 12.9  -  D1 20/23  GPi 48/37  relay 6.7/6.4  motor 8.5/8.3
+  A: action 2  go-cue relay 64  D1 before 0.6  FS 0.2  D2 10.6  wrong  D1 3/20  GPi 65/41  relay 2.8/5.1  motor 5.6/7.3
+  B: action 1  go-cue relay 67  D1 before 1.2  FS 0.1  D2 11.8  wrong  D1 46/1  GPi 11/74  relay 6.6/1.8  motor 7.1/4.5
+  A: action 0  go-cue relay 64  D1 before 0.8  FS 0.1  D2 10.5  -  D1 17/6  GPi 47/58  relay 2.6/1.3  motor 4.8/4.4
+  B: action 1  go-cue relay 60  D1 before 2.6  FS 0.1  D2 9.4  wrong  D1 39/2  GPi 15/72  relay 6.8/2.4  motor 8.4/5.1
+a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)
+sensory L5 column rates (Hz) during the stimulus (t0..go) and the response (go..end); columns A / B / go:
+  A stimulus:   9.3 /   5.4 /   5.9   (A-B column contrast +3.9)
+  A response:   8.1 /   5.0 /   9.0   (A-B column contrast +3.1)
+  B stimulus:   5.0 /   9.9 /   5.5   (A-B column contrast -4.9)
+  B response:   5.3 /   7.6 /   8.9   (A-B column contrast -2.3)
+drive onto D1 (sum of w x pre rate per cell, uS*Hz), channel 1 / channel 2, first 50 ms after the go cue (before the race settles):
+  I fs->d1                                                     A   0.004 /   0.003   B   0.003 /   0.003
+  I msn->msn                                                   A   0.024 /   0.025   B   0.025 /   0.026
+  I d1->d1 (other channels)                                    A   2.900 /   3.293   B   2.447 /   2.614
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.163 /   0.170   B   0.141 /   0.148
+  E L.prefrontal_cortex.l5->L.basal_ganglia:cortex             A   0.136 /   0.137   B   0.127 /   0.131
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.230 /   0.242   B   0.315 /   0.317
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   7.551 /   7.576   B   8.008 /   7.993
+  E excitatory total                                           A   8.080 /   8.126   B   8.591 /   8.589   ch1-ch2: A -0.046, B +0.002
+  I inhibitory total                                           A   2.928 /   3.321   B   2.474 /   2.643   ch1-ch2: A -0.393, B -0.169
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+same, whole response window (includes the winner's feedback):
+  I fs->d1                                                     A   0.002 /   0.002   B   0.001 /   0.001
+  I msn->msn                                                   A   0.049 /   0.051   B   0.049 /   0.051
+  I d1->d1 (other channels)                                    A   3.377 /   5.747   B   2.095 /   6.035
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.118 /   0.100   B   0.116 /   0.092
+  E L.prefrontal_cortex.l5->L.basal_ganglia:cortex             A   0.108 /   0.109   B   0.108 /   0.110
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.407 /   0.406   B   0.398 /   0.398
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   8.267 /   8.261   B   8.393 /   8.449
+  E excitatory total                                           A   8.899 /   8.876   B   9.016 /   9.049   ch1-ch2: A +0.023, B -0.033
+  I inhibitory total                                           A   3.427 /   5.800   B   2.145 /   6.087   ch1-ch2: A -2.373, B -3.942
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
