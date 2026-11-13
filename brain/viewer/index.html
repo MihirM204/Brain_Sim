@@ -41,6 +41,18 @@ h1{font-size:17px;font-weight:650;margin:0;display:flex;align-items:center;gap:1
 .reg .t{height:4px;background:#1a2540;border-radius:2px;margin-top:4px;overflow:hidden}
 .reg .t i{display:block;height:100%;width:0;background:var(--c,var(--exc));border-radius:2px;transition:width .25s linear}
 .reg.on .n span:first-child{color:#fff}
+#learn{margin-bottom:14px}
+#learn .head{font-size:12.5px;margin:0 0 8px}
+#learn .head b{font-variant-numeric:tabular-nums}
+.strip{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:10px}
+.strip i{width:7px;height:7px;border-radius:1.5px;background:var(--faint)}
+.strip i.good{background:var(--good)} .strip i.bad{background:#ff6b6b}
+.wm{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px;font:12px var(--mono);font-variant-numeric:tabular-nums;align-items:center}
+.wm .h{color:var(--muted);font-size:11px;text-align:center}
+.wm .c{padding:6px 0;text-align:center;border-radius:4px;background:#1a2540}
+.wm .c.want{outline:1px solid var(--exc)}
+.cap{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+#pref{width:100%;height:46px;display:block;margin-top:8px}
 .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 button{font:12px var(--sans);color:var(--fg);background:#16223a;border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -69,6 +81,19 @@ button:focus-visible{outline:2px solid var(--inh);outline-offset:2px}
   <div id="bar"><i></i></div>
 </div>
 <div class="hud" id="side" hidden>
+  <div id="learn" hidden>
+    <h2><span>Learning</span><span id="l-score"></span></h2>
+    <p class="head" id="l-head"></p>
+    <div class="strip" id="l-strip"></div>
+    <div class="wm" id="l-w" hidden>
+      <div></div><div class="h">action 1</div><div class="h">action 2</div>
+      <div class="h">stim A</div><div class="c want" id="w-A1">–</div><div class="c" id="w-A2">–</div>
+      <div class="h">stim B</div><div class="c" id="w-B1">–</div><div class="c want" id="w-B2">–</div>
+    </div>
+    <p class="cap" id="l-wcap" hidden>Strength of the stimulus → go-cell synapses (1.00 = untrained). Outlined: the rewarded pairings.</p>
+    <canvas id="pref" hidden></canvas>
+    <p class="cap" id="l-pcap" hidden>Learned preference for the rewarded pairings, trial by trial. Above the line = learning the rule.</p>
+  </div>
   <h2><span>Firing rate by region</span><span>Hz</span></h2>
   <div id="regs"></div>
   <div class="opts">
@@ -133,7 +158,7 @@ function drawBase(){
 }
 
 function ingest(d){
-  done=!!d.done; let got=false;
+  done=!!d.done; let got=false; showLearn(d.learn);
   for(const f of d.frames){ if(f.seq<=lastSeq)continue; lastSeq=f.seq; got=true; frames.push(f);
     const idx=f.t.map((t,i)=>i).sort((a,b)=>f.t[a]-f.t[b]); for(const i of idx)spk.push(f.t[i],f.n[i]);
     tAvail=f.t1; for(let p=0;p<f.rates.length;p++)rateS[p]+=(f.rates[p]-rateS[p])*.25; $("note").textContent=f.note||""; }
@@ -142,6 +167,20 @@ function ingest(d){
     const a=frames[0],z=frames[frames.length-1]; if(z.wall>a.wall)vSim=(z.t1-a.t0)/(z.wall-a.wall);
     if(spkI>20000){spk=spk.slice(spkI);spkI=0;}
     if(T===0||T>tAvail)T=frames[0].t0; }
+}
+function showLearn(L){
+  const box=$("learn"); if(!L||!L.results){box.hidden=true;return;} box.hidden=false;
+  const r=L.results,n=r.length,good=r.filter(x=>x==="good").length,last=r.slice(-20),lg=last.filter(x=>x==="good").length;
+  $("l-score").textContent=n?Math.round(good/n*100)+"% right":"";
+  $("l-head").innerHTML="Trial <b>"+n+"</b>"+(L.n_trials?" of "+L.n_trials:"")+" · last "+last.length+": <b>"+lg+"</b> right"+(L.dopamine!=null?" · dopamine <b>"+L.dopamine.toFixed(2)+"</b>":"");
+  const st=$("l-strip"); if(st.childElementCount!==n){st.innerHTML=r.map(x=>'<i class="'+x+'"></i>').join("");}
+  const W=L.weights; $("l-w").hidden=$("l-wcap").hidden=!W;
+  if(W)for(const k of ["A1","A2","B1","B2"]){const e=$("w-"+k),v=W[k];e.textContent=v.toFixed(2);const a=Math.max(0,Math.min(1,(v-.4)/1.6));e.style.background="rgba(255,180,84,"+(0.08+a*.7).toFixed(2)+")";}
+  const P=L.pref,c=$("pref"); c.hidden=$("l-pcap").hidden=!(P&&P.length>1);
+  if(P&&P.length>1){const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth||240,h=46;c.width=w*d;c.height=h*d;const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);
+    const m=Math.max(.2,...P.map(Math.abs)),y=v=>h/2-v/m*(h/2-4);x.strokeStyle="#56637f";x.setLineDash([3,3]);x.beginPath();x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke();x.setLineDash([]);
+    x.strokeStyle="#63d98a";x.lineWidth=1.6;x.beginPath();P.forEach((v,i)=>{const px=i/(P.length-1)*(w-2)+1;i?x.lineTo(px,y(v)):x.moveTo(px,y(v));});x.stroke();
+    x.fillStyle="#8a97b2";x.font="10px ui-monospace,monospace";x.fillText("+"+m.toFixed(2),2,10);x.fillText((P[P.length-1]>=0?"+":"")+P[P.length-1].toFixed(2),w-34,10);}
 }
 function emit(node){fl[node]=1;const o=out[node];if(o&&pulses.length<700&&Math.random()<.35){pulses.push({e:o[(Math.random()*o.length)|0],u:0});}}
 

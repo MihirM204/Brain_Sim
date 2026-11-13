@@ -46,6 +46,7 @@ NUCLEI = {"basal_ganglia": (0.43, -0.27, 0.19), "thalamus": (0.19, 0.08, 0.13), 
 X0, A, B = 0.07, 0.95, 1.30
 
 _note = {"text": ""}
+_learn = {}
 _feeds = {}
 
 
@@ -75,6 +76,31 @@ def _layout(module, side, pop_name, k_pop, n_pops, n, rng):
     if side == "M":
         return x, y
     return sgn * np.abs(x) if module in RIBBON else sgn * x, y
+
+
+def learning(results, weights=None, n_trials=None, dopamine=None):
+    """What the viewer needs to show learning. Call once per trial.
+    results: one entry per finished trial, "good" / "bad" / "none";
+    weights: mean w/w0 of the stimulus -> go-cell synapses, {"A1": .., "A2": .., "B1": .., "B2": ..}
+    (stimulus A or B onto the cells of action 1 or 2); n_trials: length of the run."""
+    try:
+        _learn["results"] = [str(r) for r in results][-600:]
+        _learn["n_trials"] = n_trials
+        if dopamine is not None:
+            _learn["dopamine"] = round(float(dopamine), 3)
+        if weights:
+            w = {k: round(float(v), 3) for k, v in weights.items()}
+            _learn["weights"] = w
+            hist = _learn.setdefault("pref", [])
+            if len(hist) < len(results):        # learned preference: right pairings minus wrong ones
+                hist.append(round((w["A1"] - w["A2"] + w["B2"] - w["B1"]) / 2.0, 3))
+            del hist[:-600]
+    except Exception:
+        pass
+
+
+def reset_learning():
+    _learn.clear()
 
 
 class Feed:
@@ -178,7 +204,8 @@ class Feed:
             if final or now - self.wall_last_write >= WRITE_EVERY:
                 self.wall_last_write = now
                 self._write("frames.json", {"created": self.created, "name": self.name, "tstop": self.tstop,
-                                            "done": bool(final), "frames": self.frames})
+                                            "done": bool(final), "frames": self.frames,
+                                            "learn": _learn or None})
         except Exception as e:                       # never stop a run for the viewer
             self.ok = False
             print(f"[live feed switched off: {type(e).__name__}: {e}]")
