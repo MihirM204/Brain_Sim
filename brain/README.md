@@ -66,6 +66,22 @@ python brain/run_task.py --trials 6 --no-learning   # phase 5: the world works (
 python brain/run_task.py --trials 60                # phase 5: learn A->1, B->2 from reward (about 3 h)
 ```
 
+**Regression command (13 Nov 2026):** `python brain/run_all.py [--quick]
+[--scale S]` runs cells, regions and loops (`--quick`: cells + regions),
+each in its own process, and prints one PASS/FAIL table with date and
+scale (also written to `results/run_all_s<scale>.txt`, child logs in
+`results/run_all/`). Run it after every model change.
+`--only` takes phases and/or test names: during PLAN Steps 1-3 run
+`python brain/run_all.py --scale 1.0 --only msn basal_ganglia
+basal_ganglia-thalamus` after each model change, and the full set once
+before Step 4. **Baseline 13 Nov 2026, scale 1.0: 37/38 PASS** (cells
+22/22, regions 9/9, loops 6/7; corpus_callosum FAIL, see Known caveats),
+93 min.
+**Scale switch:** `BRAIN_SCALE=1.0` in the environment overrides
+`config.json`'s scale (4.363 = 50k cells) for any runner, e.g.
+`BRAIN_SCALE=1.0 python brain/run_task.py --trials 6`. Develop at 1.0;
+50k is for final confirmation only.
+
 The phase-5 runner shows a live progress bar (trial, phase, score,
 dopamine level) and prints one line per trial.
 
@@ -204,6 +220,19 @@ re-primes any T current and turns a burster into a pacemaker.
   strength the ports were calibrated with) because real source
   populations fire 2-4x faster than the generated stand-in trains; the
   factors live in `connectome.py` and were set on the whole-brain runs.
+- **Corpus callosum loop test is underpowered (open item for PLAN Step
+  5).** Baseline 13 Nov 2026 (scale 1.0, `results/run_all_s1.txt`): L/R
+  L2/3 peak cross-correlation 0.14 with the callosum vs 0.12 without
+  (+0.02, needs +0.05) -> FAIL; 7 Nov: 0.15 vs 0.08 (+0.07) -> PASS. The
+  statistic (max |cross-correlation| over 13 lags of a 2.5 s recording)
+  has a chance level of about 0.08-0.12 for unrelated signals, so both
+  the pass and the fail are within noise; the model was left alone. In
+  Step 5, make the test powered, not looser: 3 seeds, a 10 s run, the
+  mean cross-correlation within +-10 ms (not the max of absolute values);
+  pass when "with" exceeds "without" by >= 3 standard errors and stays
+  below 0.6. Also find out why the 100 ms envelope correlation without
+  the callosum is 0.55 (7 Nov: 0.28): check whether the two sides share
+  a stand-in input train or a start-up transient (measure from 1000 ms).
 
 ## Phase 5: learning a task the way the brain does
 

@@ -27,6 +27,9 @@ results so far; read it first.
 
 ## Test ladder (all PASS as of 9 Nov 2026 unless noted)
 
+    python brain/run_all.py --scale 1.0 [--quick]  # phases 1-3 in one table (13 Nov baseline 37/38, callosum FAIL)
+    python brain/run_all.py --scale 1.0 --only msn basal_ganglia basal_ganglia-thalamus   # after each change in PLAN steps 1-3
+    BRAIN_SCALE=1.0 python brain/<runner>.py ...   # any runner at scale 1.0 (config.json: 4.363 = 50k)
     python brain/run_cell.py <cell>              # phase 1: 22 cell types
     python brain/run_region.py <region>          # phase 2: 9 regions
     python brain/run_loop.py --test all          # phase 3: 7 loops

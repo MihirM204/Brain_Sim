@@ -1,19 +1,19 @@
 corpus_callosum
-  [OK ] hemispheres correlate without locking    L/R L2/3 peak cross-correlation (5 ms, +-30 ms lag) 0.15 with the callosum vs 0.08 without; slow envelope correlation (100 ms) 0.36 vs 0.60; L 11.4 Hz, R 11.6 Hz
+  [OUT] hemispheres correlate without locking    L/R L2/3 peak cross-correlation (5 ms, +-30 ms lag) 0.14 with the callosum vs 0.12 without; slow envelope correlation (100 ms) 0.55 vs 0.28; L 11.3 Hz, R 11.4 Hz
         expected: peak cross-correlation > 0.05 higher with the callosum and < 0.6 (coupled, not locked); all layers in range
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (1380 cells, 38520 compartments, 580 s; 500-3000 ms):
-        OK  L.sensory_cortex.l4                    11.4 Hz (max    22, CV 0.59, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.l23                   11.0 Hz (max    18, CV 0.51, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.l5                     5.2 Hz (max    10, CV 0.45, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.l6                     7.4 Hz (max    14, CV 0.55, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.basket                14.0 Hz (max    36, CV 0.99, silent   0%)  range 1-60
-        OK  L.sensory_cortex.martinotti             3.7 Hz (max     6, CV 0.75, silent   0%)  range 0.5-40
-        OK  R.sensory_cortex.l4                    11.7 Hz (max    21, CV 0.59, silent   0%)  range 0.3-20
-        OK  R.sensory_cortex.l23                   11.1 Hz (max    17, CV 0.51, silent   0%)  range 0.3-20
-        OK  R.sensory_cortex.l5                     4.9 Hz (max    10, CV 0.42, silent   0%)  range 0.3-20
-        OK  R.sensory_cortex.l6                     7.7 Hz (max    12, CV 0.52, silent   0%)  range 0.3-20
-        OK  R.sensory_cortex.basket                14.5 Hz (max    39, CV 0.94, silent   0%)  range 1-60
-        OK  R.sensory_cortex.martinotti             4.3 Hz (max     6, CV 0.71, silent   0%)  range 0.5-40
-  corpus_callosum: PASS
+        health of the last assembly (1380 cells, 38520 compartments, 311 s; 500-3000 ms):
+        OK  L.sensory_cortex.l4                    11.3 Hz (max    22, CV 0.57, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l23                   10.9 Hz (max    19, CV 0.50, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l5                     6.2 Hz (max    10, CV 0.42, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l6                     7.6 Hz (max    14, CV 0.56, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.basket                14.1 Hz (max    34, CV 0.97, silent   0%)  range 1-60
+        OK  L.sensory_cortex.martinotti             4.2 Hz (max     6, CV 0.70, silent   0%)  range 0.5-40
+        OK  R.sensory_cortex.l4                    11.5 Hz (max    22, CV 0.60, silent   0%)  range 0.3-20
+        OK  R.sensory_cortex.l23                   11.0 Hz (max    18, CV 0.52, silent   0%)  range 0.3-20
+        OK  R.sensory_cortex.l5                     6.0 Hz (max    12, CV 0.40, silent   0%)  range 0.3-20
+        OK  R.sensory_cortex.l6                     7.7 Hz (max    12, CV 0.53, silent   0%)  range 0.3-20
+        OK  R.sensory_cortex.basket                14.7 Hz (max    39, CV 0.96, silent   0%)  range 1-60
+        OK  R.sensory_cortex.martinotti             4.6 Hz (max     7, CV 0.74, silent   0%)  range 0.5-40
+  corpus_callosum: FAIL

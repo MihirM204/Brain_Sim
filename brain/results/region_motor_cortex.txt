@@ -1,8 +1,8 @@
 motor_cortex
-  [OK ] resting state                            l23 10.2 Hz (CV 0.51); l5 6.1 Hz (CV 0.41); l6 8.2 Hz (CV 0.52); basket 11 Hz
+  [OK ] resting state                            l23 8.9 Hz (CV 0.52); l5 4.4 Hz (CV 0.47); l6 7.8 Hz (CV 0.55); basket 15 Hz
         expected: every layer 0.3-20 Hz with ISI CV > 0.25; baskets 1-60 Hz; no runaway
-  [OK ] thalamic volley spreads through the layers onset after the volley: l23 8.00 ms (x7.8), l5 10.0 ms (x14.1), l6 10.0 ms (x5.3)
+  [OK ] thalamic volley spreads through the layers onset after the volley: l23 8.00 ms (x8.7), l5 10.0 ms (x8.8), l6 10.0 ms (x6.3)
         expected: onset order L4 (if present) <= L2/3 <= L5; each > 2x baseline
-  [OK ] layer 5 output follows drive             L5 output correlation with the drive pattern 0.80 (peak 13 Hz)
+  [OK ] layer 5 output follows drive             L5 output correlation with the drive pattern 0.75 (peak 11 Hz)
         expected: correlation > 0.6, peak < 60 Hz
   motor_cortex: PASS

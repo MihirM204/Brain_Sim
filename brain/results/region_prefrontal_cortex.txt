@@ -1,8 +1,8 @@
 prefrontal_cortex
-  [OK ] resting state                            l23 10.5 Hz (CV 0.51); l5 6.0 Hz (CV 0.40); l6 8.5 Hz (CV 0.54); basket 11 Hz
+  [OK ] resting state                            l23 10.4 Hz (CV 0.51); l5 5.9 Hz (CV 0.41); l6 8.4 Hz (CV 0.55); basket 11 Hz
         expected: every layer 0.3-20 Hz with ISI CV > 0.25; baskets 1-60 Hz; no runaway
-  [OK ] thalamic volley spreads through the layers onset after the volley: l23 8.00 ms (x11.3), l5 10.0 ms (x16.8), l6 10.0 ms (x6.9)
+  [OK ] thalamic volley spreads through the layers onset after the volley: l23 8.00 ms (x11.3), l5 10.0 ms (x17.2), l6 10.0 ms (x7.3)
         expected: onset order L4 (if present) <= L2/3 <= L5; each > 2x baseline
-  [OK ] stable resting state with slow recurrence L2/3 with slow recurrent synapses: 11.0 Hz early, 10.9 Hz late (CV 0.52)
+  [OK ] stable resting state with slow recurrence L2/3 with slow recurrent synapses: 11.1 Hz early, 10.8 Hz late (CV 0.51)
         expected: 0.3-20 Hz, late within 50% of early, CV > 0.3
   prefrontal_cortex: PASS

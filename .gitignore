@@ -7,3 +7,6 @@ __pycache__/
 
 # live viewer feed (rewritten during every run)
 brain/results/live/
+
+# run_all.py per-test logs (rewritten every run; the table is kept)
+brain/results/run_all/
