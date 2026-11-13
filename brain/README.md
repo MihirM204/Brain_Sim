@@ -477,7 +477,16 @@ contains the cause: the decision ignores sensory input, so reward can
 only reinforce whichever channel happens to win, which gives a side bias.
 The first learning run crashed at the very end, in the weight readout
 (wrong keys passed to `learner.mapping`); its trial logs are kept in
-`results/bench/run1_crashed/`. The rerun with the fix: WEIGHTS_PENDING.
+`results/bench/run1_crashed/`. The rerun with the fix reproduced every trial exactly. Learned D1
+weights (w/w0, sensory column -> channel; `results/bench_learning.txt`):
+seed 1 A->ch0 2.22, B->ch0 0.54, B->ch2 1.45, A->ch2 0.53; seed 2 1.71,
+0.76, 2.07, 0.43; seed 3 2.17, 0.77, 0.85, 0.90. Seeds 1 and 2 encode the
+mapping strongly (3-5x within-channel contrasts), seed 3 only for
+channel 0. Yet seed 1 still chose action 2 on 23/30 A trials. The weights
+are learned; the decision does not use them (as in item 8 for the full
+brain, and as the flat psychometric curve predicts). Not yet checked:
+whether the learned motor/prefrontal -> BG weights, which carry no
+stimulus information, are what holds the side bias.
 
 ## The nine modules and what each test checks
 
