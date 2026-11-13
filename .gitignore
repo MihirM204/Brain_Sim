@@ -10,3 +10,6 @@ brain/results/live/
 
 # run_all.py per-test logs (rewritten every run; the table is kept)
 brain/results/run_all/
+
+# bench_striatum.py per-session stdout (the .txt/.json results are kept)
+brain/results/bench/*.log

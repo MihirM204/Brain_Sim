@@ -433,6 +433,51 @@ it, can reach the ~25% the race needs. And weakening the go cue alone
 additive inputs the go cue either dominates or fails to trigger; the
 model needs cortex and go cue to combine multiplicatively (the go cue
 gates, cortex chooses).
+(14) Striatal bench, PLAN Step 1 (13 Nov 2026). `brain/bench_striatum.py`
+builds the basal ganglia region on its own, with its inputs wired from
+`connectome.PATHWAYS` (same shared fan-in), so later connectome edits
+reach it too. Cortex and the go-cue relay are generated Poisson trains
+at the rates measured in the full brain
+(`results/probes/probe_full_ts0.006_L0.txt`; go relay 2.6 Hz at rest,
+67 Hz during the cue). Trial timing and the reward prediction error come
+from `world.Task`, learning from the unchanged
+`CorticostriatalLearning`. Reward sets the dopamine level directly:
++0.2 nA gives x1.75 and -0.25 nA gives a full pause, smoothed with a
+500 ms tau. Readout: the channel whose GPi falls most from its pre-cue
+rate wins if it drops below 0.6x that rate (`--gpi-frac`); otherwise no
+action. Speed: 21.5 s per trial at 10 threads, nearly all of it NEURON
+integration (the Python feed takes under 2 s per trial), against the
+plan's under 10 s; parallel sessions (5 x 2 threads) give an effective
+~10 s per trial. The same seed gives the same decisions at 2 and 10
+threads. Commands:
+
+    python brain/bench_striatum.py --psychometric      # c = 0, 0.1, 0.2, 0.4, 0.8, 40 trials each, no reward
+    python brain/bench_striatum.py --learning          # seeds 1-3, 120 trials, learning on
+
+Psychometric (`results/bench_psychometric.txt`; c scales the matched
+sensory-column -> D1 weights by 1+c and the crossed ones by 1-c; seed 1;
+Wilson 95%): P(right) 48% [33-63] at c=0, 50, 48, 60% [45-74] at c=0.4,
+62% [47-76] at c=0.8; P(none) 0-8%. Every decision is clean (winner D1
+43-53 Hz vs loser 0-2, winner GPi 1-7 Hz vs loser 73-86), and at c=0
+there is no side bias (A: 10/10, B: 11/9). So the race always produces a
+winner, but even a +/-80% contrast on the sensory synapses barely steers
+it. That matches item 13: the sensory synapses are about a third of the
+~10% of the drive that cortex supplies, a few percent in all, and the
+race needs ~25%.
+Learning (seeds 1-3, 120 trials, right/wrong/none per 20-trial block):
+seed 1 9/11/0 11/8/1 8/10/2 12/8/0 9/11/0 12/8/0; seed 2 9/9/2 9/11/0
+14/5/1 14/5/1 13/5/2 10/7/3; seed 3 13/7/0 8/11/1 8/12/0 10/9/1 9/11/0
+9/10/1. Second half right: 55% [42-67], 62% [49-73], 47% [35-59];
+pooled 98/180 = 54% [47-62]. Instead of the mapping, learning settles
+into a fixed action: in the second half, seed 1 picks action 2 on 23/30
+A trials and 26/30 B trials, seed 3 picks action 2 on 28/30 A and
+26/30 B, and seed 2 leans to action 1 (A 24/31 right, B 13/29). The
+bench reproduces the full-brain failure (flat, about chance) and
+contains the cause: the decision ignores sensory input, so reward can
+only reinforce whichever channel happens to win, which gives a side bias.
+The first learning run crashed at the very end, in the weight readout
+(wrong keys passed to `learner.mapping`); its trial logs are kept in
+`results/bench/run1_crashed/`. The rerun with the fix: WEIGHTS_PENDING.
 
 ## The nine modules and what each test checks
 
