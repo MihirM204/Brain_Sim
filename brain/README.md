@@ -572,6 +572,25 @@ run still spreads zero-mean weights (toy: sd 0.94).
 Also: AmpaNmdaSTDP now follows weight[0] when STDP is off (before, a
 weight changed after the run started was ignored, which would have broken
 dopamine scaling and learning on NMDA synapses).
+(16) PLAN Step 3: learning in the bench at the Step 2 point (14 Nov 2026;
+120 trials from naive weights, seeds 1-3, ITI 600, new outcome rule;
+`results/bench_learning_3_*.txt`). Second half right, pooled over the
+three seeds (per seed in brackets), and the last 40 trials:
+- pairing eligibility, stimulus 9 Hz: 58% [51-65] (60 / 67 / 48), last 40
+  58%; seed 3 locked onto action 2 (59 of 59 actions in the second half).
+- covariance eligibility, 9 Hz: 69% [62-76] (72 / 68 / 68), last 40 69%;
+  no lock-in (action-2 share 32/55, 19/54, 31/59).
+- pairing, 12 Hz: 94% [90-97] (100 / 100 / 83), last 40 97%; seeds 1 and
+  2 reach 20/20 per block from trial ~41.
+- covariance, 12 Hz: 83% [77-88] (77 / 87 / 87), last 40 83%.
+Learned D1 weights encode the mapping in every run except pairing / 9 Hz
+seed 3 (A->ch0 1.26, B->ch2 0.97). The covariance rule stops the lock-in
+at 9 Hz and lifts it by ~11 points, but at 12 Hz it learns less than the
+pairing rule: its weight contrasts are smaller (A->ch0 D1 0.95-1.23 vs
+1.79-1.86), so A_COV, matched to the pairing rule on the toy, is too
+small in the network (or its per-trial noise costs more there). The
+success criterion (second half >= 75% in each seed) is met by both rules
+at 12 Hz and by neither at 9 Hz (the cortex's real contrast).
 
 ## The nine modules and what each test checks
 
