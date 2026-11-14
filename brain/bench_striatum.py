@@ -245,7 +245,7 @@ class Shim:
         return self.bg if module == "basal_ganglia" else self.brainstem if module == "brainstem" else None
 
 
-KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig")
+KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov")
 
 
 def knob_args(a):
@@ -263,7 +263,8 @@ def knob_text(a):
     import brain.world as world
     return (f"cortex->MSN x{bgm.CTX_MSN_SCALE:g}, go cue x{bgm.TS_SCALE:g}, NMDA ratio {bgm.NMDA_RATIO:g}, "
             f"lateral x{a.lateral if a.lateral is not None else 1.0:g}, stimulus column {RATES['sens_stim_col']:g} Hz, "
-            f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, eligibility {a.elig or 'default'}")
+            f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, eligibility {a.elig or 'default'}"
+            + (f" (A_COV {a.a_cov:g})" if a.a_cov is not None else ""))
 
 
 def apply_knobs(a):
@@ -282,6 +283,9 @@ def apply_knobs(a):
         world.ITI_MS = a.iti
     if a.wrong_r is not None:
         world.OUTCOME["wrong"] = a.wrong_r
+    if a.a_cov is not None:
+        from brain import plasticity
+        plasticity.A_COV = a.a_cov
 
 
 def build_bg(a, tstop):
@@ -304,9 +308,27 @@ def make_pops(nn):
 
 
 def ratios_of(bg):
-    """w / w-at-wiring of every learnable cortex -> MSN synapse, per label (dopamine gain removed)."""
-    return {label: np.array([nc.weight[0] / bg._wire_w[id(nc)] for nc in ncs])
-            for label, ncs in bg.ncs.items() if label.endswith("basal_ganglia:cortex")}
+    """w / w-at-wiring of every learnable cortex -> MSN synapse, per label (dopamine gain removed);
+    plus, per label, "<label>|pre" (presynaptic cell index) and "<label>|post" (channel x 10 +
+    1 for a D1 / 2 for a D2 target cell), so weights can be read by channel."""
+    out = {}
+    for label, ncs in bg.ncs.items():
+        if not label.endswith("basal_ganglia:cortex"):
+            continue
+        out[label] = np.array([nc.weight[0] / bg._wire_w[id(nc)] for nc in ncs])
+        out[label + "|pre"], out[label + "|post"] = synapse_index(bg, label)
+    return out
+
+
+def synapse_index(bg, label):
+    """Presynaptic index and post code (channel x 10 + 1 D1 / 2 D2, -1 elsewhere) of each NetCon under label."""
+    pre, post = [], []
+    for (p, i, q, j) in bg.nc_meta[label]:
+        pre.append(i)
+        ch = next((c for c, chan in enumerate(bg.channels) if q.name in chan and j in chan[q.name]), None)
+        kind = {"msn_d1": 1, "msn_d2": 2}.get(q.name)
+        post.append(-1 if ch is None or kind is None else ch * 10 + kind)
+    return np.array(pre), np.array(post)
 
 
 def impose(bg, path, sens_only=False):
@@ -817,6 +839,7 @@ def main():
     ap.add_argument("--stim-hz", type=float, default=None, help="stimulus column rate in sensory L5 (default 9 Hz)")
     ap.add_argument("--iti", type=float, default=None, help="inter-trial interval, ms (psychometric default 400)")
     ap.add_argument("--elig", default=None, choices=["covariance", "pairing"], help="eligibility rule (plasticity.RULE)")
+    ap.add_argument("--a-cov", type=float, default=None, help="covariance eligibility scale (plasticity.A_COV, 0.04)")
     ap.add_argument("--wrong-r", type=float, default=None, help="outcome r of a wrong action (world.OUTCOME; before 13 Nov: 0)")
     ap.add_argument("--impose", default=None, help="saved weight ratios (.npz from --save-weights) to impose")
     ap.add_argument("--sens-only", action="store_true", help="with --impose: only the sensory -> MSN weights")
