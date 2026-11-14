@@ -35,12 +35,19 @@ BIAS_SD = 0.02           # nA, spread of cell excitability
 LAYERS = ("l4", "l23", "l5", "l6")
 N_COLUMNS = 3            # the vertical pathway L4 -> L2/3 -> L5 -> L6 stays within a column (a third of
                          # each layer); horizontal (recurrent) connections and inhibition span the area
+# per-area settings used wherever the area is built (region tests, loops, the brain); callers can
+# override. Sensory cortex (PLAN step A, 14 Nov 2026): surround inhibition between columns (x4) and a
+# strong within-column L2/3 -> L5 gain (8), so the stimulus column stands out in the layer-5 output
+# that reaches the striatum (probe_sensory.py: L5 stimulus / other column 12.7 / 3.0 Hz, was 8.1 / 5.4
+# at g_col 1.6). Before: g_col 1.6, set in assembly.py only (the region test ran at 1.0)
+AREA_OPTS = {"sensory_cortex": {"g_col": 8.0, "g_surround": 4.0}}
 CELLS = {"l23": l23_pyramidal.Cell, "l4": l4_stellate.Cell, "l5": l5_pyramidal.Cell, "l6": l6_pyramidal.Cell}
 
 
 def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
           thalamic_rate_fn=None, cortical_rate_fn=None, nmda=False, g_exc=0.25, g_inh=2.0, noise_rate=40.0, noise_w=0.004,
-          generated=True, g_bb=1.0, g_pb=0.5, inh_tau=(8.0, 8.0), basket_noise=3.0, k_pb=12, g_mt=1.0, g_compete=2.0, g_col=1.0):
+          generated=True, g_bb=1.0, g_pb=0.5, inh_tau=(8.0, 8.0), basket_noise=3.0, k_pb=12, g_mt=1.0, g_compete=2.0, g_col=None,
+          g_surround=None, surround_from=("l23",), surround_mode="add"):
     """Asynchronous resting state: recurrent excitation (g_exc) and the
     pyramid->basket coupling (g_pb) are kept weak relative to a dense,
     balanced background (noise_rate), and the baskets get their own tonic
@@ -53,6 +60,9 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
     "feedback" (higher area -> apical tufts), "callosal" (matching area of the
     other hemisphere -> L2/3), "hippocampal" (CA1 -> L2/3 and L5). generated=False
     leaves them all for the connectome."""
+    area = AREA_OPTS.get(name, {})
+    g_col = area.get("g_col", 1.0) if g_col is None else g_col
+    g_surround = area.get("g_surround", 0.0) if g_surround is None else g_surround
     r = Region(name, seed=seed, threads=threads, box=(400, 400, 100))
     cfg_key = name if name in ("sensory_cortex", "association_cortex", "prefrontal_cortex", "motor_cortex") else "sensory_cortex"
     counts = {k: r.count(cfg_key, k) for k in ("l23", "l4", "l5", "l6", "basket", "martinotti")}
@@ -123,9 +133,17 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
         sy = h.Exp2Syn(seg)
         sy.tau1, sy.tau2, sy.e = 1.0, r.rng.uniform(*inh_tau), -75.0
         return sy
+    own = g_surround > 0 and surround_mode == "own"
     for k, p in pops.items():
         r.connect(p, bk, k=k_pb, w=0.0012 * g_pb, delay=INH_DELAY, label="pyramids->basket")
-        r.connect(bk, p, k=10, w=0.003 * g_inh, delay=INH_DELAY, syn=gaba, label="basket->pyramids")
+        if own and k in ("l23", "l5"):
+            # surround_mode "own": the same basket -> pyramid synapses (count, weight), but each
+            # column's baskets inhibit their own column; the inhibition budget at rest is unchanged
+            for pc, bc in zip(np.array_split(np.arange(p.n), N_COLUMNS), np.array_split(np.arange(bk.n), N_COLUMNS)):
+                r.connect(bk, p, k=10, w=0.003 * g_inh, delay=INH_DELAY, syn=gaba, pre_idx=bc, post_idx=pc,
+                          label="basket->pyramids")
+        else:
+            r.connect(bk, p, k=10, w=0.003 * g_inh, delay=INH_DELAY, syn=gaba, label="basket->pyramids")
     r.connect(bk, bk, k=6, w=0.0015 * g_bb, delay=INH_DELAY, label="basket->basket")
     if name == "motor_cortex" and g_compete > 0:
         # competing actions inhibit each other: layer-5 cells of one action
@@ -141,6 +159,22 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
                       label="l5->basket (other channel)")
             r.connect(bk, l5, k=6, w=0.003 * g_inh * g_compete, delay=INH_DELAY, syn=gaba, pre_idx=hb[b],
                       post_idx=h5[b], label="basket->l5 (own channel)")
+    if g_surround > 0:
+        # surround inhibition between columns: pyramidal cells of one column (surround_from
+        # layers) excite the basket cells sitting among the OTHER columns, and each column's
+        # baskets inhibit their own column's L2/3 and L5. A driven column so suppresses its
+        # neighbours, which sharpens the column contrast that reaches the striatum (PLAN step A)
+        pcols = {k: np.array_split(np.arange(p.n), N_COLUMNS) for k, p in pops.items()}
+        bcols = np.array_split(np.arange(bk.n), N_COLUMNS)
+        for c in range(N_COLUMNS):
+            others = np.concatenate([bcols[o] for o in range(N_COLUMNS) if o != c])
+            for k in surround_from:
+                r.connect(pops[k], bk, k=10, w=0.0015 * g_surround, delay=(1.0, 2.0), pre_idx=pcols[k][c],
+                          post_idx=others, label="pyramids->basket (other columns)")
+            if surround_mode == "add":      # extra own-column inhibition on top of the area-wide one
+                for k in ("l23", "l5"):
+                    r.connect(bk, pops[k], k=6, w=0.003 * g_inh * g_surround, delay=INH_DELAY, syn=gaba,
+                              pre_idx=bcols[c], post_idx=pcols[k][c], label="basket->pyramids (own column)")
     # cells differ in excitability, so the column does not lock into one rhythm
     for p in list(pops.values()) + [bk]:
         for c in p.cells:

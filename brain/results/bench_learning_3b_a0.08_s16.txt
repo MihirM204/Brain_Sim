@@ -1,0 +1,11 @@
+learning curves  2026-11-14 21:52  scale 1  120 trials from naive weights  gpi_frac 0.6
+right / wrong / none per 20-trial block:
+  seed 1: 16/4/0  14/3/3  16/3/1  20/0/0  20/0/0  17/2/1
+          first half right 46/60 =  77% [ 65- 86], second half right 57/60 =  95% [ 86- 98]
+          weights w/w0 (column -> channel.D1/D2): A->ch0.d1 0.89, A->ch0.d2 0.65, A->ch2.d1 0.30, A->ch2.d2 0.69, B->ch0.d1 0.51, B->ch0.d2 0.55, B->ch2.d1 1.40, B->ch2.d2 0.53
+  seed 2: 17/2/1  20/0/0  20/0/0  20/0/0  20/0/0  20/0/0
+          first half right 57/60 =  95% [ 86- 98], second half right 60/60 = 100% [ 94-100]
+          weights w/w0 (column -> channel.D1/D2): A->ch0.d1 1.52, A->ch0.d2 0.98, A->ch2.d1 0.52, A->ch2.d2 0.98, B->ch0.d1 0.45, B->ch0.d2 0.77, B->ch2.d1 1.58, B->ch2.d2 0.78
+  seed 3: 13/6/1  20/0/0  20/0/0  20/0/0  20/0/0  20/0/0
+          first half right 53/60 =  88% [ 78- 94], second half right 60/60 = 100% [ 94-100]
+          weights w/w0 (column -> channel.D1/D2): A->ch0.d1 1.56, A->ch0.d2 0.71, A->ch2.d1 0.24, A->ch2.d2 0.78, B->ch0.d1 0.42, B->ch0.d2 0.91, B->ch2.d1 1.89, B->ch2.d2 0.85

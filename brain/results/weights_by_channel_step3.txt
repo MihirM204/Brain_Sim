@@ -1,0 +1,120 @@
+learn_3_pairing_s9_s1_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.88  1.50       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.04  1.41
+  prefrontal                    1.07  1.02    1.01  1.06    1.02  1.01
+  association                      -     -    1.02  0.99       -     -
+  sensory col A                 1.68  0.82       -     -    0.57  0.87
+  sensory col B                 0.59  0.77       -     -    1.90  0.77
+  sensory col G                 0.92  0.80       -     -    1.07  0.79
+
+learn_3_pairing_s9_s2_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.97  1.59       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.04  1.58
+  prefrontal                    1.09  1.06    1.03  1.10    1.02  1.07
+  association                      -     -    0.99  1.01       -     -
+  sensory col A                 1.68  0.88       -     -    0.56  0.84
+  sensory col B                 0.52  0.84       -     -    1.63  0.84
+  sensory col G                 0.99  0.76       -     -    0.96  0.80
+
+learn_3_pairing_s9_s3_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.80  1.13       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.11  1.14
+  prefrontal                    1.09  0.99    1.00  1.02    0.96  1.00
+  association                      -     -    0.99  1.01       -     -
+  sensory col A                 1.24  0.94       -     -    0.94  0.93
+  sensory col B                 1.04  0.91       -     -    0.95  0.90
+  sensory col G                 1.01  0.94       -     -    0.96  0.93
+
+learn_3_pairing_s12_s1_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.83  1.25       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    0.84  1.21
+  prefrontal                    1.10  0.94    1.00  1.01    1.09  0.95
+  association                      -     -    0.99  0.96       -     -
+  sensory col A                 1.79  0.61       -     -    0.56  0.64
+  sensory col B                 0.47  0.96       -     -    1.67  0.97
+  sensory col G                 0.96  0.79       -     -    1.02  0.78
+
+learn_3_pairing_s12_s2_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.85  1.23       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    0.87  1.21
+  prefrontal                    1.07  0.95    1.00  1.01    1.08  0.95
+  association                      -     -    0.99  0.98       -     -
+  sensory col A                 1.85  0.74       -     -    0.43  0.78
+  sensory col B                 0.44  0.88       -     -    1.72  0.86
+  sensory col G                 0.98  0.84       -     -    1.00  0.84
+
+learn_3_pairing_s12_s3_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.92  1.24       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.01  1.26
+  prefrontal                    1.05  0.95    1.00  1.00    0.97  0.92
+  association                      -     -    0.98  0.96       -     -
+  sensory col A                 1.78  0.97       -     -    0.33  0.97
+  sensory col B                 0.46  0.71       -     -    1.90  0.68
+  sensory col G                 0.87  0.78       -     -    0.82  0.78
+
+learn_3_covariance_s9_s1_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.99  1.13       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.05  1.20
+  prefrontal                    1.15  1.02    0.99  1.02    1.11  0.98
+  association                      -     -    0.99  1.01       -     -
+  sensory col A                 1.41  1.05       -     -    0.47  1.00
+  sensory col B                 0.63  0.66       -     -    1.57  0.65
+  sensory col G                 0.57  0.78       -     -    0.49  0.74
+
+learn_3_covariance_s9_s2_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    1.11  1.13       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    0.99  1.12
+  prefrontal                    1.16  1.00    1.02  1.00    1.17  0.99
+  association                      -     -    1.01  0.98       -     -
+  sensory col A                 1.52  0.89       -     -    0.81  0.91
+  sensory col B                 0.57  0.75       -     -    1.23  0.80
+  sensory col G                 0.39  0.79       -     -    0.66  0.79
+
+learn_3_covariance_s9_s3_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    0.99  1.19       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    0.98  1.20
+  prefrontal                    1.13  1.10    0.97  1.05    1.16  1.10
+  association                      -     -    0.98  1.02       -     -
+  sensory col A                 1.50  0.69       -     -    0.56  0.76
+  sensory col B                 0.48  0.90       -     -    1.54  0.82
+  sensory col G                 0.59  0.74       -     -    0.55  0.72
+
+learn_3_covariance_s12_s1_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    1.04  1.22       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.01  1.25
+  prefrontal                    1.24  1.06    0.98  1.05    1.27  1.06
+  association                      -     -    0.96  1.03       -     -
+  sensory col A                 0.90  0.70       -     -    0.36  0.72
+  sensory col B                 0.56  0.73       -     -    1.11  0.66
+  sensory col G                 0.58  0.94       -     -    0.55  0.94
+
+learn_3_covariance_s12_s2_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    1.06  1.14       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.04  1.17
+  prefrontal                    1.19  1.01    0.99  1.01    1.19  0.99
+  association                      -     -    0.98  1.01       -     -
+  sensory col A                 1.19  0.89       -     -    0.51  0.84
+  sensory col B                 0.45  0.78       -     -    1.08  0.79
+  sensory col G                 0.57  0.94       -     -    0.67  0.93
+
+learn_3_covariance_s12_s3_weights.npz
+  source                       ch0 D1 / D2   ch1 D1 / D2   ch2 D1 / D2
+  motor h0 (action 1's half)    1.02  1.17       -     -       -     -
+  motor h1 (action 2's half)       -     -       -     -    1.06  1.13
+  prefrontal                    1.17  1.01    0.98  1.02    1.19  1.06
+  association                      -     -    0.98  1.02       -     -
+  sensory col A                 1.16  0.62       -     -    0.34  0.68
+  sensory col B                 0.50  0.98       -     -    1.35  0.98
+  sensory col G                 0.64  0.97       -     -    0.62  0.96
+

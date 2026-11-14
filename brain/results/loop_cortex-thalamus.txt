@@ -1,17 +1,17 @@
 cortex-thalamus
-  [OK ] relay mode with layer 6 feedback         relay 25.5 Hz, corr with input 0.99 (burst fraction 0.05); L4 12.9 Hz, corr 0.69; relay contrast high/low 3.70 with the loop vs 3.93 with generated L6
+  [OK ] relay mode with layer 6 feedback         relay 25.3 Hz, corr with input 0.98 (burst fraction 0.05); L4 10.0 Hz, corr 0.62; relay contrast high/low 3.75 with the loop vs 3.93 with generated L6
         expected: relay follows input (corr > 0.7, burst fraction < 0.3); L4 corr > 0.5; relay contrast not degraded by the loop
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (1170 cells, 26340 compartments, 234 s; 500-3000 ms):
+        health of the last assembly (1170 cells, 26340 compartments, 1220 s; 500-3000 ms):
         OK  L.thalamus.sensory_relay               22.6 Hz (max    32, CV 1.24, silent   0%)  range 1-40
         OK  L.thalamus.motor_relay                  3.8 Hz (max     8, CV 0.90, silent   0%)  range 1-40
         OK  L.thalamus.mediodorsal_relay            2.9 Hz (max     7, CV 0.87, silent   0%)  range 1-40
         OK  L.thalamus.reticular                   23.4 Hz (max    37, CV 0.88, silent   0%)  range 2-50
-        OK  L.sensory_cortex.l4                    11.5 Hz (max    18, CV 0.60, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.l23                   10.9 Hz (max    18, CV 0.51, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.l5                     6.0 Hz (max    11, CV 0.41, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.l6                     7.7 Hz (max    12, CV 0.53, silent   0%)  range 0.3-20
-        OK  L.sensory_cortex.basket                14.5 Hz (max    36, CV 0.95, silent   0%)  range 1-60
-        OK  L.sensory_cortex.martinotti             4.6 Hz (max     7, CV 0.69, silent   0%)  range 0.5-40
+        OK  L.sensory_cortex.l4                     9.0 Hz (max    16, CV 0.57, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l23                    3.6 Hz (max     8, CV 0.62, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l5                     5.8 Hz (max    10, CV 0.55, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l6                     6.4 Hz (max    12, CV 0.55, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.basket                27.6 Hz (max    53, CV 1.01, silent   0%)  range 1-60
+        OK  L.sensory_cortex.martinotti             5.3 Hz (max     9, CV 0.79, silent   0%)  range 0.5-40
   cortex-thalamus: PASS

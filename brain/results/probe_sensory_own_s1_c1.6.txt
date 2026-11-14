@@ -1,0 +1,12 @@
+probe_sensory  2026-11-14 21:03  g_surround 1 (from l23, mode own)  g_col 1.6  seed 1  20 presentations
+relay (Hz) {"stim": 75.0, "other": 10.0, "go_rest": 2.6, "go_cue": 67.0}; feedback 5 Hz
+rates (Hz, mean over presentations): stimulus column / other stimulus column / go column
+  l5   stimulus    8.1 /   5.0 /   5.0   ratio 1.62
+  l5   response    6.7 /   4.7 /   7.6   ratio 1.43
+  l5   rest        5.4 /   5.3 /   5.3   ratio 1.03
+  l23  stimulus   14.6 /   7.7 /   7.3   ratio 1.89
+  l23  response   12.0 /   7.3 /  13.1   ratio 1.65
+  l23  rest        8.5 /   8.5 /   7.8   ratio 1.00
+  basket rest 20.3 Hz, during stimulus 24.9 Hz
+  stimulus decodable from L2/3 (leave-one-out, column-pooled): 100%
+  wall 7290 s

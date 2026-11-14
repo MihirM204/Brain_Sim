@@ -13,3 +13,5 @@ brain/results/run_all/
 
 # bench_striatum.py per-session stdout (the .txt/.json results are kept)
 brain/results/bench/*.log
+brain/results/*.drv.log
+brain/results/probe_sensory_*.log

@@ -78,10 +78,9 @@ class Brain:
         self.pathways = []       # (Pathway, side, n_synapses)
         self.fed = set()         # (side, module, port) fed by a pathway
         self.verbose = verbose
-        # per-module defaults for the assembled brain: the sensory area's columns are
-        # sharper (stronger L2/3 -> L5 within a column) so a stimulus stands out in
-        # the layer-5 output that reaches the striatum; callers' build_opts override
-        opts = {"sensory_cortex": {"g_col": 1.6}}
+        # per-module options for the assembled brain (callers' build_opts). The sensory
+        # area's sharper columns now live in cortex.AREA_OPTS, so its region test sees them too
+        opts = {}
         for m_, kw_ in (build_opts or {}).items():
             opts.setdefault(m_, {}).update(kw_)
         sensory_rate_fn = sensory_rate_fn or (lambda t: 10.0)
