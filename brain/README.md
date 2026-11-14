@@ -486,7 +486,92 @@ channel 0. Yet seed 1 still chose action 2 on 23/30 A trials. The weights
 are learned; the decision does not use them (as in item 8 for the full
 brain, and as the flat psychometric curve predicts). Not yet checked:
 whether the learned motor/prefrontal -> BG weights, which carry no
-stimulus information, are what holds the side bias.
+stimulus information, are what holds the side bias (answered in item 15).
+(15) PLAN Step 2: make the decision follow cortex (13-14 Nov 2026, bench,
+seed 1, 40 trials per point, Wilson 95% intervals; files
+`results/bench_gatemap*.txt`, `results/bench_psychometric_2*.txt`).
+Gate map (`bench_striatum.py --gate-map`): winner-channel D1 rate for the
+go cue alone (cortex silent), cortex alone (stimulus-period rates, no
+cue) and both, 3 x 400 ms each, on a grid of cortex -> MSN weight factor x
+go-cue weight factor. Criteria: go alone < 2 Hz, cortex alone < 2, both
+15-40, rest D1 and D2 < 2. At the old setting (x1, x1) the go cue alone
+drove D1 to 43 Hz and was 91% of the D1 drive. AMPA only, no grid point
+passed: the two inputs add, and cortex alone or resting D2 crosses 2 Hz
+before cortex counts (cortex x2: rest D2 2.7 Hz). A finer grid found one
+marginal point, cortex x1.7 / go x0.2 (0.9 / 1.5 / 15.4 Hz) = step 2a; its
+curve: 55% [40-69] at c=0, 68% [52-80] at 0.4, 88% [74-95] at 0.8, resting
+D2 2.06 Hz in the task. Step 2b, NMDA on cortex -> MSN (AmpaNmdaSTDP, STDP
+off, Mg block): ratio 1 needs cortex cut to x0.35 (pass at go x0.2: 1.6 /
+0.2 / 17.4 Hz) and gave 80% at c=0.8 with an action-2 lean; ratio 0.3,
+cortex x0.75, go x0.2 passed (1.4 / 0.4 / 16.6 Hz, rest 0.17 / 0.07 Hz)
+and gave 48% / 68% / 98% at c = 0 / 0.4 / 0.8 with c=0 balanced (23 vs 17).
+With NMDA the inputs multiply: at cortex x0.35 / go x0.1 each alone gives
+~0 Hz, both 6.5 Hz. Step 2c, D1 -> D1 lateral strength x0.5 / 1 / 1.5 / 2 /
+3 at the 2b point: c=0.4 right 75 / 68 / 62 / 70 / 70%, c=0.8 100 / 98 / 88
+/ 85 / 80%; weaker competition gives the steepest curve, ties (no action)
+stay at 0-5%; x2 locked to action 2 at c=0 (35 of 40). Chosen: x0.5 (LAT_W
+0.012 -> 0.006). Now in `regions/basal_ganglia.py`: CTX_MSN_SCALE 0.75
+(in-brain wiring only; the region's own generated test input keeps its
+calibration), TS_SCALE 0.2, NMDA_RATIO 0.3, LAT_W 0.006.
+Final curve, ITI 600 (the task's), stimulus column 9 Hz: c = 0 / 0.1 / 0.2 /
+0.4 / 0.8 right 35 / 48 / 62 / 78 [62-88] / 98 [87-100]%; at c=0 action 1
+won 15, action 2 22, none 3 (each action 35-65%: met, just); no action
+<= 12%. All targets met, the c=0.4 one with a wide interval.
+Drive share: by weight x presynaptic rate the go cue is still 73% of the
+D1 drive at the chosen point and the stimulus-specific part only 1.3% (c=0.4)
+/ 2.4% (c=0.8) - yet the curve is steep. Weight x rate ignores NMDA: the
+cortical drive now acts mostly through NMDA current, which flows only
+while the go cue holds the cell depolarised, so this measure understates
+cortex. It is reported as computed, not corrected.
+Step 2d, stimulus column rate (other column 5.2 Hz), ITI 600: c=0.4 right
+78% at 9 Hz, 92% [80-97] at 12, 100% at 16 and 20; c=0.2: 62 / 80 / 72 / 82%.
+The full-brain sensory L5 delivers 9 vs 5.2 Hz (ratio 1.7,
+`results/probes/probe_full_ts0.006_L0.txt`). The bench needs that ratio to
+reach 75% at c=0.4 on its point estimate, and ~2.3 (12 Hz) for the whole
+interval to clear 75%.
+Regression after the change (`run_all.py --only msn basal_ganglia
+basal_ganglia-thalamus`): 3/3 PASS (rest D1 / D2 0.00 Hz, GPi 58 Hz; direct
+path GPi 58 -> 20 Hz; dopamine loss GPi 57 -> 83 Hz; loop relay x8.3).
+Finding, ITI carry-over: at a 400 ms ITI the naive network leaned to
+action 2 at c=0 (28 vs 10) and repeated the previous trial's action 62-66%
+of the time; at 600 ms 44-49% and no lean. So a 400 ms gap carries the
+last winner into the next race. What carries over is not yet measured; the
+likely candidate is the winning channel's D1 cells still being
+depolarised (rest D1 before the stimulus 0.71 Hz at 400 ms vs 0.56 at
+600), which gives them a head start that lateral inhibition amplifies.
+The step-2a/b/c curves were run at 400 ms (shorter runs, no reward); the
+final curve and 2d at 600 ms.
+Diagnostic (i), the lock-in: seed 1's learned weights (Step 1, saved with
+`--save-weights`) imposed on the Step 1 model, psychometric protocol, ITI
+400. c=0, action 1 / action 2 wins: naive 10 / 28, all learned weights
+12 / 25, sensory weights only (motor, prefrontal, association reset to 1)
+23 / 14. The non-stimulus weights carry an action-2 bias; the sensory
+weights alone push both stimuli toward action 1 (A->ch0 grew more than
+B->ch2), not the mapping. Neither steepens the curve (c=0.8: 72 / 72 / 70%).
+Diagnostic (ii), task-feedback change: a wrong action used to give r = 0,
+so once V(A) fell to ~0 for a stimulus the locked-in channel kept getting
+wrong, those errors gave RPE ~0 and no dip (seed 1 second half: 11 of 23
+wrong A trials at -0.00 nA; in all, 16 / 5 / 12 unpunished errors in seeds
+1-3). Now `world.OUTCOME`: correct r = +1, wrong r = -0.5, no action r = 0,
+RPE = r - V(stimulus), in world.py and so in the bench (`--wrong-r 0`
+restores the old rule). It punishes errors while V adapts, but an animal
+that always errs on A settles at V(A) = -0.5 and RPE ~0 again; and with V
+negative a "no action" now earns a small burst.
+Eligibility: the old rule (pairings above each synapse's own average)
+credited inputs firing at a constant rate whenever their target fired
+(toy check: a constant 10 Hz input got 84% of a stimulus input's credit),
+which is how motor / prefrontal inputs learned a side bias. Now a true
+covariance, (r_pre - <r_pre>) x (r_post - <r_post>), rates smoothed over
+50 ms, means over 20 s (cumulative until the run is 20 s old, after a
+start-up bias was found); A_COV set so a stimulus input learns as fast as
+under the old rule; old rule kept as `rule="pairing"` (`--elig pairing`).
+Toy check (`python brain/test_plasticity.py`): constant input +0.8 vs
+stimulus +22.9 (3%) without bounds. The rule's per-trial noise is about
+as large as a stimulus input's signal, so with the bounds [0.2, 3] a long
+run still spreads zero-mean weights (toy: sd 0.94).
+Also: AmpaNmdaSTDP now follows weight[0] when STDP is off (before, a
+weight changed after the run started was ignored, which would have broken
+dopamine scaling and learning on NMDA synapses).
 
 ## The nine modules and what each test checks
 
