@@ -591,6 +591,50 @@ pairing rule: its weight contrasts are smaller (A->ch0 D1 0.95-1.23 vs
 small in the network (or its per-trial noise costs more there). The
 success criterion (second half >= 75% in each seed) is met by both rules
 at 12 Hz and by neither at 9 Hz (the cortex's real contrast).
+(17) Checkpoint 3b (14-15 Nov 2026).
+A. Sensory contrast in the sensory cortex alone (`probe_sensory.py`: the
+area as the brain builds it, relay patches generated at the measured
+rates - stimulus patch 75 Hz, other 10, go patch 2.6 / 67 during the cue -
+topographic wiring from connectome.py, task timing, 20 presentations;
+`results/probe_sensory_*.txt`). Baseline (g_col 1.6): L5 stimulus / other
+column 8.1 / 5.4 Hz (ratio 1.51; full brain 9.3 / 5.4), L2/3 rest 10 Hz,
+decoding 100%. Surround inhibition ("add": L2/3 of one column -> baskets
+of the other columns, each column's baskets -> its own L2/3 and L5, on top
+of the area-wide inhibition), x0.5 / 1 / 2 / 4: L5 ratio 1.61 / 1.62 /
+1.78 / 1.98, but every rate falls (L5 rest 5.7 -> 2.8, L2/3 rest 10 -> 3).
+Surround from L5 as well (x2): worse (1.55). g_col alone (2.5 / 4 / 6)
+scales all of L5 (ratio stays ~1.55). Surround x2 + g_col 4 / 6: 2.34 /
+2.35. "own" mode (the existing basket output re-aimed at its own column,
+plus the cross-column excitation): at most 2.46 (x6, g_col 6), with L5
+rest up to 7.5 and baskets at 39 Hz at rest (the cross-column drive is
+active at rest too). Surround x3 + g_col 6: 2.96 (10.5 / 3.5 Hz).
+Chosen: surround x4 ("add") + g_col 8: L5 12.7 / 3.0 Hz (ratio 4.28;
+response window 7.0 / 3.3, 2.08), L5 rest 5.4 Hz (unchanged), decoding
+100%; but L2/3 rest 10 -> 3 Hz: the "resting rates unchanged" criterion is
+not met for L2/3. Now `cortex.AREA_OPTS["sensory_cortex"]` (was g_col 1.6
+in assembly.py only, so the region test had run at 1.0). Tests: sensory
+cortex region PASS (rest L4 8.9, L2/3 3.3, L5 5.5, L6 6.7 Hz, baskets 27;
+before 11.7 / 11.2 / 5.4 / 7.2, 14), cortex-thalamus loop PASS.
+B. Covariance rule scaled up (A_COV 0.04 x2 = 0.08, x2.5 = 0.10), bench,
+120 trials, seeds 1-3, ITI 600; second half right pooled (per seed):
+9 Hz: x1 69% (72/68/68), x2 74% [68-80] (78/70/75), x2.5 68% (70/67/68);
+12 Hz: x1 83%, x2 78% (72/83/78), x2.5 86% [80-90] (78/88/92);
+16 Hz: x2 98% [95-99] (95/100/100), x2.5 87% (73/100/88).
+Pairing rule at 12 Hz (Step 3): 94%. Scaling the covariance term gives no
+consistent gain (non-monotonic in every column); the rule seems limited
+by its per-trial noise, which scales with the term, not by its rate. No
+run locked in (action-2 share 37-60% in every second half). 16 Hz (ratio
+3.1) is learned to ~98% at x2.
+C. Weights by channel (`weights_by_channel.py`; saved weight files now
+carry each synapse's channel; Step 3 files reconstructed by rebuilding
+the wiring per seed; `results/weights_by_channel_step3*.txt`). Pairing,
+9 Hz, seed 3 (the lock-in): motor half 1 -> action-2 D1 1.11 vs half 0 ->
+action-1 D1 0.80, a side bias in an input with no stimulus information.
+Covariance (all 27 runs): the two motor halves and prefrontal -> channels
+0 and 2 stay within ~0.15 of each other (no side bias); prefrontal ->
+both action channels rises evenly (1.0-1.3), -> channel 1 stays 1.0;
+motor -> D2 rises 1.1-1.6 under both rules (normalisation compensating
+for the falling sensory D2 weights).
 
 ## The nine modules and what each test checks
 
