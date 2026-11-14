@@ -83,6 +83,8 @@ def session(a):
     th_scale = next(p.scale for p in connectome.PATHWAYS if p.dst_region == "sensory_cortex" and p.dst_port == "thalamus")
     fb_scale = next(p.scale for p in connectome.PATHWAYS if p.dst_region == "sensory_cortex" and p.dst_port == "feedback")
     for p in range(3):
+        if p == 2 and a.no_go_patch:
+            continue                     # no t2 -> t2 thalamocortical pathway: the go cue does not drive a column
         src = [r.spike_source(Region.modulated_times(rng, patch_fn(p), 0, tstop)) for _ in range(N_PATCH)]
         for s in r.ports["thalamus"]:
             post_idx = np.array_split(np.arange(s["post"].n), 3)[p]
@@ -112,17 +114,33 @@ def session(a):
         rt = r.layers["l23"].rates(tr.t0, tr.t0 + 300.0)
         X.append([rt[cc].mean() for cc in cols["l23"]])
         y.append(tr.stimulus)
-    res = dict(g_surround=a.g_surround, surround_from=a.surround_from, surround_mode=a.surround_mode, g_col=a.g_col, seed=a.seed, n=a.n,
+    res = dict(no_go_patch=a.no_go_patch, g_surround=a.g_surround, surround_from=a.surround_from, surround_mode=a.surround_mode, g_col=a.g_col, seed=a.seed, n=a.n,
                wall=time.time() - t_wall, decode=decode(np.array(X), np.array(y)))
     for k in ("l23", "l5"):
         for key in ("stim", "resp", "rest"):
             v = np.array(out[k][key])
             res[f"{k}_{key}"] = v.mean(axis=0).tolist()
             res[f"{k}_{key}_sem"] = (v.std(axis=0) / np.sqrt(len(v))).tolist()
+    # time course from stimulus onset, 100 ms bins (stimulus column / other / go column, and baskets)
+    bins = np.arange(-200.0, 900.0, 100.0)
+    prof = {k: np.zeros((len(bins), 3)) for k in ("l23", "l5")}
+    prof_b = np.zeros(len(bins))
+    for tr in task.trials:
+        for bi, b0 in enumerate(bins):
+            for k in ("l23", "l5"):
+                rt = r.layers[k].rates(tr.t0 + b0, tr.t0 + b0 + 100.0)
+                c = [rt[cc].mean() for cc in cols[k]]
+                if tr.stimulus == "B":
+                    c = [c[1], c[0], c[2]]
+                prof[k][bi] += np.array(c) / len(task.trials)
+            prof_b[bi] += r.pops["basket"].rates(tr.t0 + b0, tr.t0 + b0 + 100.0).mean() / len(task.trials)
+    res["profile_bins"] = bins.tolist()
+    res["profile"] = {k: v.tolist() for k, v in prof.items()}
+    res["profile_basket"] = prof_b.tolist()
     basket = r.pops["basket"]
     res["basket_rest"] = float(np.mean([basket.rates(tr.t0 - 300.0, tr.t0).mean() for tr in task.trials]))
     res["basket_stim"] = float(np.mean([basket.rates(tr.t0, tr.t_go).mean() for tr in task.trials]))
-    lines = [f"probe_sensory  {time.strftime('%Y-%m-%d %H:%M')}  g_surround {a.g_surround:g} (from {a.surround_from}, "
+    lines = [f"probe_sensory  {time.strftime('%Y-%m-%d %H:%M')}  {'no go patch  ' if a.no_go_patch else ''}g_surround {a.g_surround:g} (from {a.surround_from}, "
              f"mode {a.surround_mode})  "
              f"g_col {a.g_col:g}  seed {a.seed}  {a.n} presentations",
              f"relay (Hz) {json.dumps(RELAY)}; feedback {FEEDBACK_HZ:g} Hz",
@@ -133,6 +151,10 @@ def session(a):
             ratio = v[0] / max(v[1], 1e-6)
             lines.append(f"  {k:<4} {name:<9} {v[0]:5.1f} / {v[1]:5.1f} / {v[2]:5.1f}   ratio {ratio:.2f}")
     lines.append(f"  basket rest {res['basket_rest']:.1f} Hz, during stimulus {res['basket_stim']:.1f} Hz")
+    lines.append("  time course from stimulus onset (go cue at 300 ms, response to 700): ms  L5 stim/other/go  L2/3 stim/other/go  basket")
+    for bi, b0 in enumerate(bins):
+        l5, l23 = prof["l5"][bi], prof["l23"][bi]
+        lines.append(f"    {b0:5.0f}  {l5[0]:5.1f} {l5[1]:5.1f} {l5[2]:5.1f}   {l23[0]:5.1f} {l23[1]:5.1f} {l23[2]:5.1f}   {prof_b[bi]:5.1f}")
     lines.append(f"  stimulus decodable from L2/3 (leave-one-out, column-pooled): {res['decode']:.0f}%")
     lines.append(f"  wall {res['wall']:.0f} s")
     print("\n".join(lines), flush=True)
@@ -183,6 +205,7 @@ def main():
     ap.add_argument("--surround-from", default="l23", help="layers whose pyramids drive the other columns' baskets")
     ap.add_argument("--surround-mode", default="add", choices=["add", "own"],
                     help="add: extra own-column inhibition; own: existing basket output re-aimed at its own column")
+    ap.add_argument("--no-go-patch", action="store_true", help="drop the go-cue relay patch -> third column input")
     ap.add_argument("--g-col", type=float, default=1.6, help="within-column L2/3 -> L5 gain (the brain uses 1.6)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--n", type=int, default=24, help="stimulus presentations")

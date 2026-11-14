@@ -62,6 +62,7 @@ RES = os.path.join(HERE, "results")
 RATES = {
     "motor_l5": 11.1, "prefrontal_l5": 7.4, "association_l5": 7.0,
     "sens_rest": 6.0, "sens_stim_col": 9.0, "sens_other_col": 5.2, "sens_go_col": 5.7, "sens_go_col_cue": 9.0,
+    "sens_stim_col_resp": None, "sens_other_col_resp": None,     # response window; None = as in the stimulus period
     "go_relay_rest": 2.6, "go_relay_cue": 67.0,
 }
 DA_BURST_GAIN = 0.75 / 0.2      # dopamine-cell rate factor per nA of reward (0.2 nA: x1.75)
@@ -245,7 +246,7 @@ class Shim:
         return self.bg if module == "basal_ganglia" else self.brainstem if module == "brainstem" else None
 
 
-KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov")
+KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from")
 
 
 def knob_args(a):
@@ -262,9 +263,18 @@ def knob_text(a):
     from brain.regions import basal_ganglia as bgm
     import brain.world as world
     return (f"cortex->MSN x{bgm.CTX_MSN_SCALE:g}, go cue x{bgm.TS_SCALE:g}, NMDA ratio {bgm.NMDA_RATIO:g}, "
-            f"lateral x{a.lateral if a.lateral is not None else 1.0:g}, stimulus column {RATES['sens_stim_col']:g} Hz, "
+            f"lateral x{a.lateral if a.lateral is not None else 1.0:g}, stimulus column {RATES['sens_stim_col']:g} Hz"
+            + (f" (sensory L5 from {a.sens_from}: stimulus period {RATES['sens_stim_col']:.1f} / {RATES['sens_other_col']:.1f}"
+               f" / {RATES['sens_go_col']:.1f}, response {resp('stim'):.1f} / {resp('other'):.1f} / {RATES['sens_go_col_cue']:.1f},"
+               f" rest {RATES['sens_rest']:.1f} Hz)" if a.sens_from else "") + ", "
             f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, eligibility {a.elig or 'default'}"
             + (f" (A_COV {a.a_cov:g})" if a.a_cov is not None else ""))
+
+
+def resp(col):
+    """Sensory L5 rate of the stimulus ('stim') or other ('other') column in the response window."""
+    v = RATES[f"sens_{col}_col_resp"]
+    return RATES[f"sens_{col}_col"] if v is None else v
 
 
 def apply_knobs(a):
@@ -279,6 +289,13 @@ def apply_knobs(a):
         bgm.NMDA_RATIO = a.nmda
     if a.stim_hz is not None:
         RATES["sens_stim_col"] = a.stim_hz
+    if a.sens_from is not None:
+        # measured sensory L5 rates per epoch from probe_sensory.py: stimulus period and response
+        # window separately, (stimulus column, other stimulus column, go column), and rest
+        pr = json.load(open(a.sens_from if os.path.isabs(a.sens_from) else os.path.join(ROOT, a.sens_from)))
+        (RATES["sens_stim_col"], RATES["sens_other_col"], RATES["sens_go_col"]) = pr["l5_stim"]
+        (RATES["sens_stim_col_resp"], RATES["sens_other_col_resp"], RATES["sens_go_col_cue"]) = pr["l5_resp"]
+        RATES["sens_rest"] = float(np.mean(pr["l5_rest"]))
     if a.iti is not None:
         world.ITI_MS = a.iti
     if a.wrong_r is not None:
@@ -363,7 +380,7 @@ def drive_table(bg, pops, cols, stim_rates):
         if key == ("sensory_cortex", "l5"):
             if i in cols[2]:
                 return R["sens_go_col_cue"]
-            return R["sens_stim_col"] if (i in cols[0]) == (stim == "A") else R["sens_other_col"]
+            return resp("stim") if (i in cols[0]) == (stim == "A") else resp("other")     # response window
         return {("motor_cortex", "l5"): R["motor_l5"], ("prefrontal_cortex", "l5"): R["prefrontal_l5"],
                 ("association_cortex", "l5"): R["association_l5"]}[key]
 
@@ -449,7 +466,8 @@ def session(a):
                 ev += [(tr.t0, tr.t_go, R["sens_go_col"]), (tr.t_go, tr.t_go + 400.0, R["sens_go_col_cue"])]
             else:
                 mine = (tr.stimulus == "A") == (col == 0)
-                ev.append((tr.t0, tr.t_stim_off, R["sens_stim_col"] if mine else R["sens_other_col"]))
+                ev.append((tr.t0, tr.t_go, R["sens_stim_col"] if mine else R["sens_other_col"]))
+                ev.append((tr.t_go, tr.t_stim_off, resp("stim") if mine else resp("other")))
         tr_s.append(train(piecewise(R["sens_rest"], ev)))
     sens.set_trains(tr_s)
     relay = pops[("thalamus", "sensory_relay")]
@@ -839,6 +857,7 @@ def main():
     ap.add_argument("--stim-hz", type=float, default=None, help="stimulus column rate in sensory L5 (default 9 Hz)")
     ap.add_argument("--iti", type=float, default=None, help="inter-trial interval, ms (psychometric default 400)")
     ap.add_argument("--elig", default=None, choices=["covariance", "pairing"], help="eligibility rule (plasticity.RULE)")
+    ap.add_argument("--sens-from", default=None, help="probe_sensory.py json: measured sensory L5 rates per epoch")
     ap.add_argument("--a-cov", type=float, default=None, help="covariance eligibility scale (plasticity.A_COV, 0.04)")
     ap.add_argument("--wrong-r", type=float, default=None, help="outcome r of a wrong action (world.OUTCOME; before 13 Nov: 0)")
     ap.add_argument("--impose", default=None, help="saved weight ratios (.npz from --save-weights) to impose")
