@@ -1,0 +1,13 @@
+psychometric curve  2026-11-13 20:12  scale 1  seed 1  40 trials per point  gpi_frac 0.6  (Wilson 95% intervals)
+model: cortex->MSN x1.7, go cue x0.2, NMDA ratio 0, lateral x1, stimulus column 9 Hz, ITI 400 ms
+    c  P(right)                 P(wrong)                 P(none)                  rest D1 / D2 / GPi
+ 0.00  22/40 =  55% [ 40- 69]   17/40 =  42% [ 29- 58]    1/40 =   2% [  0- 13]   1.23 / 2.06 / 61 Hz
+       by stimulus: A -> action 1 9, action 2 11, none 0;  B -> action 1 6, action 2 13, none 1
+ 0.10  22/40 =  55% [ 40- 69]   17/40 =  42% [ 29- 58]    1/40 =   2% [  0- 13]   1.22 / 2.06 / 61 Hz
+       by stimulus: A -> action 1 10, action 2 10, none 0;  B -> action 1 7, action 2 12, none 1
+ 0.20  25/40 =  62% [ 47- 76]   13/40 =  32% [ 20- 48]    2/40 =   5% [  1- 17]   1.22 / 2.06 / 61 Hz
+       by stimulus: A -> action 1 8, action 2 11, none 1;  B -> action 1 2, action 2 17, none 1
+ 0.40  27/40 =  68% [ 52- 80]   12/40 =  30% [ 18- 45]    1/40 =   2% [  0- 13]   1.24 / 2.06 / 61 Hz
+       by stimulus: A -> action 1 12, action 2 7, none 1;  B -> action 1 5, action 2 15, none 0
+ 0.80  35/40 =  88% [ 74- 95]    5/40 =  12% [  5- 26]    0/40 =   0% [  0-  9]   1.27 / 2.06 / 61 Hz
+       by stimulus: A -> action 1 17, action 2 3, none 0;  B -> action 1 2, action 2 18, none 0

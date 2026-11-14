@@ -224,7 +224,7 @@ class Region:
         return len(self._sources) - 1
 
     def drive(self, post, sources, w, kind="E", target=None, k=1, delay=1.0, label="drive",
-              post_idx=None):
+              post_idx=None, syn=None):
         """Connect generated spike trains (ids from spike_source) to post:
         each post cell (or each of post_idx) gets k of them at random."""
         tau1, tau2, erev = SYN[kind]
@@ -237,8 +237,11 @@ class Region:
             chosen = self.rng.choice(len(sources), size=min(k, len(sources)), replace=False)
             for i in chosen:
                 seg = segs[self.rng.integers(len(segs))]
-                s = h.Exp2Syn(seg)
-                s.tau1, s.tau2, s.e = tau1, tau2, erev
+                if syn is not None:
+                    s = syn(seg)
+                else:
+                    s = h.Exp2Syn(seg)
+                    s.tau1, s.tau2, s.e = tau1, tau2, erev
                 nc = h.NetCon(None, s)
                 nc.weight[0], nc.delay = w, 0.1
                 cell.attach(s, nc)
@@ -254,20 +257,21 @@ class Region:
     # spike trains (feed); in the whole brain, it is wired to the real
     # source population (wire) at the same per-synapse strength, so each
     # region is calibrated once.
-    def port(self, name, post, w, k=1, delay=1.0, kind="E", target=None, post_idx=None, label=None, shared=False):
+    def port(self, name, post, w, k=1, delay=1.0, kind="E", target=None, post_idx=None, label=None, shared=False,
+             syn=None):
         """shared=True: k is the cell's total fan-in from this port however many
         pathways reach that cell (wire() splits it between them), so its drive
         stays at calibration whether one cortical area is wired or several."""
         self.ports = getattr(self, "ports", {})
         self.ports.setdefault(name, []).append(dict(post=post, w=w, k=k, delay=delay, kind=kind,
-                                                   target=target, post_idx=post_idx, shared=shared,
+                                                   target=target, post_idx=post_idx, shared=shared, syn=syn,
                                                    label=label or f"{name}->{post.name}"))
 
     def feed(self, name, sources):
         """Feed port `name` with generated spike trains (ids from spike_source)."""
         for s in getattr(self, "ports", {}).get(name, []):
             self.drive(s["post"], sources, w=s["w"], kind=s["kind"], target=s["target"], k=s["k"],
-                       delay=s["delay"], label=s["label"], post_idx=s["post_idx"])
+                       delay=s["delay"], label=s["label"], post_idx=s["post_idx"], syn=s.get("syn"))
 
     def wire(self, name, pre, scale=1.0, delay=None, pre_idx=None, post_idx=None, label=None, k=None, share=None):
         """Wire port `name` to a real source population (possibly of another
@@ -290,7 +294,7 @@ class Region:
             n += self.connect(pre, s["post"], k=kk, w=s["w"] * scale,
                               delay=s["delay"] if delay is None else delay, kind=s["kind"],
                               target=s["target"], post_idx=s["post_idx"] if pidx is None else pidx,
-                              pre_idx=pre_idx,
+                              pre_idx=pre_idx, syn=s.get("syn"),
                               label=label or f"{pre.region.name}.{pre.name}->{self.name}.{s['post'].name}")
         return n
 

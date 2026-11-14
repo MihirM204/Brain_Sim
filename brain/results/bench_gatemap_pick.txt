@@ -1,0 +1,14 @@
+gate map  2026-11-13 19:34  scale 1  seed 1  6 x 400 ms per condition
+model: cortex->MSN x(grid), go cue x1, NMDA ratio 0, lateral x1, stimulus column 9 Hz, ITI 600 ms
+cells: winner-channel D1 rate (Hz, the higher of channels 0 and 2) for  go cue alone (cortex silent) / cortex alone (stimulus-period rates) / both;  rest D1, D2 (Hz);  * = meets the gate criteria
+criteria: go alone < 2, cortex alone < 2, both 15-40, rest D1 and D2 < 2
+
+ ctx \ go                    0.2
+      1.6          0.9/1.2/14.7 
+                 rest 0.78, 0.99
+      1.7          0.9/1.5/15.4*
+                 rest 0.96, 1.43
+
+loser-channel D1 in 'both' (Hz) and the lower GPi in 'both' (Hz):
+      1.6               1.4 / 23
+      1.7               1.5 / 23

@@ -119,6 +119,10 @@ NET_RECEIVE(w0 (uS), w (uS), tpre (ms), xpre, snmda) {
         snmda = 0
     }
     if (w0 >= 0) {
+        : without STDP the synapse follows weight[0], so code that rescales
+        : weight[0] during a run (dopamine gain, three-factor learning,
+        : imposed weights) takes effect as it does for Exp2Syn
+        if (learn == 0) { w = w0 }
         Aa = Aa + w*fa
         Ba = Ba + w*fa
         : NMDA saturation (per connection): the fraction of this connection's

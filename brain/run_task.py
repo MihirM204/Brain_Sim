@@ -97,6 +97,16 @@ def run(args):
                       f"{step}  |  {info}")
 
     callbacks = [show] + ([learner.step] if learner else [])
+    live.reset_learning()
+    if learner:                         # learned D1 weights, stimulus column -> action channel (viewer panel)
+        l5s = b.region("L", "sensory_cortex").pops["l5"]
+        cols = np.array_split(np.arange(l5s.n), 3)
+        chans = b.region("L", "basal_ganglia").channels
+        groups = [{"d1": chans[c]["msn_d1"], "d2": chans[c]["msn_d2"]} for c in (0, 2)]
+
+    def d1_map():
+        m = learner.mapping(l5s, cols[:2], groups)
+        return {"A1": m[(0, 0, "d1")], "A2": m[(0, 1, "d1")], "B1": m[(1, 0, "d1")], "B2": m[(1, 1, "d1")]}
     # settle, then trial by trial: run to the end of the response window, read the action, reward
     first = True
     for tr in task.trials:
@@ -112,6 +122,9 @@ def run(args):
                 f"outcome {amp:+.2f} nA  dopamine {da.level:.2f}  [{(time.time() - t_wall) / 60:.0f} min]")
         lines.append(line)
         say(line)
+        live.learning(["none" if x.action == 0 else "good" if x.action == x.correct else "bad"
+                       for x in task.trials[:tr.index + 1]],
+                      d1_map() if learner else None, len(task.trials), da.level)
     b.run(task.tstop, show=False, t_start=True, callbacks=callbacks)
     sc = task.score()
     bar.close(f"{len(task.trials)} trials, {sc['correct']} correct, {task.tstop / 1000:.1f} s simulated")

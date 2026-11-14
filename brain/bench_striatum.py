@@ -127,7 +127,7 @@ class GenPop:
         return np.bincount(self.all_i[m], minlength=self.n) / ((t1 - t0) / 1000.0)
 
 
-def connect_gen(bg, pre, post, k, w, delay, kind, target, pre_idx, post_idx, label, w_cv=0.3):
+def connect_gen(bg, pre, post, k, w, delay, kind, target, pre_idx, post_idx, label, w_cv=0.3, syn=None):
     """Region.connect() for a generated source: same synapses, weights and
     bookkeeping (ncs, nc_meta), events delivered from the trains."""
     from brain.regions.base import SYN
@@ -142,8 +142,11 @@ def connect_gen(bg, pre, post, k, w, delay, kind, target, pre_idx, post_idx, lab
         segs = bg._targets(cell, target)
         syns = []
         for seg in segs:
-            s = h.Exp2Syn(seg)
-            s.tau1, s.tau2, s.e = tau1, tau2, erev
+            if syn is not None:
+                s = syn(seg)
+            else:
+                s = h.Exp2Syn(seg)
+                s.tau1, s.tau2, s.e = tau1, tau2, erev
             syns.append(s)
         cell.attach(*syns)
         for i in chosen:
@@ -153,6 +156,8 @@ def connect_gen(bg, pre, post, k, w, delay, kind, target, pre_idx, post_idx, lab
             nc.delay = 0.1                # as Region.drive(): events are queued at t + delay - 0.1
             d = rng.uniform(*delay) if isinstance(delay, (tuple, list)) else delay
             cell.attach(nc)
+            bg._wire_w = getattr(bg, "_wire_w", {})
+            bg._wire_w[id(nc)] = nc.weight[0]
             pre.targets[int(i)].append((nc, d))
             bg.ncs.setdefault(label, []).append(nc)
             bg.nc_meta.setdefault(label, []).append((pre, int(i), post, int(j)))
@@ -215,7 +220,8 @@ def wire_bg(bg, pops):
                 kk = s["k"] if p.k is None else p.k
             post_idx = fpost(s["post"]) if fpost else None
             n += connect_gen(bg, pre, s["post"], kk, s["w"] * p.scale, s["delay"] if p.delay is None else p.delay,
-                             s["kind"], s["target"], pidx, s["post_idx"] if post_idx is None else post_idx, label)
+                             s["kind"], s["target"], pidx, s["post_idx"] if post_idx is None else post_idx, label,
+                             syn=s.get("syn"))
         lines.append(f"  {p.src_region}.{p.src_pop}{'[' + p.pre + ']' if p.pre else ''} -> {p.dst_port}"
                      f"{'[' + p.post + ']' if p.post else ''}: {n} synapses")
     return lines
@@ -239,22 +245,54 @@ class Shim:
         return self.bg if module == "basal_ganglia" else self.brainstem if module == "brainstem" else None
 
 
-def session(a):
-    from brain import live
+KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig")
+
+
+def knob_args(a):
+    """The model/input overrides of a driver, passed on to its sessions."""
+    out = []
+    for k in KNOBS:
+        v = getattr(a, k)
+        if v is not None:
+            out += [f"--{k.replace('_', '-')}", str(v)]
+    return out
+
+
+def knob_text(a):
     from brain.regions import basal_ganglia as bgm
-    from brain.regions.base import CONFIG, simulate
-    from brain.world import Task, STIM_TRAINS
-    from brain.assembly import _throttled
+    import brain.world as world
+    return (f"cortex->MSN x{bgm.CTX_MSN_SCALE:g}, go cue x{bgm.TS_SCALE:g}, NMDA ratio {bgm.NMDA_RATIO:g}, "
+            f"lateral x{a.lateral if a.lateral is not None else 1.0:g}, stimulus column {RATES['sens_stim_col']:g} Hz, "
+            f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, eligibility {a.elig or 'default'}")
 
-    scale = CONFIG.get("scale", 1.0)
-    nn = lambda module, pop: int(round(CONFIG[module][pop] * scale))
-    task = Task(n_trials=a.trials, delay=0.0, seed=a.seed)
-    tstop = task.tstop
-    bg = bgm.build(threads=a.threads, seed=a.seed, tstop=tstop, generated=False)
+
+def apply_knobs(a):
+    """Override the model constants for this session (None = keep the model's value)."""
+    from brain.regions import basal_ganglia as bgm
+    import brain.world as world
+    if a.ctx_w is not None:
+        bgm.CTX_MSN_SCALE = a.ctx_w
+    if a.go_w is not None:
+        bgm.TS_SCALE = a.go_w
+    if a.nmda is not None:
+        bgm.NMDA_RATIO = a.nmda
+    if a.stim_hz is not None:
+        RATES["sens_stim_col"] = a.stim_hz
+    if a.iti is not None:
+        world.ITI_MS = a.iti
+    if a.wrong_r is not None:
+        world.OUTCOME["wrong"] = a.wrong_r
+
+
+def build_bg(a, tstop):
+    from brain.regions import basal_ganglia as bgm
+    bg = bgm.build(threads=a.threads, seed=a.seed, tstop=tstop, generated=False,
+                   lateral=1.0 if a.lateral is None else a.lateral)
     bg.name, bg.side, bg.module = "L.basal_ganglia", "L", "basal_ganglia"
-    rng = np.random.default_rng(a.seed + 5000)
+    return bg
 
-    # source populations
+
+def make_pops(nn):
     spec = {("motor_cortex", "l5"): nn("motor_cortex", "l5"), ("prefrontal_cortex", "l5"): nn("prefrontal_cortex", "l5"),
             ("association_cortex", "l5"): nn("association_cortex", "l5"), ("sensory_cortex", "l5"): nn("sensory_cortex", "l5"),
             ("thalamus", "sensory_relay"): nn("thalamus", "sensory_relay")}
@@ -262,6 +300,104 @@ def session(a):
     for (reg, pop), n in spec.items():
         pops[(reg, pop)] = GenPop(f"L.{reg}", pop, n, gid0)
         gid0 += n
+    return pops
+
+
+def ratios_of(bg):
+    """w / w-at-wiring of every learnable cortex -> MSN synapse, per label (dopamine gain removed)."""
+    return {label: np.array([nc.weight[0] / bg._wire_w[id(nc)] for nc in ncs])
+            for label, ncs in bg.ncs.items() if label.endswith("basal_ganglia:cortex")}
+
+
+def impose(bg, path, sens_only=False):
+    """Multiply the cortex -> MSN weights by saved ratios (same seed = same synapses).
+    sens_only: only the sensory-cortex synapses; the others stay at 1."""
+    saved = np.load(path)
+    n = 0
+    for label, ncs in bg.ncs.items():
+        if not label.endswith("basal_ganglia:cortex"):
+            continue
+        if sens_only and not label.startswith("L.sensory_cortex"):
+            continue
+        r = saved[label]
+        assert len(r) == len(ncs), f"{label}: {len(r)} saved weights for {len(ncs)} synapses (different build?)"
+        for nc, x in zip(ncs, r):
+            nc.weight[0] *= float(x)
+        n += len(ncs)
+    return n
+
+
+def drive_table(bg, pops, cols, stim_rates):
+    """AMPA-equivalent drive (sum of weight x presynaptic rate, uS*Hz, per D1 cell)
+    onto the D1 cells of channels 0 and 2 in the response window of an A and a B
+    trial, by source; and the stimulus-specific share, for imposed contrasts c."""
+    R = stim_rates
+    relay_patch = set(np.array_split(np.arange(pops[("thalamus", "sensory_relay")].n), 3)[2].tolist())
+
+    def rate(pre, i, stim):
+        key = (pre.region[2:], pre.name)
+        if key == ("thalamus", "sensory_relay"):
+            return R["go_relay_cue"] if i in relay_patch else 0.0
+        if key == ("sensory_cortex", "l5"):
+            if i in cols[2]:
+                return R["sens_go_col_cue"]
+            return R["sens_stim_col"] if (i in cols[0]) == (stim == "A") else R["sens_other_col"]
+        return {("motor_cortex", "l5"): R["motor_l5"], ("prefrontal_cortex", "l5"): R["prefrontal_l5"],
+                ("association_cortex", "l5"): R["association_l5"]}[key]
+
+    ch = bg.channels
+    out = {}
+    for stim in "AB":
+        for c in (0, 2):
+            n1 = len(ch[c]["msn_d1"])
+            parts = {}
+            for label, metas in bg.nc_meta.items():
+                if not label.startswith("L."):
+                    continue
+                for nc, (pre, i, post, j) in zip(bg.ncs[label], metas):
+                    if post.name != "msn_d1" or j not in ch[c]["msn_d1"]:
+                        continue
+                    src = pre.region[2:] + "." + pre.name
+                    if src == "sensory_cortex.l5":
+                        src += ".col" + "ABG"[0 if i in cols[0] else 1 if i in cols[1] else 2]
+                    parts[src] = parts.get(src, 0.0) + nc.weight[0] * rate(pre, i, stim) / n1
+            out[(stim, c)] = parts
+    lines = ["drive onto D1 in the response window (sum w x rate per D1 cell, uS*Hz, AMPA-equivalent):"]
+    for (stim, c), parts in out.items():
+        tot = sum(parts.values())
+        lines.append(f"  stimulus {stim}, channel {c}: total {tot:.3f}  " +
+                     ", ".join(f"{k} {v:.3f} ({100 * v / tot:.0f}%)" for k, v in sorted(parts.items())))
+    # stimulus-specific part: what a contrast c on the A/B column weights adds to the right
+    # channel and takes from the wrong one (A trial, channel 0 right, channel 2 wrong)
+    p0, p2 = out[("A", 0)], out[("A", 2)]
+    shares = {}
+    for c in (0.0, 0.2, 0.4, 0.8):
+        right = sum(v for k, v in p0.items()) + c * (p0.get("sensory_cortex.l5.colA", 0) - p0.get("sensory_cortex.l5.colB", 0))
+        wrong = sum(v for k, v in p2.items()) - c * (p2.get("sensory_cortex.l5.colA", 0) - p2.get("sensory_cortex.l5.colB", 0))
+        shares[c] = (right - wrong) / right
+    lines.append("  stimulus-specific share of the right channel's drive ((right - wrong) / right, A trial): " +
+                 ", ".join(f"c={c:g} {100 * s:.1f}%" for c, s in shares.items()))
+    sc = sum(v for k, v in p0.items() if k.endswith("colA") or k.endswith("colB")) / sum(p0.values())
+    lines.append(f"  sensory A+B columns: {100 * sc:.1f}% of the drive at c=0")
+    return lines, shares
+
+
+def session(a):
+    from brain import live
+    from brain.regions.base import CONFIG, simulate
+    from brain.world import Task
+    from brain.assembly import _throttled
+
+    apply_knobs(a)
+    scale = CONFIG.get("scale", 1.0)
+    nn = lambda module, pop: int(round(CONFIG[module][pop] * scale))
+    task = Task(n_trials=a.trials, delay=0.0, seed=a.seed)
+    tstop = task.tstop
+    bg = build_bg(a, tstop)
+    rng = np.random.default_rng(a.seed + 5000)
+
+    # source populations
+    pops = make_pops(nn)
     from brain.regions.base import Region
 
     def train(fn):
@@ -299,6 +435,11 @@ def session(a):
     relay.set_trains([train(piecewise(R["go_relay_rest"], [(t0, t1, R["go_relay_cue"]) for t0, t1 in cue]))
                       if i in go_patch else np.zeros(0) for i in range(relay.n)])
     wiring = wire_bg(bg, pops)
+    if a.impose:
+        n_imp = impose(bg, a.impose, a.sens_only)
+        wiring.append(f"  imposed learned weights from {a.impose} on {n_imp} synapses"
+                      f"{' (sensory only; motor/prefrontal/association at 1)' if a.sens_only else ''}")
+    wiring.append("  model: " + knob_text(a))
 
     # imposed contrast on the stimulus columns -> D1 (psychometric)
     if a.contrast:
@@ -321,7 +462,7 @@ def session(a):
     learner = None
     if a.learn:
         from brain.plasticity import CorticostriatalLearning
-        learner = CorticostriatalLearning(shim, side="L")
+        learner = CorticostriatalLearning(shim, side="L", rule=a.elig)
     set_da = _throttled(bg.set_dopamine)
     da_state = {"t": 0.0, "rate": 1.0, "inst": [(0.0, 1.0)]}     # piecewise dopamine-cell rate factor
 
@@ -354,6 +495,13 @@ def session(a):
                   f"none {score['none']}, dopamine {shim.da.level:.2f}")
 
     callbacks = [feed_and_da] + ([learner.step] if learner else []) + [note]
+    live.reset_learning()
+    A_cells, B_cells = list(cols[0]), list(cols[1])
+
+    def d1_map():
+        m = learner.mapping(sens, [A_cells, B_cells], [{"d1": bg.channels[k]["msn_d1"], "d2": bg.channels[k]["msn_d2"]}
+                                                       for k in (0, 2)])
+        return {"A1": m[(0, 0, "d1")], "A2": m[(0, 1, "d1")], "B1": m[(1, 0, "d1")], "B2": m[(1, 1, "d1")]}
     d1, d2, fs, gpi = (bg.pops[k] for k in ("msn_d1", "msn_d2", "striatal_fs", "gpi"))
     ch = bg.channels
     out, rest = [], []
@@ -394,6 +542,10 @@ def session(a):
                 + f"  [{time.time() - t_wall:4.0f} s]")
         out.append(line)
         print(line, flush=True)
+        live.learning([{"right": "good", "wrong": "bad"}.get(v, "none") for v in
+                       ("none" if t.action == 0 else ("right" if t.action == t.correct else "wrong")
+                        for t in task.trials[:tr.index + 1])],
+                      d1_map() if learner else None, len(task.trials), shim.da.level)
     if a.learn:          # let the last outcome be learned
         simulate([bg], task.tstop, show=False, threads=a.threads, name="bench_striatum", callbacks=callbacks, t_start=True)
     wall = time.time() - t_wall
@@ -410,6 +562,9 @@ def session(a):
         m = learner.mapping(sens, [A, B], [{"d1": ch[k]["msn_d1"], "d2": ch[k]["msn_d2"]} for k in (0, 2)])
         res["weights"] = {f"{'AB'[g]}->ch{[0, 2][c]}.{n}": v for (g, c, n), v in m.items()}
         res["weights_all"] = learner.summary()
+        if a.save_weights:
+            bg.set_dopamine(1.0)                  # weights without the dopamine gain
+            np.savez(a.save_weights, **ratios_of(bg))
     head = [f"bench_striatum  {time.strftime('%Y-%m-%d %H:%M')}  scale {scale:g}  seed {a.seed}  contrast {a.contrast:g}  "
             f"learning {'on' if a.learn else 'off'}  gpi_frac {a.gpi_frac:g}  {len(task.trials)} trials",
             f"inputs (Hz): {json.dumps(RATES)}", "wiring:"] + wiring
@@ -428,6 +583,179 @@ def session(a):
         json.dump(res, f)
     return res
 
+
+
+# ------------------------------------------------------------------ gate map (PLAN step 2a)
+GATE_ON, GATE_LEN, GATE_PERIOD = 1000.0, 400.0, 1000.0
+
+
+def strip_knobs(args, names):
+    out, skip = [], False
+    for x in args:
+        if skip:
+            skip = False
+            continue
+        if x in names:
+            skip = True
+            continue
+        out.append(x)
+    return out
+
+
+def gate(a):
+    """D1 / D2 response to the go cue alone (cortex silent), to cortex alone at
+    the rates of a stimulus period (no go cue), and to both together, each 400 ms,
+    repeated in rotating order; rest = cortex at its resting rates, go-cue relay
+    at 2.6 Hz (the 300 ms before each cortex epoch)."""
+    from brain.regions.base import CONFIG, simulate, Region
+    apply_knobs(a)
+    scale = CONFIG.get("scale", 1.0)
+    nn = lambda module, pop: int(round(CONFIG[module][pop] * scale))
+    conds = ["go", "ctx", "both"]
+    epochs = []
+    for r in range(a.repeats):
+        for k in range(3):
+            epochs.append(conds[(k + r) % 3])
+    stims = ["A" if (i // 1) % 2 == 0 else "B" for i in range(len(epochs))]
+    ons = [GATE_ON + i * GATE_PERIOD for i in range(len(epochs))]
+    tstop = ons[-1] + GATE_PERIOD
+    bg = build_bg(a, tstop)
+    rng = np.random.default_rng(a.seed + 5000)
+    pops = make_pops(nn)
+    R = RATES
+
+    def fn_for(rest, stim_rate, silent_in_go=True, go_rate=None):
+        ev = []
+        for t0, cnd, st in zip(ons, epochs, stims):
+            if cnd == "go":
+                ev.append((t0 - 100.0, t0 + GATE_LEN, 0.0 if silent_in_go else rest))
+            else:
+                ev.append((t0, t0 + GATE_LEN, stim_rate(st) if go_rate is None or cnd == "ctx" else go_rate))
+        def f(t):
+            for x0, x1, r in ev:
+                if x0 <= t < x1:
+                    return r
+            return rest
+        return f
+
+    def trains(pop, fn_i):
+        return [Region.modulated_times(rng, fn_i(i), 0, tstop) for i in range(pop.n)]
+
+    for key, rk in ((("motor_cortex", "l5"), "motor_l5"), (("prefrontal_cortex", "l5"), "prefrontal_l5"),
+                    (("association_cortex", "l5"), "association_l5")):
+        f = fn_for(R[rk], lambda st, r=R[rk]: r)
+        pops[key].set_trains(trains(pops[key], lambda i, f=f: f))
+    sens = pops[("sensory_cortex", "l5")]
+    cols = np.array_split(np.arange(sens.n), 3)
+
+    def sens_fn(i):
+        col = 0 if i in cols[0] else 1 if i in cols[1] else 2
+        if col == 2:                                   # go-cue column: rest during cortex alone, cue rate with the cue
+            ev = []
+            for t0, cnd, st in zip(ons, epochs, stims):
+                if cnd == "go":
+                    ev.append((t0 - 100.0, t0 + GATE_LEN, 0.0))
+                elif cnd == "both":
+                    ev.append((t0, t0 + GATE_LEN, R["sens_go_col_cue"]))
+                else:
+                    ev.append((t0, t0 + GATE_LEN, R["sens_go_col"]))
+            def f(t):
+                for x0, x1, r in ev:
+                    if x0 <= t < x1:
+                        return r
+                return R["sens_rest"]
+            return f
+        return fn_for(R["sens_rest"], lambda st: R["sens_stim_col"] if (st == "A") == (col == 0) else R["sens_other_col"])
+
+    sens.set_trains(trains(sens, sens_fn))
+    relay = pops[("thalamus", "sensory_relay")]
+    patch = set(np.array_split(np.arange(relay.n), 3)[2].tolist())
+    cue = [(t0, t0 + GATE_LEN) for t0, cnd in zip(ons, epochs) if cnd in ("go", "both")]
+
+    def relay_fn(t):
+        for x0, x1 in cue:
+            if x0 <= t < x1:
+                return R["go_relay_cue"]
+        return R["go_relay_rest"]
+
+    relay.set_trains([Region.modulated_times(rng, relay_fn, 0, tstop) if i in patch else np.zeros(0) for i in range(relay.n)])
+    wire_bg(bg, pops)
+    dlines, shares = drive_table(bg, pops, cols, R)
+    gens = list(pops.values())
+    bg._queue_events = lambda: [g.queue(LOOKAHEAD) for g in gens]
+
+    def feed(t):
+        for g in gens:
+            g.record(t)
+            g.queue(t + LOOKAHEAD)
+
+    t_wall = time.time()
+    simulate([bg], tstop, show=False, threads=a.threads, name="bench_gate", callbacks=[feed])
+    d1, d2, gpi = bg.pops["msn_d1"], bg.pops["msn_d2"], bg.pops["gpi"]
+    ch = bg.channels
+    per = {c: [] for c in conds}
+    rest = []
+    for t0, cnd, st in zip(ons, epochs, stims):
+        r1 = d1.rates(t0, t0 + GATE_LEN)
+        r2 = d2.rates(t0, t0 + GATE_LEN)
+        g = gpi.rates(t0, t0 + GATE_LEN)
+        per[cnd].append(dict(d1=[float(r1[ch[c]["msn_d1"]].mean()) for c in (0, 2)],
+                             d2=float(r2.mean()), gpi=[float(g[ch[c]["gpi"]].mean()) for c in (0, 2)], stim=st))
+        if cnd != "go":
+            rest.append((float(d1.rates(t0 - 300.0, t0).mean()), float(d2.rates(t0 - 300.0, t0).mean()),
+                         float(gpi.rates(t0 - 300.0, t0).mean())))
+    res = dict(ctx_w=a.ctx_w, go_w=a.go_w, nmda=a.nmda, lateral=a.lateral, seed=a.seed, repeats=a.repeats,
+               wall=time.time() - t_wall, rest=np.mean(rest, axis=0).tolist(), drive=dlines,
+               shares={str(k): v for k, v in shares.items()})
+    for cnd in conds:
+        x = per[cnd]
+        res[cnd] = dict(d1_max=float(np.mean([max(e["d1"]) for e in x])), d1_min=float(np.mean([min(e["d1"]) for e in x])),
+                        d1_mean=float(np.mean([np.mean(e["d1"]) for e in x])), d2=float(np.mean([e["d2"] for e in x])),
+                        gpi_min=float(np.mean([min(e["gpi"]) for e in x])), epochs=x)
+    res["summary"] = (f"go {res['go']['d1_max']:.1f}  ctx {res['ctx']['d1_max']:.1f}  both {res['both']['d1_max']:.1f} Hz "
+                      f"(winner D1); rest D1 {res['rest'][0]:.2f} D2 {res['rest'][1]:.2f}")
+    print("\n".join(dlines))
+    print(res["summary"], flush=True)
+    name = a.name or f"gate_c{a.ctx_w:g}_g{a.go_w:g}"
+    with open(os.path.join(RES, "bench", f"{name}.json"), "w") as f:
+        json.dump(res, f)
+    return res
+
+
+def gate_ok(r):
+    return (r["go"]["d1_max"] < 2 and r["ctx"]["d1_max"] < 2 and 15 <= r["both"]["d1_max"] <= 40
+            and r["rest"][0] < 2 and r["rest"][1] < 2)
+
+
+def gate_table(a, res, cws, gws, scale):
+    lines = [f"gate map  {time.strftime('%Y-%m-%d %H:%M')}  scale {scale:g}  seed {a.seed}  {a.repeats} x 400 ms per condition",
+             "model: " + knob_text(a).replace("cortex->MSN x" + str(1), "cortex->MSN x(grid)"),
+             "cells: winner-channel D1 rate (Hz, the higher of channels 0 and 2) for  go cue alone (cortex silent) / "
+             "cortex alone (stimulus-period rates) / both;  rest D1, D2 (Hz);  * = meets the gate criteria",
+             "criteria: go alone < 2, cortex alone < 2, both 15-40, rest D1 and D2 < 2", ""]
+    head = f"{'ctx \\ go':>9} " + " ".join(f"{g:>22g}" for g in gws)
+    lines.append(head)
+    for cw in cws:
+        row, row2 = f"{cw:>9g} ", f"{'':>9} "
+        for gw in gws:
+            r = res.get(f"gate{a.tag}_c{cw:g}_g{gw:g}")
+            if r is None:
+                row += f"{'FAILED':>22}"
+                row2 += f"{'':>22}"
+                continue
+            cell = f"{r['go']['d1_max']:.1f}/{r['ctx']['d1_max']:.1f}/{r['both']['d1_max']:.1f}{'*' if gate_ok(r) else ' '}"
+            row += f"{cell:>22}"
+            row2 += f"{'rest ' + format(r['rest'][0], '.2f') + ', ' + format(r['rest'][1], '.2f'):>22}"
+        lines += [row, row2]
+    lines.append("")
+    lines.append("loser-channel D1 in 'both' (Hz) and the lower GPi in 'both' (Hz):")
+    for cw in cws:
+        row = f"{cw:>9g} "
+        for gw in gws:
+            r = res.get(f"gate{a.tag}_c{cw:g}_g{gw:g}")
+            row += f"{(format(r['both']['d1_min'], '.1f') + ' / ' + format(r['both']['gpi_min'], '.0f')) if r else '':>22}"
+        lines.append(row)
+    return lines
 
 # ------------------------------------------------------------------ drivers (one process per session)
 def run_many(jobs, threads_each, label, parallel):
@@ -454,7 +782,8 @@ def run_many(jobs, threads_each, label, parallel):
                 if p.returncode == 0 and os.path.exists(js):
                     results[name] = json.load(open(js))
                     r = results[name]
-                    msg = f"{name}: right {r['right']}, wrong {r['wrong']}, none {r['none']} ({r['s_per_trial']:.1f} s/trial)"
+                    msg = (f"{name}: right {r['right']}, wrong {r['wrong']}, none {r['none']} ({r['s_per_trial']:.1f} s/trial)"
+                           if "right" in r else f"{name}: " + r.get("summary", "done"))
                 else:
                     msg = f"{name}: FAILED (exit {p.returncode}), see results/bench/{name}.log"
                 if tty:
@@ -480,7 +809,28 @@ def main():
     ap.add_argument("--parallel", type=int, default=5, help="sessions at once (drivers)")
     ap.add_argument("--name", default=None)
     ap.add_argument("--tag", default="", help="suffix for the summary file (drivers)")
+    # model / input overrides (default: the model's own values)
+    ap.add_argument("--ctx-w", type=float, default=None, help="cortex -> D1/D2 weight factor (basal_ganglia.CTX_MSN_SCALE)")
+    ap.add_argument("--go-w", type=float, default=None, help="go-cue (thalamostriatal) weight factor (basal_ganglia.TS_SCALE)")
+    ap.add_argument("--nmda", type=float, default=None, help="cortex -> MSN NMDA:AMPA ratio (basal_ganglia.NMDA_RATIO)")
+    ap.add_argument("--lateral", type=float, default=None, help="D1 -> D1 lateral inhibition factor")
+    ap.add_argument("--stim-hz", type=float, default=None, help="stimulus column rate in sensory L5 (default 9 Hz)")
+    ap.add_argument("--iti", type=float, default=None, help="inter-trial interval, ms (psychometric default 400)")
+    ap.add_argument("--elig", default=None, choices=["covariance", "pairing"], help="eligibility rule (plasticity.RULE)")
+    ap.add_argument("--wrong-r", type=float, default=None, help="outcome r of a wrong action (world.OUTCOME; before 13 Nov: 0)")
+    ap.add_argument("--impose", default=None, help="saved weight ratios (.npz from --save-weights) to impose")
+    ap.add_argument("--sens-only", action="store_true", help="with --impose: only the sensory -> MSN weights")
+    ap.add_argument("--save-weights", default=None, help="save learned weight ratios here (.npz)")
+    ap.add_argument("--gate", action="store_true", help="(one session) gate-map protocol at the given --ctx-w / --go-w")
+    ap.add_argument("--gate-map", action="store_true", help="the gate map: grid of --ctx-ws x --go-ws")
+    ap.add_argument("--ctx-ws", default="1,1.5,2,3,4,6")
+    ap.add_argument("--go-ws", default="0.05,0.1,0.2,0.35,0.5,1")
+    ap.add_argument("--repeats", type=int, default=3, help="gate protocol: repeats of each condition")
     a = ap.parse_args()
+    for k in ("impose", "save_weights"):       # paths are given from the repo root (the script runs in brain/)
+        v = getattr(a, k)
+        if v and not os.path.isabs(v):
+            setattr(a, k, os.path.abspath(os.path.join(ROOT, v)))
     os.makedirs(os.path.join(RES, "bench"), exist_ok=True)
     from brain.regions.base import CONFIG
     scale = CONFIG.get("scale", 1.0)
@@ -489,12 +839,18 @@ def main():
     if a.psychometric:
         n = a.trials or 40
         cs = [float(x) for x in a.contrasts.split(",")]
+        if a.iti is None:
+            a.iti = 400.0           # no reward to deliver: a shorter inter-trial interval
+        extra = knob_args(a) + (["--impose", a.impose] if a.impose else []) + (["--sens-only"] if a.sens_only else [])
         jobs = [(f"psy{a.tag}_c{c:g}_s{a.seed}", ["--contrast", str(c), "--trials", str(n), "--seed", str(a.seed),
-                                                 "--gpi-frac", str(a.gpi_frac)]) for c in cs]
+                                                 "--gpi-frac", str(a.gpi_frac)] + extra) for c in cs]
         par = min(a.parallel, len(jobs))
-        res = run_many(jobs, max(1, cores // par), "psychometric", par)
+        res = run_many(jobs, a.threads or max(1, cores // par), "psychometric", par)
+        apply_knobs(a)
         lines = [f"psychometric curve  {time.strftime('%Y-%m-%d %H:%M')}  scale {scale:g}  seed {a.seed}  {n} trials per point  "
                  f"gpi_frac {a.gpi_frac:g}  (Wilson 95% intervals)",
+                 "model: " + knob_text(a) + (f"; imposed weights {a.impose}{' (sensory only)' if a.sens_only else ''}"
+                                             if a.impose else ""),
                  f"{'c':>5}  {'P(right)':<24} {'P(wrong)':<24} {'P(none)':<24} rest D1 / D2 / GPi"]
         for c in cs:
             r = res.get(f"psy{a.tag}_c{c:g}_s{a.seed}")
@@ -504,14 +860,22 @@ def main():
             N = r["trials"]
             lines.append(f"{c:5.2f}  {pct(r['right'], N):<24} {pct(r['wrong'], N):<24} {pct(r['none'], N):<24} "
                          f"{r['rest_d1']:.2f} / {r['rest_d2']:.2f} / {r['rest_gpi']:.0f} Hz")
+            v, st = r["verdicts"], r["stimuli"]
+            act = lambda x, S: sum(1 for vv, ss in zip(v, st) if ss == S and
+                                   ((vv == "right") == (x == (1 if S == "A" else 2))) and vv != "none")
+            lines.append(f"       by stimulus: A -> action 1 {act(1, 'A')}, action 2 {act(2, 'A')}, none "
+                         f"{sum(1 for vv, ss in zip(v, st) if ss == 'A' and vv == 'none')};  "
+                         f"B -> action 1 {act(1, 'B')}, action 2 {act(2, 'B')}, none "
+                         f"{sum(1 for vv, ss in zip(v, st) if ss == 'B' and vv == 'none')}")
         out = os.path.join(RES, f"bench_psychometric{a.tag}.txt")
     elif a.learning:
         n = a.trials or 120
         seeds = [int(x) for x in a.seeds.split(",")]
-        jobs = [(f"learn{a.tag}_s{s}", ["--learn", "--trials", str(n), "--seed", str(s), "--gpi-frac", str(a.gpi_frac)])
-                for s in seeds]
+        jobs = [(f"learn{a.tag}_s{s}", ["--learn", "--trials", str(n), "--seed", str(s), "--gpi-frac", str(a.gpi_frac),
+                                        "--save-weights", os.path.join(RES, "bench", f"learn{a.tag}_s{s}_weights.npz")]
+                 + knob_args(a)) for s in seeds]
         par = min(a.parallel, len(jobs))
-        res = run_many(jobs, max(1, cores // par), "learning", par)
+        res = run_many(jobs, a.threads or max(1, cores // par), "learning", par)
         lines = [f"learning curves  {time.strftime('%Y-%m-%d %H:%M')}  scale {scale:g}  {n} trials from naive weights  "
                  f"gpi_frac {a.gpi_frac:g}", "right / wrong / none per 20-trial block:"]
         for s in seeds:
@@ -528,6 +892,21 @@ def main():
             lines.append("          weights w/w0 (column -> channel.D1/D2): " +
                          ", ".join(f"{k} {x:.2f}" for k, x in r["weights"].items()))
         out = os.path.join(RES, f"bench_learning{a.tag}.txt")
+    elif a.gate_map:
+        cws = [float(x) for x in a.ctx_ws.split(",")]
+        gws = [float(x) for x in a.go_ws.split(",")]
+        base = [x for x in knob_args(a) if True]
+        jobs = [(f"gate{a.tag}_c{cw:g}_g{gw:g}", ["--gate", "--ctx-w", str(cw), "--go-w", str(gw), "--seed", str(a.seed),
+                                                 "--repeats", str(a.repeats)] + strip_knobs(knob_args(a), ("--ctx-w", "--go-w")))
+                for cw in cws for gw in gws]
+        par = min(a.parallel, len(jobs))
+        res = run_many(jobs, a.threads or max(1, cores // par), "gate map", par)
+        apply_knobs(a)
+        lines = gate_table(a, res, cws, gws, scale)
+        out = os.path.join(RES, f"bench_gatemap{a.tag}.txt")
+    elif a.gate:
+        gate(a)
+        return
     else:
         if a.trials is None:
             a.trials = 40

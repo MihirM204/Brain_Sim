@@ -53,6 +53,9 @@ REWARD_AMP = 0.2          # nA onto each dopamine cell at the largest positive p
                           # depolarisation block (stuck near -30 mV, silent), which ended the first training run
 PUNISH_AMP = -0.25        # nA at the largest negative prediction error (a pause in firing: the dip)
 MAPPING = {"A": 1, "B": 2}
+OUTCOME = {"correct": 1.0, "wrong": -0.5, "none": 0.0}   # r: a wrong action costs something (13 Nov 2026). With
+                          # r = 0 for wrong, V(stimulus) fell to ~0 for the stimulus a locked-in channel kept getting
+                          # wrong, so those errors gave RPE ~0 and no dip, and nothing pushed the bias out (bench, PLAN step 2)
 VALUE_RATE = 0.2          # how fast the expectation of reward follows experience
 
 
@@ -186,8 +189,8 @@ class Task:
         shrinks while an error brings a deep pause."""
         if not self.clamps:
             self.attach(b)
-        r = 1.0 if action == trial.correct else 0.0
-        v = self.value.get(trial.stimulus, 0.0)     # a naive animal expects nothing: at first only rewards teach
+        r = OUTCOME["none" if action == 0 else "correct" if action == trial.correct else "wrong"]
+        v = self.value.get(trial.stimulus, 0.0)     # a naive animal expects nothing
         rpe = r - v
         self.value[trial.stimulus] = v + VALUE_RATE * rpe
         amp = (REWARD_AMP if rpe > 0 else PUNISH_AMP) * min(1.0, abs(rpe) / 0.5)   # full burst or dip from |rpe| 0.5, never above the caps

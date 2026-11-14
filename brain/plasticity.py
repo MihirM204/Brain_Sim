@@ -16,7 +16,15 @@ context, and one that was punished becomes harder.
     learner = CorticostriatalLearning(brain, side="L")
     brain.run(t, callbacks=[learner.step])      # every chunk of the run
 
-Applied in Python to the NetCons of the cortex -> D1 / D2 pathways:
+Applied in Python to the NetCons of the cortex -> D1 / D2 pathways, with one of two
+eligibility rules (RULE, or rule= in the constructor):
+  "covariance" (default from 14 Nov 2026): a true covariance of the two cells' rates,
+    e  <- e * exp(-dt / TAU_E) + A_COV * (r_pre - <r_pre>) * (r_post - <r_post>) * dt / 1000
+    r: rate smoothed over TAU_R; <r>: its running mean over TAU_BAR. An input firing at
+    a constant rate has r_pre - <r_pre> ~ 0 on average, so it earns no net credit
+    however hard its target fires (the old rule let motor and prefrontal inputs, which
+    carry no stimulus information, learn a side bias: PLAN step 2, diagnostic (i)).
+  "pairing" (before 14 Nov 2026):
     e  <- e * exp(-dt / TAU_E) + A_PLUS * (pairings within TAU_PAIR ms - this synapse's usual pairings)
     w  <- w + ETA * w0 * e * (dopamine level - tonic level) * sign   (+1 for D1, -1 for D2)
 where the tonic level is the dopamine level smoothed over TAU_TONIC: the
@@ -38,11 +46,17 @@ DEAD_BAND = 0.25      # |level - tonic| below this is "as expected" (tonic fluct
 TAU_BAR = 20000.0     # ms, running average of each synapse's pairing rate (the covariance baseline)
 TAU_TONIC = 10000.0   # ms, time scale of the tonic (background) dopamine level the phasic signal is read against
 NORM_EVERY = 500.0    # ms
+RULE = "covariance"   # eligibility rule: "covariance" or "pairing" (see the docstring)
+TAU_R = 50.0          # ms, rate estimate for the covariance rule
+A_COV = 0.04          # eligibility per (Hz x Hz x s); set so a stimulus input gains as much as under the pairing rule
+                      # (toy check, test_plasticity.py: at 0.1 it gained 2.4x more), so the two rules learn equally fast
 
 
 class CorticostriatalLearning:
-    def __init__(self, brain, side="L", eta=ETA):
+    def __init__(self, brain, side="L", eta=ETA, rule=None):
         self.b, self.side, self.eta = brain, side, eta
+        self.rule = rule or RULE
+        assert self.rule in ("covariance", "pairing"), self.rule
         bg = brain.region(side, "basal_ganglia")
         self.da = brain.region("M", "brainstem").mods["dopamine"]
         ncs, meta = [], []
@@ -65,6 +79,15 @@ class CorticostriatalLearning:
         self.post_key = np.array([id(m[2]) for m in meta])
         self.post_idx = np.array([m[3] for m in meta])
         self.e = np.zeros(self.n)
+        # covariance rule: per-cell rate (fast) and its running mean (slow), all pops in one vector
+        self._off, off = {}, 0
+        for k, pop in self.pops.items():
+            self._off[k] = off
+            off += pop.n
+        self.r = np.zeros(off)
+        self.rbar = None                    # set from the first rates (no start-up credit)
+        self.gpre = np.array([self._off[k] for k in self.pre_key]) + self.pre_idx
+        self.gpost = np.array([self._off[k] for k in self.post_key]) + self.post_idx
         self.pbar = np.zeros(self.n)   # expected pairings per step, per synapse
         self._seen = {k: 0 for k in self.pops}
         self._recent = {k: (np.zeros(0), np.zeros(0, dtype=int)) for k in self.pops}
@@ -75,6 +98,7 @@ class CorticostriatalLearning:
         self.log = []         # (t, mean eligibility, mean w/w0 D1, mean w/w0 D2, dopamine level)
 
     def _update_recent(self, t, dt):
+        counts = np.zeros(len(self.r))
         for k, pop in self.pops.items():
             n = len(pop.spk_t)
             s0 = self._seen[k]
@@ -83,9 +107,12 @@ class CorticostriatalLearning:
             if n > s0:
                 ts = np.array(pop.spk_t)[s0:n]
                 ids = np.array(pop.spk_id).astype(int)[s0:n] - pop.gids[0]
+                np.add.at(counts, self._off[k] + ids, 1.0)
                 bt, bi = np.concatenate([bt, ts]), np.concatenate([bi, ids])
             keep = bt > t - TAU_PAIR - dt
             self._recent[k] = (bt[keep], bi[keep])
+        # smoothed rates (Hz) for the covariance rule
+        self.r = self.r * np.exp(-dt / TAU_R) + counts * (1000.0 / TAU_R)
 
     def step(self, t):
         dt = t - self._last_t
@@ -96,6 +123,21 @@ class CorticostriatalLearning:
         if t < self.t_enable:
             return
         self.e *= np.exp(-dt / TAU_E)
+        if self.rule == "covariance":
+            if self.rbar is None:
+                self.rbar, self._t_bar = self.r.copy(), t
+            # running mean: cumulative until the run is TAU_BAR old, exponential after (a single
+            # noisy start-up sample as the initial mean biased r - <r> for ~TAU_BAR, and so gave
+            # constant inputs net credit: toy check, test_plasticity.py)
+            a = max(1.0 - np.exp(-dt / TAU_BAR), dt / (t - self._t_bar + dt))
+            self.rbar += a * (self.r - self.rbar)
+            dr = self.r - self.rbar
+            self.e += A_COV * dr[self.gpre] * dr[self.gpost] * (dt / 1000.0)
+        else:
+            self._pairing(t, dt)
+        self._learn(t, dt)
+
+    def _pairing(self, t, dt):
         # synapses whose pre AND post cells spiked within the window: pairings
         active_pre = np.zeros(self.n, dtype=bool)
         active_post = np.zeros(self.n, dtype=bool)
@@ -122,6 +164,8 @@ class CorticostriatalLearning:
         # gets negative eligibility (Loewenstein & Seung 2006)
         self.e += A_PLUS * (pairs_now - self.pbar)
         self.pbar += (1.0 - np.exp(-dt / TAU_BAR)) * (pairs_now - self.pbar)
+
+    def _learn(self, t, dt):
         # dopamine turns eligibility into weight change
         self.tonic += (1.0 - np.exp(-dt / TAU_TONIC)) * (self.da.level - self.tonic)
         dev = self.da.level - self.tonic

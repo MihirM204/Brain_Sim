@@ -36,7 +36,25 @@ TS_W = (0.006, 0.0015, 0.0)      # thalamostriatal weight onto D1, D2, FS cells 
 D1_GAIN = lambda da: 0.5 + 0.5 * da          # dopamine boosts cortex->D1 ...
 D2_GAIN = lambda da: 1.6 - 0.6 * da          # ... and damps cortex->D2
 D2_BIAS = lambda da: 0.25 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
-LAT_W, LAT_K = 0.012, 12      # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
+LAT_W, LAT_K = 0.006, 12      # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
+                              # (0.012 until 14 Nov 2026; halving it gave the steepest psychometric curve, PLAN step 2c)
+# in-brain input balance (PLAN step 2, 14 Nov 2026): the go cue should gate and cortex choose. Chosen from
+# the gate map (results/bench_gatemap_nmda0.3.txt): go cue alone 1.4 Hz, cortex alone 0.4 Hz, both 16.6 Hz,
+# rest D1 / D2 0.17 / 0.07 Hz. Before: x1, x1, AMPA only (go cue 91% of the D1 drive, go cue alone 43 Hz)
+CTX_MSN_SCALE = 0.75  # factor on the wired cortex -> D1/D2 weights (the region's own generated test input keeps its calibration)
+TS_SCALE = 0.2        # factor on the thalamostriatal (go-cue) weights
+NMDA_RATIO = 0.3      # NMDA:AMPA on cortex -> D1/D2 synapses (AmpaNmdaSTDP, STDP off); 0 = AMPA only
+
+
+def _cortex_syn():
+    """Synapse factory for cortex -> MSN: AMPA + Mg-blocked NMDA when NMDA_RATIO > 0."""
+    if NMDA_RATIO <= 0:
+        return None
+    def make(seg):
+        sy = h.AmpaNmdaSTDP(seg)
+        sy.nmda_ratio, sy.learn, sy.mg = NMDA_RATIO, 0, 1.0
+        return sy
+    return make
 
 
 def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True, lateral=1.0, fs_cortex_w=0.001, d2_cortex=1.0):
@@ -74,16 +92,17 @@ def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, gener
     # cells, which sit outside the channels and so receive every pathway, got
     # ~120 inputs in the full brain and smothered the D1 cells, and the MSN drive
     # changed 3x between a motor-only build and the full brain
-    r.port("cortex", d1, w=w_d1, k=30, delay=3.0, label="cortex->d1", shared=True)
-    r.port("cortex", d2, w=w_d2, k=30, delay=3.0, label="cortex->d2", shared=True)
+    cs = 1.0 if generated else CTX_MSN_SCALE
+    r.port("cortex", d1, w=w_d1 * cs, k=30, delay=3.0, label="cortex->d1", shared=True, syn=_cortex_syn())
+    r.port("cortex", d2, w=w_d2 * cs, k=30, delay=3.0, label="cortex->d2", shared=True, syn=_cortex_syn())
     r.port("cortex", fs, w=fs_cortex_w, k=20, delay=3.0, label="cortex->fs", shared=True)
     r.port("hyperdirect", st, w=0.0005, k=10, delay=2.0, label="cortex->stn (hyperdirect)")
     # thalamostriatal input (intralaminar thalamus): salient events, such as a
     # cue to act, reach every channel of the striatum directly
-    r.port("thalamostriatal", d1, w=TS_W[0], k=10, delay=2.0, label="thalamus->d1")
-    r.port("thalamostriatal", d2, w=TS_W[1], k=10, delay=2.0, label="thalamus->d2")
+    r.port("thalamostriatal", d1, w=TS_W[0] * TS_SCALE, k=10, delay=2.0, label="thalamus->d1")
+    r.port("thalamostriatal", d2, w=TS_W[1] * TS_SCALE, k=10, delay=2.0, label="thalamus->d2")
     if TS_W[2] > 0:
-        r.port("thalamostriatal", fs, w=TS_W[2], k=10, delay=2.0, label="thalamus->fs")
+        r.port("thalamostriatal", fs, w=TS_W[2] * TS_SCALE, k=10, delay=2.0, label="thalamus->fs")
     if generated:
         cortex = [r.spike_source(Region.poisson_times(r.rng, 4.0, 0, tstop)) for _ in range(300)]
         r.feed("cortex", cortex)

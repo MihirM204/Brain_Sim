@@ -1,0 +1,13 @@
+psychometric curve  2026-11-14 01:37  scale 1  seed 1  40 trials per point  gpi_frac 0.6  (Wilson 95% intervals)
+model: cortex->MSN x1, go cue x1, NMDA ratio 0, lateral x1, stimulus column 9 Hz, ITI 400 ms, wrong-action r -0.5; imposed weights /Users/mihir/Documents/GitHub/brain-sim/brain/results/bench/learn_s1_weights.npz
+    c  P(right)                 P(wrong)                 P(none)                  rest D1 / D2 / GPi
+ 0.00  24/40 =  60% [ 45- 74]   13/40 =  32% [ 20- 48]    3/40 =   8% [  3- 20]   0.75 / 0.50 / 59 Hz
+       by stimulus: A -> action 1 9, action 2 10, none 1;  B -> action 1 3, action 2 15, none 2
+ 0.10  24/40 =  60% [ 45- 74]   13/40 =  32% [ 20- 48]    3/40 =   8% [  3- 20]   0.77 / 0.50 / 59 Hz
+       by stimulus: A -> action 1 10, action 2 9, none 1;  B -> action 1 4, action 2 14, none 2
+ 0.20  23/40 =  57% [ 42- 71]   14/40 =  35% [ 22- 50]    3/40 =   8% [  3- 20]   0.78 / 0.50 / 59 Hz
+       by stimulus: A -> action 1 9, action 2 10, none 1;  B -> action 1 4, action 2 14, none 2
+ 0.40  24/40 =  60% [ 45- 74]   12/40 =  30% [ 18- 45]    4/40 =  10% [  4- 23]   0.82 / 0.50 / 59 Hz
+       by stimulus: A -> action 1 9, action 2 10, none 1;  B -> action 1 2, action 2 15, none 3
+ 0.80  29/40 =  72% [ 57- 84]   10/40 =  25% [ 14- 40]    1/40 =   2% [  0- 13]   0.89 / 0.50 / 59 Hz
+       by stimulus: A -> action 1 14, action 2 6, none 0;  B -> action 1 4, action 2 15, none 1
