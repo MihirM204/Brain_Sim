@@ -1,41 +1,41 @@
-run_all  2026-11-13 02:17  scale 1  phases: cells, regions, loops
+run_all  2026-11-15 03:54  scale 1  phases: cells, regions, loops
 phase     test                           result    time  failing checks
-1 cell    modulator                      PASS        3s  
+1 cell    modulator                      PASS        4s  
 1 cell    pontine                        PASS        1s  
 1 cell    granule                        PASS        1s  
 1 cell    golgi                          PASS        2s  
 1 cell    purkinje                       PASS        4s  
 1 cell    deep_nuclear                   PASS        2s  
-1 cell    olive                          PASS        1s  
+1 cell    olive                          PASS        2s  
 1 cell    relay                          PASS        2s  
 1 cell    reticular                      PASS        2s  
 1 cell    msn                            PASS        2s  
 1 cell    striatal_fs                    PASS        1s  
 1 cell    pallidal                       PASS        3s  
-1 cell    stn                            PASS        2s  
+1 cell    stn                            PASS        3s  
 1 cell    dentate                        PASS        1s  
-1 cell    ca3                            PASS        1s  
+1 cell    ca3                            PASS        2s  
 1 cell    ca1                            PASS        3s  
-1 cell    l5_pyramidal                   PASS        5s  
-1 cell    l23_pyramidal                  PASS        2s  
+1 cell    l5_pyramidal                   PASS        6s  
+1 cell    l23_pyramidal                  PASS        3s  
 1 cell    l6_pyramidal                   PASS        3s  
 1 cell    l4_stellate                    PASS        2s  
 1 cell    basket                         PASS        1s  
 1 cell    martinotti                     PASS        2s  
-2 region  brainstem                      PASS       32s  
-2 region  cerebellum                     PASS      171s  
-2 region  thalamus                       PASS       74s  
-2 region  basal_ganglia                  PASS      406s  
-2 region  hippocampus                    PASS      517s  
-2 region  sensory_cortex                 PASS      401s  
-2 region  motor_cortex                   PASS      508s  
-2 region  association_cortex             PASS      432s  
-2 region  prefrontal_cortex              PASS      527s  
-3 loop    olive-cerebellum-deep_nuclei   PASS      105s  
-3 loop    thalamus-reticular             PASS       26s  
-3 loop    basal_ganglia-thalamus         PASS      249s  
-3 loop    cortex-thalamus                PASS      399s  
-3 loop    motor-loops                    PASS      595s  
-3 loop    cortex-hippocampus-cortex      PASS      598s  
-3 loop    corpus_callosum                FAIL      482s  hemispheres correlate without locking
-total: 37/38 PASS in 92.8 min   (logs: brain/results/run_all/)
+2 region  brainstem                      PASS       96s  
+2 region  cerebellum                     PASS      547s  
+2 region  thalamus                       PASS      314s  
+2 region  basal_ganglia                  PASS     1695s  
+2 region  hippocampus                    PASS     1472s  
+2 region  sensory_cortex                 PASS     1087s  
+2 region  motor_cortex                   PASS     1435s  
+2 region  association_cortex             PASS     1190s  
+2 region  prefrontal_cortex              PASS     1320s  
+3 loop    olive-cerebellum-deep_nuclei   PASS      248s  
+3 loop    thalamus-reticular             PASS       93s  
+3 loop    basal_ganglia-thalamus         PASS      837s  
+3 loop    cortex-thalamus                PASS      952s  
+3 loop    motor-loops                    PASS     1389s  
+3 loop    cortex-hippocampus-cortex      PASS     1455s  
+3 loop    corpus_callosum                FAIL     1248s  hemispheres correlate without locking
+total: 37/38 PASS in 257.1 min   (logs: brain/results/run_all/)

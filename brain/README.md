@@ -635,6 +635,35 @@ Covariance (all 27 runs): the two motor halves and prefrontal -> channels
 both action channels rises evenly (1.0-1.3), -> channel 1 stays 1.0;
 motor -> D2 rises 1.1-1.6 under both rules (normalisation compensating
 for the falling sensory D2 weights).
+(18) Before Step 4 (15 Nov 2026).
+1. Response-window contrast. The sensory L5 ratio fell from 4.3 (stimulus
+period) to 2.1 (response window). Time course (100 ms bins,
+`probe_sensory.py`, now printed): at go-cue onset the go column jumps to
+15 Hz and the stimulus column collapses from 8.5 to 4.3 Hz (surround
+inhibition from the go-driven third column). Without the t2 -> t2
+thalamocortical input (`--no-go-patch`) the go column stays at ~4 Hz and
+the response-window ratio is 9.5 / 3.9 = 2.43 (target >= 2.5: not met).
+The rest of the gap is an onset transient: the stimulus column fires
+16-18 Hz in the first 100 ms and settles to a 9-10 Hz plateau (ratio
+~2.4), which is what the response window sees; the stimulus-period ratio
+(3.6-4.3) is inflated by the transient. Not adopted in the model.
+2. Bench with the probe's measured L5 rates per epoch (`--sens-from`;
+covariance x2, 3 seeds x 120): second half right 68 / 70 / 72% (with the
+t2 -> t2 input) and 63 / 67 / 73% (without). Not met (>= 75% in every
+seed). Of the actions taken, 79-93% are correct; the misses are no-action
+trials (8-17 per seed in the second half, rising over the run): both D1
+channels weak (3-9 Hz), D2 up (D2 rate per 20-trial block 3.1 -> 5.5 Hz).
+At the old 9 / 5.2 Hz input (Step 3b) D2 stays ~5 Hz and no-action 0-1 per
+block. Likely cause: the measured input is weaker overall (other column
+3 Hz, rest 5.2, go column 4-8 during the cue, against 5.2 / 6 / 9), so D1
+sits closer to its threshold than at the gate point chosen with the old
+input, and moderate D2 growth tips trials into no action.
+3. Full regression (`run_all.py`, scale 1.0): 37/38 PASS, corpus callosum
+FAIL as on 13 Nov (now 0.08 with vs 0.19 without; L2/3 3.4 Hz, was
+11.3). Association cortex, cortex-hippocampus-cortex and cortex-thalamus
+PASS, but the first two do not involve sensory L2/3 (identical to 13 Nov),
+so the only test that sees the 3 Hz sensory L2/3 is the callosum test,
+which is underpowered (Step 5); the L2/3 cause is not established.
 
 ## The nine modules and what each test checks
 

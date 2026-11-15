@@ -1,0 +1,12 @@
+probe_sensory  2026-11-15 03:33  no go patch  g_surround 4 (from l23, mode add)  g_col 8  seed 1  20 presentations
+relay (Hz) {"stim": 75.0, "other": 10.0, "go_rest": 2.6, "go_cue": 67.0}; feedback 5 Hz
+rates (Hz, mean over presentations): stimulus column / other stimulus column / go column
+  l5   stimulus   11.8 /   3.3 /   3.4   ratio 3.58
+  l5   response    9.5 /   3.9 /   4.0   ratio 2.43
+  l5   rest        5.0 /   5.5 /   5.0   ratio 0.90
+  l23  stimulus    8.6 /   1.9 /   1.5   ratio 4.61
+  l23  response    6.9 /   2.1 /   1.9   ratio 3.28
+  l23  rest        3.0 /   3.3 /   2.4   ratio 0.89
+  basket rest 23.6 Hz, during stimulus 29.9 Hz
+  stimulus decodable from L2/3 (leave-one-out, column-pooled): 100%
+  wall 880 s
