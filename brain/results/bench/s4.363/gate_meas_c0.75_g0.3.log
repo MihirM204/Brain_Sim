@@ -1,0 +1,9 @@
+[live feed switched off: FileNotFoundError: [Errno 2] No such file or directory: '/Users/mihir/Documents/GitHub/brain-sim/brain/results/live/frames.json.tmp' -> '/Users/mihir/Documents/GitHub/brain-sim/brain/results/live/frames.json']
+drive onto D1 in the response window (sum w x rate per D1 cell, uS*Hz, AMPA-equivalent):
+  stimulus A, channel 0: total 3.084  motor_cortex.l5 0.261 (8%), prefrontal_cortex.l5 0.173 (6%), sensory_cortex.l5.colA 0.073 (2%), sensory_cortex.l5.colB 0.032 (1%), sensory_cortex.l5.colG 0.030 (1%), thalamus.sensory_relay 2.516 (82%)
+  stimulus A, channel 2: total 3.092  motor_cortex.l5 0.261 (8%), prefrontal_cortex.l5 0.174 (6%), sensory_cortex.l5.colA 0.074 (2%), sensory_cortex.l5.colB 0.031 (1%), sensory_cortex.l5.colG 0.032 (1%), thalamus.sensory_relay 2.520 (82%)
+  stimulus B, channel 0: total 3.087  motor_cortex.l5 0.261 (8%), prefrontal_cortex.l5 0.173 (6%), sensory_cortex.l5.colA 0.030 (1%), sensory_cortex.l5.colB 0.077 (3%), sensory_cortex.l5.colG 0.030 (1%), thalamus.sensory_relay 2.516 (82%)
+  stimulus B, channel 2: total 3.093  motor_cortex.l5 0.261 (8%), prefrontal_cortex.l5 0.174 (6%), sensory_cortex.l5.colA 0.031 (1%), sensory_cortex.l5.colB 0.076 (2%), sensory_cortex.l5.colG 0.032 (1%), thalamus.sensory_relay 2.520 (81%)
+  stimulus-specific share of the right channel's drive ((right - wrong) / right, A trial): c=0 -0.2%, c=0.2 0.3%, c=0.4 0.8%, c=0.8 1.9%
+  sensory A+B columns: 3.4% of the drive at c=0
+go 4.0  ctx 0.4  both 16.6 Hz (winner D1); rest D1 0.18 D2 0.05

@@ -671,6 +671,28 @@ PASS, but the first two do not involve sensory L2/3 (identical to 13 Nov),
 so the only test that sees the 3 Hz sensory L2/3 is the callosum test,
 which is underpowered (Step 5); the L2/3 cause is not established.
 
+(19) Gate re-pick with the measured sensory input (15 Nov 2026).
+1. t2 -> t2 thalamocortical pathway removed from the connectome (accepted
+response-window L5 ratio 2.43). Regression at scale 1.0: quick 31/31 PASS;
+cortex-thalamus loop FAIL, explained by the removal: L4 corr with input
+0.50 (> 0.5 needed; 0.62 before), per column t0 0.56, t1 0.48, t2 -0.08
+(t2 now has no thalamic input), t0 + t1 0.57. Left as is, question open.
+2. Gate map, scale 1.0, sensory L5 from the probe (`--sens-from`,
+`bench_gatemap_meas.txt`), cortex -> MSN 0.5-1.0 x go cue 0.15-0.4, NMDA
+0.3, criteria tightened to go alone < 2, cortex alone < 2, both 20-35,
+rest < 2: **no point meets them**. Go alone < 2 holds only up to go 0.2
+(1.0-1.7 Hz there), cortex alone < 2 only up to ctx 0.875 (1.1 Hz); in
+that corner "both" is at most 14.6 Hz (0.875 / 0.2). At ctx 1.0 "both"
+reaches 19-30 but cortex alone is 2.4-2.9 Hz. The old 2b point (0.75 /
+0.2) now gives 1.4 / 0.3 / 10.6 (16.6 with the old 9 / 5.2 Hz input).
+More cortex rows cannot help (cortex alone already over 2 at 1.0). The
+earlier NMDA 1.0 maps (old input) reached the same "both" at go 0.2
+(17.4 at ctx 0.35) as NMDA 0.3 at ctx 0.75: the ratio rescales cortical
+drive rather than sharpening coincidence, so with these criteria the gate
+lacks about 5 Hz of coincidence gain. Stopped for review (PLAN S-A).
+(A first run at scale 4.363 by mistake gave the same picture:
+`bench_gatemap_meas_scale4.363.txt`.)
+
 ## The nine modules and what each test checks
 
 | module | signature test |

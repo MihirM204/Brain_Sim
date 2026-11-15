@@ -1,0 +1,8 @@
+drive onto D1 in the response window (sum w x rate per D1 cell, uS*Hz, AMPA-equivalent):
+  stimulus A, channel 0: total 1.826  motor_cortex.l5 0.261 (14%), prefrontal_cortex.l5 0.173 (9%), sensory_cortex.l5.colA 0.073 (4%), sensory_cortex.l5.colB 0.032 (2%), sensory_cortex.l5.colG 0.030 (2%), thalamus.sensory_relay 1.258 (69%)
+  stimulus A, channel 2: total 1.832  motor_cortex.l5 0.261 (14%), prefrontal_cortex.l5 0.174 (9%), sensory_cortex.l5.colA 0.074 (4%), sensory_cortex.l5.colB 0.031 (2%), sensory_cortex.l5.colG 0.032 (2%), thalamus.sensory_relay 1.260 (69%)
+  stimulus B, channel 0: total 1.829  motor_cortex.l5 0.261 (14%), prefrontal_cortex.l5 0.173 (9%), sensory_cortex.l5.colA 0.030 (2%), sensory_cortex.l5.colB 0.077 (4%), sensory_cortex.l5.colG 0.030 (2%), thalamus.sensory_relay 1.258 (69%)
+  stimulus B, channel 2: total 1.833  motor_cortex.l5 0.261 (14%), prefrontal_cortex.l5 0.174 (9%), sensory_cortex.l5.colA 0.031 (2%), sensory_cortex.l5.colB 0.076 (4%), sensory_cortex.l5.colG 0.032 (2%), thalamus.sensory_relay 1.260 (69%)
+  stimulus-specific share of the right channel's drive ((right - wrong) / right, A trial): c=0 -0.3%, c=0.2 0.6%, c=0.4 1.5%, c=0.8 3.3%
+  sensory A+B columns: 5.7% of the drive at c=0
+go 0.1  ctx 0.2  both 6.4 Hz (winner D1); rest D1 0.08 D2 0.03
