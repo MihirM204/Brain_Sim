@@ -1,6 +1,15 @@
-STATUS: CONTINUING S-A (psychometric at P1 0.875/0.2 and P2 1.0/0.25 running, ITI 600, 10 x 1 thread; ~2 h)
+STATUS: CONTINUING S-A (learning at P1, rules (i) and (ii), 3 seeds x 120, early stop on; started 02:20)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 02:20: gate acceptance (psychometric, ITI 600, measured input, 40 trials per c)
+- P1 (ctx 0.875 / go 0.2): PASS. premature 0% at every c; c=0 action 1/2 35% / 52%, none 12%; c=0.4 right 88%;
+  c=0.8 right 100%; rest D1 0.66, D2 0.76 Hz. (c=0 channel 1 sits on the 35% edge.)
+- P2 (ctx 1.0 / go 0.25): FAIL on two: c=0 none 25% (< 15 needed), rest D2 2.65 Hz (< 2). Otherwise premature 0%,
+  c=0 38% / 38%, c=0.4 92%, c=0.8 98%.
+- So learning runs on P1 only (review: "on the point(s) that pass step 1"): rule (i) and (ii), 3 seeds, 6 x 1 thread
+  (same thread count for both: results depend on it). P2 + rule (ii) not run.
+- brain/results/bench_psychometric_P1.txt, bench_psychometric_P2.txt.
 
 ## 16 Nov 2026, 00:15: core split measured (PLAN, Using the Mac)
 - Same work (10 bench sessions x 3 trials, scale 1.0): 10 x 1 thread 567 s, 5 x 2 569 s, 2 x 5 639 s.
