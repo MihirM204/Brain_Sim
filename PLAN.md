@@ -160,3 +160,114 @@ Done = one table, all five stages PASS, same code, committed.
 - Run `run_all.py --quick` after every model change; commit every
   working step.
 - Long runs: `caffeinate -i`, progress bar, results in `brain/results/`.
+
+---
+
+# Operating rules from 15 Nov 2026 (these override the checkpoint-by-checkpoint rule above)
+
+Decided with the owner: keep going through routine checkpoints, sequence the
+Mac better, stop runs early when the answer is certain, and count the finish
+line at scale 1.0.
+
+## The finish line
+
+**Stages 1-5 pass at scale 1.0 (about 11,000 cells), same code, one table.**
+The 50,000-cell confirmation and re-verification are a follow-up; do not run
+anything at scale 4.363 unless asked.
+
+## Autonomy: when to continue and when to stop
+
+Continue without waiting for a review when a step meets its pass criteria.
+When a step fails, try its listed fallbacks in order, one change per
+experiment. **Stop and wait for a review only when:**
+
+- a step's fallbacks are used up, or two attempts at it have failed;
+- the next move would change a pass criterion, the task (world.py rules,
+  trial timing, the readout), or the expected range of a cell or region test;
+- a test that passed now fails and the change just made does not explain it;
+- something not listed here needs more than 8 hours of computing.
+
+Never loosen a criterion to pass it. The method rules above still hold
+(40 trials per bench point, 3 seeds per learning condition, ITI 600, one
+change per experiment, bench before brain).
+
+## The checkpoint log and the review file
+
+- `CHECKPOINT.md` (repo root): append an entry at the top for every step
+  finished, with the numbers. First line of the file is the state:
+  `STATUS: CONTINUING <step>` or `STATUS: WAITING <one-line question>`.
+  Keep entries short; the detail goes in the README as before.
+- `REVIEW.md` (repo root): written by the strategy chat. When you stop
+  (WAITING), wait for it: poll its modification time in a background
+  command (sleep loop, up to 8 hours), then read it and carry on. The owner
+  may also paste a review by hand; either counts.
+- Commit after every step (CHECKPOINT.md included; REVIEW.md too).
+
+## The road, with decision rules
+
+**S-A. Bench with the real sensory input** (in progress): gate re-pick,
+then learning with (i) the current outcome rule and (ii) no feedback on
+no-action trials. Pass: every seed >= 75% in the second half.
+Fallbacks: (1) a gate point with more margin (both inputs 30-40 Hz);
+(2) halve the learning rate of the D2 synapses. Then stop.
+
+**S-B. Reduced loop** (brainstem, thalamus, basal ganglia, sensory and motor
+cortex), 120 trials, live feed on. Pass: the stage-5 criteria (second half
+>= 75% and better than the first, weight test, dopamine alive).
+If it fails, read the stage-by-stage chain and take the matching branch,
+testing each fix with 16-trial probes (learned weights imposed) before
+another long run:
+- the striatal winner is right on >= 75% of acted trials but motor cortex
+  disagrees or does not act: strengthen motor thalamus -> motor cortex
+  (x1.5), then weaken the motor-cortex competition;
+- the measured sensory L5 ratio in the response window is below 2.3: fix
+  it in the sensory probe first;
+- no action on more than 25% of trials with a weak striatal winner: more
+  gate margin (as S-A fallback 1);
+- anything else: stop.
+
+**S-C. Sensory L2/3 check**: 2 s full brain, every population against its
+range. Only if something leaves its range, restore L2/3 with excitatory
+background and re-measure the L5 contrast (must stay >= 2.3 in the
+response window).
+
+**S-D. Full one-sided brain, 120 trials: the stage-5 pass.**
+If it fails where the reduced loop passed: measure the striatal operating
+point in the brain (drive readout, go alone / both) and bring the
+cortex -> striatum scale back to the bench's point. One attempt, then stop.
+
+**S-E. Stages 1-4 on the final code, scale 1.0**: `run_all.py` (all cells,
+regions, loops), `run_brain.py --test all` (stability, signatures,
+acetylcholine, sleep, Parkinson), and the powered corpus-callosum test
+(3 seeds, 10 s, mean cross-correlation within +-10 ms, with > without by
+>= 3 standard errors, < 0.6). A fix inside one module is allowed when that
+module's own tests pass and a short stage-5 check still passes (bench
+learning, 1 seed, plus a 16-trial brain probe). Stop if a fix would touch
+the striatal settings chosen in Step 2 or the learning rule.
+
+**Done**: one table, five stages PASS, committed; README and CLAUDE.md
+updated.
+
+## Stopping a run early (exact, no loss of information)
+
+A learning run passes when trials 61-120 hold at least 45 correct. Check
+after every trial from 61 on:
+- 45 correct already reached in the second half: the pass is certain; stop
+  the run and record "passed at trial N";
+- correct so far in the second half + trials left < 45: the fail is
+  certain; stop the run;
+- a condition needs every seed to pass, so once one seed has certainly
+  failed, stop that condition's other seeds too, unless their logs are
+  needed for the diagnosis.
+Run at least 80 trials before any stop, so the weight table is meaningful.
+
+## Using the Mac
+
+- Measure once which split is fastest for the same total work (for
+  example 5 processes x 2 threads against 3 x 3 and 2 x 5) and use it;
+  never let processes x threads exceed the 10 cores.
+- Sweeps and probes by day; single runs longer than 3 hours start in the
+  evening, alone, under `caffeinate -i`. Do not start a sweep beside a
+  long run.
+- Live feed on for long runs (the owner watches them), off for sweeps
+  (`BRAIN_LIVE=0`).

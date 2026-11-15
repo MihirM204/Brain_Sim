@@ -246,7 +246,7 @@ class Shim:
         return self.bg if module == "basal_ganglia" else self.brainstem if module == "brainstem" else None
 
 
-KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from")
+KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback")
 
 
 def knob_args(a):
@@ -267,7 +267,8 @@ def knob_text(a):
             + (f" (sensory L5 from {a.sens_from}: stimulus period {RATES['sens_stim_col']:.1f} / {RATES['sens_other_col']:.1f}"
                f" / {RATES['sens_go_col']:.1f}, response {resp('stim'):.1f} / {resp('other'):.1f} / {RATES['sens_go_col_cue']:.1f},"
                f" rest {RATES['sens_rest']:.1f} Hz)" if a.sens_from else "") + ", "
-            f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, eligibility {a.elig or 'default'}"
+            f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, "
+            f"no-action feedback {'on' if world.NONE_FEEDBACK else 'off'}, eligibility {a.elig or 'default'}"
             + (f" (A_COV {a.a_cov:g})" if a.a_cov is not None else ""))
 
 
@@ -300,6 +301,8 @@ def apply_knobs(a):
         world.ITI_MS = a.iti
     if a.wrong_r is not None:
         world.OUTCOME["wrong"] = a.wrong_r
+    if a.none_feedback is not None:
+        world.NONE_FEEDBACK = a.none_feedback == "on"
     if a.a_cov is not None:
         from brain import plasticity
         plasticity.A_COV = a.a_cov
@@ -419,6 +422,10 @@ def drive_table(bg, pops, cols, stim_rates):
     sc = sum(v for k, v in p0.items() if k.endswith("colA") or k.endswith("colB")) / sum(p0.values())
     lines.append(f"  sensory A+B columns: {100 * sc:.1f}% of the drive at c=0")
     return lines, shares
+
+
+PASS_FRAC = 0.75                # learning pass: >= 75% correct in the second half
+MIN_TRIALS_BEFORE_STOP = 80     # never stop a learning run earlier (the weight table needs the trials)
 
 
 def session(a):
@@ -545,8 +552,14 @@ def session(a):
     d1, d2, fs, gpi = (bg.pops[k] for k in ("msn_d1", "msn_d2", "striatal_fs", "gpi"))
     ch = bg.channels
     out, rest = [], []
+    d2_win, d2_w = [], []          # per trial: D2 rate in the response window (both action channels), mean D2 w/w0 per channel
+    if learner:
+        is_d2 = learner.sign < 0
+        d2_mask = [is_d2 & np.isin(learner.post_idx, ch_[ "msn_d2"]) for ch_ in (bg.channels[0], bg.channels[2])]
     t_wall = time.time()
     first = True
+    stopped, certain = None, None      # early stop (PLAN, operating rules 15 Nov 2026)
+    n_plan = len(task.trials)
     for tr in task.trials:
         cur["tr"] = tr
         simulate([bg], tr.t_resp_end, show=False, threads=a.threads, name="bench_striatum",
@@ -567,6 +580,10 @@ def session(a):
         r1 = d1.rates(w0, w1)
         r2 = d2.rates(w0, w1)
         rf = fs.rates(w0, w1).mean()
+        d2_win.append(float(np.mean([r2[ch[c]["msn_d2"]].mean() for c in (0, 2)])))
+        if learner:
+            wr = learner.weights()
+            d2_w.append([float(wr[m].mean()) for m in d2_mask])
         rest.append((d1.rates(tr.t0 - 300.0, tr.t0).mean(), d2.rates(tr.t0 - 300.0, tr.t0).mean(),
                      gpi.rates(tr.t0 - 300.0, tr.t0).mean()))
         amp = 0.0
@@ -586,8 +603,28 @@ def session(a):
                        ("none" if t.action == 0 else ("right" if t.action == t.correct else "wrong")
                         for t in task.trials[:tr.index + 1])],
                       d1_map() if learner else None, len(task.trials), shim.da.level)
+        if a.learn and a.early_stop:
+            n_done, half = tr.index + 1, n_plan // 2
+            need = int(np.ceil(PASS_FRAC * (n_plan - half)))
+            if n_done > half:
+                sc = sum(1 for t in task.trials[half:n_done] if t.action == t.correct)
+                if certain is None and sc >= need:
+                    certain = f"pass certain at trial {n_done} ({sc} correct of trials {half + 1}-{n_done}, need {need})"
+                elif certain is None and sc + (n_plan - n_done) < need:
+                    certain = f"fail certain at trial {n_done} ({sc} correct of trials {half + 1}-{n_done}, need {need})"
+                    if a.stop_file:
+                        open(a.stop_file, "a").write(f"{a.name} {certain}\n")
+            if n_done >= MIN_TRIALS_BEFORE_STOP and n_done < n_plan:
+                if certain:
+                    stopped = f"stopped at trial {n_done}: {certain}"
+                elif a.stop_file and os.path.exists(a.stop_file):
+                    stopped = f"stopped at trial {n_done}: another seed of this condition failed ({open(a.stop_file).read().strip()})"
+            if stopped:
+                print(stopped, flush=True)
+                break
+    task.trials = [t for t in task.trials if t.action is not None]     # the trials run (all, unless stopped early)
     if a.learn:          # let the last outcome be learned
-        simulate([bg], task.tstop, show=False, threads=a.threads, name="bench_striatum", callbacks=callbacks, t_start=True)
+        simulate([bg], task.trials[-1].t_end + 200.0, show=False, threads=a.threads, name="bench_striatum", callbacks=callbacks, t_start=True)
     wall = time.time() - t_wall
 
     rest = np.array(rest)
@@ -595,6 +632,7 @@ def session(a):
                right=score["right"], wrong=score["wrong"], none=score["none"],
                rest_d1=float(rest[:, 0].mean()), rest_d2=float(rest[:, 1].mean()), rest_gpi=float(rest[:, 2].mean()),
                wall=wall, s_per_trial=wall / len(task.trials),
+               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, stopped=stopped, certain=certain,
                verdicts=["none" if t.action == 0 else ("right" if t.action == t.correct else "wrong") for t in task.trials],
                stimuli="".join(t.stimulus for t in task.trials))
     if learner:
@@ -608,7 +646,7 @@ def session(a):
     head = [f"bench_striatum  {time.strftime('%Y-%m-%d %H:%M')}  scale {scale:g}  seed {a.seed}  contrast {a.contrast:g}  "
             f"learning {'on' if a.learn else 'off'}  gpi_frac {a.gpi_frac:g}  {len(task.trials)} trials",
             f"inputs (Hz): {json.dumps(RATES)}", "wiring:"] + wiring
-    tail = [f"right {pct(score['right'], score['n'])}   wrong {pct(score['wrong'], score['n'])}   none {pct(score['none'], score['n'])}",
+    tail = ([stopped] if stopped else []) + [f"right {pct(score['right'], score['n'])}   wrong {pct(score['wrong'], score['n'])}   none {pct(score['none'], score['n'])}",
             f"rest (300 ms before each stimulus): D1 {res['rest_d1']:.2f} Hz, D2 {res['rest_d2']:.2f} Hz, GPi {res['rest_gpi']:.0f} Hz",
             f"wall {wall:.0f} s, {res['s_per_trial']:.1f} s per trial"]
     if learner:
@@ -627,6 +665,7 @@ def session(a):
 
 # ------------------------------------------------------------------ gate map (PLAN step 2a)
 GATE_ON, GATE_LEN, GATE_PERIOD = 1000.0, 400.0, 1000.0
+GATE_BOTH = (20.0, 35.0)    # Hz, winner D1 with go cue + cortex (15-40 until 15 Nov 2026; tightened for margin)
 
 
 def strip_knobs(args, names):
@@ -763,7 +802,7 @@ def gate(a):
 
 
 def gate_ok(r):
-    return (r["go"]["d1_max"] < 2 and r["ctx"]["d1_max"] < 2 and 15 <= r["both"]["d1_max"] <= 40
+    return (r["go"]["d1_max"] < 2 and r["ctx"]["d1_max"] < 2 and GATE_BOTH[0] <= r["both"]["d1_max"] <= GATE_BOTH[1]
             and r["rest"][0] < 2 and r["rest"][1] < 2)
 
 
@@ -772,7 +811,7 @@ def gate_table(a, res, cws, gws, scale):
              "model: " + knob_text(a).replace("cortex->MSN x" + str(1), "cortex->MSN x(grid)"),
              "cells: winner-channel D1 rate (Hz, the higher of channels 0 and 2) for  go cue alone (cortex silent) / "
              "cortex alone (stimulus-period rates) / both;  rest D1, D2 (Hz);  * = meets the gate criteria",
-             "criteria: go alone < 2, cortex alone < 2, both 15-40, rest D1 and D2 < 2", ""]
+             f"criteria: go alone < 2, cortex alone < 2, both {GATE_BOTH[0]:g}-{GATE_BOTH[1]:g}, rest D1 and D2 < 2", ""]
     head = f"{'ctx \\ go':>9} " + " ".join(f"{g:>22g}" for g in gws)
     lines.append(head)
     for cw in cws:
@@ -860,9 +899,15 @@ def main():
     ap.add_argument("--sens-from", default=None, help="probe_sensory.py json: measured sensory L5 rates per epoch")
     ap.add_argument("--a-cov", type=float, default=None, help="covariance eligibility scale (plasticity.A_COV, 0.04)")
     ap.add_argument("--wrong-r", type=float, default=None, help="outcome r of a wrong action (world.OUTCOME; before 13 Nov: 0)")
+    ap.add_argument("--none-feedback", default=None, choices=["on", "off"],
+                    help="off: a no-action trial gives no dopamine change and no value update (world.NONE_FEEDBACK)")
     ap.add_argument("--impose", default=None, help="saved weight ratios (.npz from --save-weights) to impose")
     ap.add_argument("--sens-only", action="store_true", help="with --impose: only the sensory -> MSN weights")
     ap.add_argument("--save-weights", default=None, help="save learned weight ratios here (.npz)")
+    ap.add_argument("--early-stop", action=argparse.BooleanOptionalAction, default=True,
+                    help="learning: stop a session once its pass/fail is certain (after >= 80 trials), and the other "
+                         "seeds of a condition once one has certainly failed (PLAN, operating rules)")
+    ap.add_argument("--stop-file", default=None, help="(one session) shared file marking a certain fail in this condition")
     ap.add_argument("--gate", action="store_true", help="(one session) gate-map protocol at the given --ctx-w / --go-w")
     ap.add_argument("--gate-map", action="store_true", help="the gate map: grid of --ctx-ws x --go-ws")
     ap.add_argument("--ctx-ws", default="1,1.5,2,3,4,6")
@@ -913,13 +958,18 @@ def main():
     elif a.learning:
         n = a.trials or 120
         seeds = [int(x) for x in a.seeds.split(",")]
-        jobs = [(f"learn{a.tag}_s{s}", ["--learn", "--trials", str(n), "--seed", str(s), "--gpi-frac", str(a.gpi_frac),
+        stop_file = os.path.join(RES, "bench", f"learn{a.tag}.stop")
+        if os.path.exists(stop_file):
+            os.remove(stop_file)
+        es = ["--early-stop", "--stop-file", stop_file] if a.early_stop else ["--no-early-stop"]
+        jobs = [(f"learn{a.tag}_s{s}", ["--learn", "--trials", str(n), "--seed", str(s), "--gpi-frac", str(a.gpi_frac)] + es + [
                                         "--save-weights", os.path.join(RES, "bench", f"learn{a.tag}_s{s}_weights.npz")]
                  + knob_args(a)) for s in seeds]
         par = min(a.parallel, len(jobs))
         res = run_many(jobs, a.threads or max(1, cores // par), "learning", par)
+        apply_knobs(a)
         lines = [f"learning curves  {time.strftime('%Y-%m-%d %H:%M')}  scale {scale:g}  {n} trials from naive weights  "
-                 f"gpi_frac {a.gpi_frac:g}", "right / wrong / none per 20-trial block:"]
+                 f"gpi_frac {a.gpi_frac:g}", "model: " + knob_text(a), "right / wrong / none per 20-trial block:"]
         for s in seeds:
             r = res.get(f"learn{a.tag}_s{s}")
             if r is None:
@@ -928,9 +978,17 @@ def main():
             v = r["verdicts"]
             blocks = [v[i:i + 20] for i in range(0, len(v), 20)]
             lines.append(f"  seed {s}: " + "  ".join(f"{b.count('right')}/{b.count('wrong')}/{b.count('none')}" for b in blocks))
-            half = len(v) // 2
+            half = r.get("n_plan", len(v)) // 2
             lines.append(f"          first half right {pct(v[:half].count('right'), half)}, "
-                         f"second half right {pct(v[half:].count('right'), len(v) - half)}")
+                         f"second half right {pct(v[half:].count('right'), len(v) - half)}"
+                         + (f"  [{r['stopped']}]" if r.get("stopped") else
+                            f"  [{r['certain']}]" if r.get("certain") else ""))
+            dw, dd = r.get("d2_win", []), r.get("d2_w", [])
+            if dw:
+                lines.append("          per block: none / D2 rate in window (Hz) / mean D2 w/w0 ch0, ch2 at block end:  " +
+                             "  ".join(f"{v[i:i + 20].count('none')} / {np.mean(dw[i:i + 20]):.1f} / "
+                                       + (f"{dd[min(i + 19, len(dd) - 1)][0]:.2f}, {dd[min(i + 19, len(dd) - 1)][1]:.2f}" if dd else "-")
+                                       for i in range(0, len(v), 20)))
             lines.append("          weights w/w0 (column -> channel.D1/D2): " +
                          ", ".join(f"{k} {x:.2f}" for k, x in r["weights"].items()))
         out = os.path.join(RES, f"bench_learning{a.tag}.txt")

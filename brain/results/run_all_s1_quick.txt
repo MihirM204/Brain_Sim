@@ -1,0 +1,34 @@
+run_all  2026-11-15 13:19  scale 1  phases: cells, regions
+phase     test                           result    time  failing checks
+1 cell    modulator                      PASS        4s  
+1 cell    pontine                        PASS        1s  
+1 cell    granule                        PASS        1s  
+1 cell    golgi                          PASS        2s  
+1 cell    purkinje                       PASS        4s  
+1 cell    deep_nuclear                   PASS        2s  
+1 cell    olive                          PASS        1s  
+1 cell    relay                          PASS        2s  
+1 cell    reticular                      PASS        2s  
+1 cell    msn                            PASS        2s  
+1 cell    striatal_fs                    PASS        1s  
+1 cell    pallidal                       PASS        3s  
+1 cell    stn                            PASS        2s  
+1 cell    dentate                        PASS        1s  
+1 cell    ca3                            PASS        1s  
+1 cell    ca1                            PASS        3s  
+1 cell    l5_pyramidal                   PASS        5s  
+1 cell    l23_pyramidal                  PASS        2s  
+1 cell    l6_pyramidal                   PASS        3s  
+1 cell    l4_stellate                    PASS        2s  
+1 cell    basket                         PASS        1s  
+1 cell    martinotti                     PASS        2s  
+2 region  brainstem                      PASS       39s  
+2 region  cerebellum                     PASS      205s  
+2 region  thalamus                       PASS       94s  
+2 region  basal_ganglia                  ERROR   13027s  
+2 region  hippocampus                    PASS      538s  
+2 region  sensory_cortex                 PASS      403s  
+2 region  motor_cortex                   PASS      495s  
+2 region  association_cortex             PASS      404s  
+2 region  prefrontal_cortex              PASS      682s  
+total: 30/31 PASS in 265.5 min   (logs: brain/results/run_all/)

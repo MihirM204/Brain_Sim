@@ -38,7 +38,9 @@ PATHWAYS = [
     # ---- cortex-thalamus: relay cells to the cortex, layer 6 back ------------
     P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0, pre="t0", post="t0"),  # topographic:
     P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0, pre="t1", post="t1"),  # each patch of the
-    P("cortex-thalamus", "thalamus", "sensory_relay", "sensory_cortex", "thalamus", scale=0.35, delay=2.0, pre="t2", post="t2"),  # map to its own patch
+    # map to its own patch. No t2 -> t2: the go-cue patch (t2) reaches the striatum (thalamostriatal, below) but not a
+    # sensory column; with it the go-driven third column's surround inhibition collapsed the stimulus column at cue
+    # onset (README item 18; response-window L5 ratio 2.43 without it, accepted 15 Nov 2026)
     P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=2.0, delay=2.0, pre="h0", post="h0"),   # two motor channels:
     P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=2.0, delay=2.0, pre="h1", post="h1"),   # relay half -> cortex half
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "prefrontal_cortex", "thalamus", scale=0.35, delay=2.0),

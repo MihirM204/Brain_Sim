@@ -214,6 +214,9 @@ def main():
     ap.add_argument("--sweep", default=None, help="comma-separated g_surround values, one process each")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
+    from brain import connectome
+    if not any(p.dst_region == "sensory_cortex" and p.dst_port == "thalamus" and p.pre == "t2" for p in connectome.PATHWAYS):
+        a.no_go_patch = True         # the model has no t2 -> t2 pathway (15 Nov 2026): the probe follows it
     if a.sweep:
         sweep(a)
     else:

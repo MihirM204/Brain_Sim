@@ -233,6 +233,12 @@ re-primes any T current and turns a burster into a pacemaker.
   below 0.6. Also find out why the 100 ms envelope correlation without
   the callosum is 0.55 (7 Nov: 0.28): check whether the two sides share
   a stand-in input train or a start-up transient (measure from 1000 ms).
+  15 Nov 2026 (after the sensory surround inhibition, L2/3 3.4 Hz): 0.08
+  with vs 0.19 without -> FAIL. Still within the test's noise (chance
+  level 0.08-0.12, and "without" has moved 0.08 -> 0.12 -> 0.19 between
+  runs with no change to the callosum); recorded, not acted on. Whether
+  the 3 Hz sensory L2/3 affects other areas is checked before PLAN Step
+  4.2 (a 2 s full-brain run, every population against its range).
 
 ## Phase 5: learning a task the way the brain does
 

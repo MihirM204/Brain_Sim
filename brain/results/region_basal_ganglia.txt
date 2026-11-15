@@ -1,7 +1,7 @@
 basal_ganglia
-  [OK ] resting state                            striatum D1 0.00 Hz, D2 0.00 Hz; GPe 31 Hz; STN 9 Hz; GPi 58 Hz (CV 0.39)
+  [OK ] resting state                            striatum D1 0.00 Hz, D2 0.00 Hz; GPe 31 Hz; STN 9 Hz; GPi 58 Hz (CV 0.38)
         expected: striatum < 2 Hz; GPi 40-90 Hz; GPe 15-70 Hz; STN 5-50 Hz
-  [OK ] direct path releases its channel         channel-0 D1 cells 20.8 Hz under drive; their GPi 57 -> 19 Hz; other channels' GPi 57 -> 58 Hz
+  [OK ] direct path releases its channel         channel-0 D1 cells 20.8 Hz under drive; their GPi 58 -> 20 Hz; other channels' GPi 58 -> 58 Hz
         expected: driven D1 > 2 Hz; that channel's GPi < 0.5x; other channels > 0.7x
   [OK ] indirect path holds back                 channel-0 D2 cells 20.9 Hz; GPe 30 -> 14 Hz; STN 7 -> 35 Hz; GPi (all) 57 -> 69 Hz
         expected: GPe < 0.75x (the STN-GPe loop re-excites it); STN > 1.2x; GPi > 1.1x

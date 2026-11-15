@@ -57,6 +57,8 @@ OUTCOME = {"correct": 1.0, "wrong": -0.5, "none": 0.0}   # r: a wrong action cos
                           # r = 0 for wrong, V(stimulus) fell to ~0 for the stimulus a locked-in channel kept getting
                           # wrong, so those errors gave RPE ~0 and no dip, and nothing pushed the bias out (bench, PLAN step 2)
 VALUE_RATE = 0.2          # how fast the expectation of reward follows experience
+NONE_FEEDBACK = True      # False: a no-action trial delivers no feedback (no dopamine change, V(stimulus) not
+                          # updated). Tested 15 Nov 2026 against True, the rule until then (README item 19)
 
 
 class Trial:
@@ -189,6 +191,13 @@ class Task:
         shrinks while an error brings a deep pause."""
         if not self.clamps:
             self.attach(b)
+        if action == 0 and not NONE_FEEDBACK:
+            # no action, no outcome: the dopamine cells get nothing and the expectation is
+            # left as it was (with r = 0 and V > 0 a no-action trial would bring a dip)
+            for ic in self.clamps:
+                ic.delay, ic.dur, ic.amp = trial.t_resp_end, REWARD_MS, 0.0
+            trial.outcome, trial.rpe = 0.0, 0.0
+            return 0.0
         r = OUTCOME["none" if action == 0 else "correct" if action == trial.correct else "wrong"]
         v = self.value.get(trial.stimulus, 0.0)     # a naive animal expects nothing
         rpe = r - v
