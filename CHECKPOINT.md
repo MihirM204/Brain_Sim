@@ -1,6 +1,11 @@
-STATUS: CONTINUING S-A (review 23:35: functional gate acceptance at P1 0.875/0.2 and P2 1.0/0.25, then learning)
+STATUS: CONTINUING S-A (psychometric at P1 0.875/0.2 and P2 1.0/0.25 running, ITI 600, 10 x 1 thread; ~2 h)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 00:15: core split measured (PLAN, Using the Mac)
+- Same work (10 bench sessions x 3 trials, scale 1.0): 10 x 1 thread 567 s, 5 x 2 569 s, 2 x 5 639 s.
+  Throughput 0.054 / 0.054 / 0.049 trials/s. Rule from here: one process per session, 10/n threads each (<= 10 cores).
+- At scale 1.0 a bench trial takes ~184 s with 10 sessions running: a 40-trial batch ~2 h, a 120-trial learning batch ~6 h.
 
 ## 15 Nov 2026, 23:55: review applied (operational items, cortex-thalamus test)
 - Drivers set the scale themselves: bench_striatum.py, probe_sensory.py, probe_decision.py take --scale (default 1.0)

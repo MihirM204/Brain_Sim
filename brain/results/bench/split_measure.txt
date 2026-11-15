@@ -1,0 +1,4 @@
+core split, same work: 10 psychometric sessions x 3 trials, P1 point, scale 1.0, Sun Nov 15 23:39:05 IST 2026
+10 processes x 1 threads: 567 s (exit 0)
+5 processes x 2 threads: 569 s (exit 0)
+2 processes x 5 threads: 639 s (exit 0)
