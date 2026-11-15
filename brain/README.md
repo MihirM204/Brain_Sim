@@ -676,7 +676,11 @@ which is underpowered (Step 5); the L2/3 cause is not established.
 response-window L5 ratio 2.43). Regression at scale 1.0: quick 31/31 PASS;
 cortex-thalamus loop FAIL, explained by the removal: L4 corr with input
 0.50 (> 0.5 needed; 0.62 before), per column t0 0.56, t1 0.48, t2 -0.08
-(t2 now has no thalamic input), t0 + t1 0.57. Left as is, question open.
+(t2 now has no thalamic input), t0 + t1 0.57. Test-definition change
+(approved in review, 15 Nov 2026): L4 is scored over the columns that
+receive thalamic input (t0, t1, read from the connectome), since column
+t2 has no relay input and its correlation measures nothing; threshold
+(> 0.5) unchanged. Re-run: PASS, L4 (t0, t1) corr 0.57.
 2. Gate map, scale 1.0, sensory L5 from the probe (`--sens-from`,
 `bench_gatemap_meas.txt`), cortex -> MSN 0.5-1.0 x go cue 0.15-0.4, NMDA
 0.3, criteria tightened to go alone < 2, cortex alone < 2, both 20-35,
@@ -689,7 +693,11 @@ More cortex rows cannot help (cortex alone already over 2 at 1.0). The
 earlier NMDA 1.0 maps (old input) reached the same "both" at go 0.2
 (17.4 at ctx 0.35) as NMDA 0.3 at ctx 0.75: the ratio rescales cortical
 drive rather than sharpening coincidence, so with these criteria the gate
-lacks about 5 Hz of coincidence gain. Stopped for review (PLAN S-A).
+lacks about 5 Hz of coincidence gain. Stopped for review (PLAN S-A). Review: the band was a margin target,
+not a stage criterion; the gate is judged functionally instead
+(psychometric at ITI 600: premature actions < 5%, c = 0 each channel
+35-65% and no action < 15%, c = 0.4 right >= 75%, c = 0.8 right >= 90%,
+rest < 2 Hz) at P1 = 0.875 / 0.2 and P2 = 1.0 / 0.25.
 (A first run at scale 4.363 by mistake gave the same picture:
 `bench_gatemap_meas_scale4.363.txt`.)
 

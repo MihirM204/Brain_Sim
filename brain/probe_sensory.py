@@ -35,6 +35,12 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 os.chdir(HERE)
 
+# The scale is set here, before any brain module reads config.json: --scale (default 1.0), never the environment
+# alone, so a missing BRAIN_SCALE cannot put a run at 4.363 (review 15 Nov 2026). Child processes get --scale too.
+_sc = next((x.split("=", 1)[1] if "=" in x else (sys.argv[i + 1] if i + 1 < len(sys.argv) else None)
+            for i, x in enumerate(sys.argv) if x == "--scale" or x.startswith("--scale=")), None)
+os.environ["BRAIN_SCALE"] = str(float(_sc or 1.0))
+
 import numpy as np  # noqa: E402
 
 RES = os.path.join(HERE, "results")
@@ -172,7 +178,7 @@ def sweep(a):
     procs = []
     for v in vals:
         name = f"sweep{tag}_g{v:g}"
-        cmd = [sys.executable, os.path.abspath(__file__), "--g-surround", str(v), "--surround-from", a.surround_from,
+        cmd = [sys.executable, os.path.abspath(__file__), "--scale", os.environ["BRAIN_SCALE"], "--g-surround", str(v), "--surround-from", a.surround_from,
                "--g-col", str(a.g_col), "--seed", str(a.seed), "--n", str(a.n), "--threads", str(a.threads or 1),
                "--name", name]
         log = open(os.path.join(RES, f"probe_sensory_{name}.log"), "w")
@@ -201,6 +207,7 @@ def sweep(a):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--scale", type=float, default=1.0, help="model scale (1.0 = ~11k cells; 4.363 = 50k)")
     ap.add_argument("--g-surround", type=float, default=0.0)
     ap.add_argument("--surround-from", default="l23", help="layers whose pyramids drive the other columns' baskets")
     ap.add_argument("--surround-mode", default="add", choices=["add", "own"],

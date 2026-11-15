@@ -74,6 +74,14 @@ def t_bg_thalamus(make):
 # ------------------------------------------------------------ cortex-thalamus
 
 def t_cortex_thalamus(make):
+    """Relay mode with layer 6 feedback: the relay and layer 4 follow an alternating 8/40 Hz input.
+    L4 is scored over the columns that receive thalamic input (the connectome's t0/t1 -> sensory cortex
+    pathways). Test-definition change approved in review, 15 Nov 2026: column t2 has had no relay input since
+    the go-cue patch was unwired from sensory cortex (README item 19), so its correlation with the input
+    measures nothing; the threshold (> 0.5) is unchanged. Before, all of L4 was scored (0.62 with t2 wired)."""
+    from brain import connectome
+    fed = sorted(int(p.post[1:]) for p in connectome.PATHWAYS
+                 if p.dst_region == "sensory_cortex" and p.dst_port == "thalamus" and p.post and p.post[0] == "t")
     fn = lambda t: 40.0 if (t // 500) % 2 == 1 else 8.0
     res = {}
     traces = []
@@ -83,7 +91,11 @@ def t_cortex_thalamus(make):
         th, cx = b.region("L", "thalamus"), b.region("L", "sensory_cortex")
         rel, l4 = th.pops["sensory_relay"], cx.pops["l4"]
         e, r_rel = rel.rate_trace(300, 3000, 50)
-        _, r_l4 = l4.rate_trace(300, 3000, 50)
+        cols = np.array_split(np.arange(l4.n), 3)
+        fed_idx = np.concatenate([cols[c] for c in fed])
+        ts, ids = l4.spikes(300, 3000)
+        cnt, _ = np.histogram(ts[np.isin(ids, fed_idx)], np.arange(300, 3000 + 50, 50))
+        r_l4 = (cnt / len(fed_idx) / 0.05)[:len(e)]        # L4 rate in the thalamus-fed columns
         target = np.array([fn(t + 25) for t in e])
         corr_rel = np.corrcoef(r_rel, target)[0, 1]
         corr_l4 = np.corrcoef(r_l4, target)[0, 1]
@@ -97,7 +109,7 @@ def t_cortex_thalamus(make):
     w, n = res["with loop"], res["no loop"]
     ok = w["corr_rel"] > 0.7 and w["corr_l4"] > 0.5 and w["bf"] < 0.3 and w["contrast"] >= 0.9 * n["contrast"]
     return Result(ok, f"relay {w['rel']:.1f} Hz, corr with input {fmt(w['corr_rel'])} (burst fraction {fmt(w['bf'])}); "
-                      f"L4 {w['l4']:.1f} Hz, corr {fmt(w['corr_l4'])}; relay contrast high/low {w['contrast']:.2f} with the loop vs {n['contrast']:.2f} with generated L6",
+                      f"L4 (columns {', '.join(f't{c}' for c in fed)}) {w['l4']:.1f} Hz, corr {fmt(w['corr_l4'])}; relay contrast high/low {w['contrast']:.2f} with the loop vs {n['contrast']:.2f} with generated L6",
                   traces)
 
 

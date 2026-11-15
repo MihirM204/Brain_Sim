@@ -52,6 +52,12 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 os.chdir(HERE)                      # the compiled mechanisms load from here
 
+# The scale is set here, before any brain module reads config.json: --scale (default 1.0), never the environment
+# alone, so a missing BRAIN_SCALE cannot put a run at 4.363 (review 15 Nov 2026). Child processes get --scale too.
+_sc = next((x.split("=", 1)[1] if "=" in x else (sys.argv[i + 1] if i + 1 < len(sys.argv) else None)
+            for i, x in enumerate(sys.argv) if x == "--scale" or x.startswith("--scale=")), None)
+os.environ["BRAIN_SCALE"] = str(float(_sc or 1.0))
+
 import progress  # noqa: E402,F401
 import numpy as np  # noqa: E402
 from neuron import h  # noqa: E402
@@ -552,6 +558,7 @@ def session(a):
     d1, d2, fs, gpi = (bg.pops[k] for k in ("msn_d1", "msn_d2", "striatal_fs", "gpi"))
     ch = bg.channels
     out, rest = [], []
+    premature = []
     d2_win, d2_w = [], []          # per trial: D2 rate in the response window (both action channels), mean D2 w/w0 per channel
     if learner:
         is_d2 = learner.sign < 0
@@ -571,6 +578,11 @@ def session(a):
         gb = [g_base[ch[c]["gpi"]].mean() for c in (0, 2)]
         gw = [g_win[ch[c]["gpi"]].mean() for c in (0, 2)]
         fall = [gb[k] - gw[k] for k in (0, 1)]
+        # premature action (review 15 Nov 2026): a channel's GPi falls below gpi_frac x its pre-stimulus rate
+        # during the stimulus-only period before the go cue
+        g_pre = gpi.rates(tr.t0 - 300.0, tr.t0)
+        g_stim = gpi.rates(tr.t0, tr.t_go)
+        premature.append(any(g_stim[ch[c]["gpi"]].mean() < a.gpi_frac * g_pre[ch[c]["gpi"]].mean() for c in (0, 2)))
         k = int(np.argmax(fall))
         action = (1 if k == 0 else 2) if gw[k] < a.gpi_frac * gb[k] else 0
         tr.action = action
@@ -632,7 +644,7 @@ def session(a):
                right=score["right"], wrong=score["wrong"], none=score["none"],
                rest_d1=float(rest[:, 0].mean()), rest_d2=float(rest[:, 1].mean()), rest_gpi=float(rest[:, 2].mean()),
                wall=wall, s_per_trial=wall / len(task.trials),
-               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, stopped=stopped, certain=certain,
+               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, premature=premature, stopped=stopped, certain=certain,
                verdicts=["none" if t.action == 0 else ("right" if t.action == t.correct else "wrong") for t in task.trials],
                stimuli="".join(t.stimulus for t in task.trials))
     if learner:
@@ -837,22 +849,49 @@ def gate_table(a, res, cws, gws, scale):
     return lines
 
 # ------------------------------------------------------------------ drivers (one process per session)
-def run_many(jobs, threads_each, label, parallel):
+STALL_S = 600                   # watchdog: seconds without a new log line before a session counts as hung
+                                # (sessions print every trial; a gate session prints only at its end: 1800)
+
+
+def run_many(jobs, threads_each, label, parallel, stall_s=None):
     """Run sessions as subprocesses, `parallel` at a time; returns their result dicts."""
     os.makedirs(os.path.join(RES, "bench"), exist_ok=True)
     procs, results, todo = [], {}, list(jobs)
     tty = sys.stdout.isatty()
     bar = progress.ProgressBar(len(todo), label=label)
     done = 0
+    retried, argmap = set(), dict(jobs)
+    stall_s = stall_s or STALL_S
     while todo or procs:
         while todo and len(procs) < parallel:
             name, args = todo.pop(0)
             log = open(os.path.join(RES, "bench", f"{name}.log"), "w")
-            cmd = [sys.executable, os.path.abspath(__file__), "--name", name, "--threads", str(threads_each)] + args
+            cmd = [sys.executable, os.path.abspath(__file__), "--name", name, "--threads", str(threads_each),
+                   "--scale", os.environ["BRAIN_SCALE"]] + args
             procs.append((name, subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT), log))
         time.sleep(2)
         for item in list(procs):
             name, p, log = item
+            # watchdog: a session whose log has not grown for STALL_S is hung (NEURON thread deadlock, seen
+            # 15 Nov 2026 at 0% CPU for 3.6 h): kill it and re-run it once
+            if p.poll() is None and time.time() - os.path.getmtime(log.name) > stall_s:
+                p.kill()
+                p.wait()
+                log.close()
+                procs.remove(item)
+                note = (f"{time.strftime('%Y-%m-%d %H:%M')}  {name}: no log line for {stall_s // 60} min, killed"
+                        + ("; re-running once" if name not in retried else "; already re-run once, given up"))
+                with open(os.path.join(RES, "bench", "watchdog.log"), "a") as f:
+                    f.write(note + "\n")
+                if tty:
+                    sys.stdout.write("\r\033[K")
+                print("  watchdog: " + note, flush=True)
+                if name not in retried:
+                    retried.add(name)
+                    todo.insert(0, (name, argmap[name]))
+                else:
+                    done += 1
+                continue
             if p.poll() is not None:
                 log.close()
                 procs.remove(item)
@@ -875,6 +914,7 @@ def run_many(jobs, threads_each, label, parallel):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--scale", type=float, default=1.0, help="model scale (1.0 = ~11k cells; 4.363 = 50k)")
     ap.add_argument("--psychometric", action="store_true")
     ap.add_argument("--learning", action="store_true")
     ap.add_argument("--contrasts", default="0,0.1,0.2,0.4,0.8")
@@ -950,6 +990,11 @@ def main():
             v, st = r["verdicts"], r["stimuli"]
             act = lambda x, S: sum(1 for vv, ss in zip(v, st) if ss == S and
                                    ((vv == "right") == (x == (1 if S == "A" else 2))) and vv != "none")
+            nact = [sum(1 for vv, ss in zip(v, st) if vv != "none" and ((vv == "right") == (ss == S)))
+                    for S in ("A", "B")]      # action 1 = right on A / wrong on B; action 2 the reverse
+            prem = sum(r.get("premature", []))
+            lines.append(f"       action 1 {pct(nact[0], N)}, action 2 {pct(nact[1], N)};  premature (GPi < {a.gpi_frac:g}x "
+                         f"pre-stimulus during the stimulus-only period) {pct(prem, N)}")
             lines.append(f"       by stimulus: A -> action 1 {act(1, 'A')}, action 2 {act(2, 'A')}, none "
                          f"{sum(1 for vv, ss in zip(v, st) if ss == 'A' and vv == 'none')};  "
                          f"B -> action 1 {act(1, 'B')}, action 2 {act(2, 'B')}, none "
@@ -1000,7 +1045,7 @@ def main():
                                                  "--repeats", str(a.repeats)] + strip_knobs(knob_args(a), ("--ctx-w", "--go-w")))
                 for cw in cws for gw in gws]
         par = min(a.parallel, len(jobs))
-        res = run_many(jobs, a.threads or max(1, cores // par), "gate map", par)
+        res = run_many(jobs, a.threads or max(1, cores // par), "gate map", par, stall_s=1800)   # one simulate call, prints at the end
         apply_knobs(a)
         lines = gate_table(a, res, cws, gws, scale)
         out = os.path.join(RES, f"bench_gatemap{a.tag}.txt")

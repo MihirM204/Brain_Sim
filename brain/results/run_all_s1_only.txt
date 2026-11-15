@@ -1,4 +1,4 @@
-run_all  2026-11-15 17:51  scale 1  phases: basal_ganglia
+run_all  2026-11-15 23:31  scale 1  phases: cortex-thalamus
 phase     test                           result    time  failing checks
-2 region  basal_ganglia                  PASS      766s  
-total: 1/1 PASS in 12.8 min   (logs: brain/results/run_all/)
+3 loop    cortex-thalamus                PASS      394s  
+total: 1/1 PASS in 6.6 min   (logs: brain/results/run_all/)

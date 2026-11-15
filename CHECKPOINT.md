@@ -1,6 +1,16 @@
-STATUS: WAITING S-A gate re-pick failed at scale 1.0: no point meets go<2, ctx<2, both 20-35 (best in-criteria 'both' 14.6 Hz at ctx 0.875/go 0.2). Which change: loosen band, more coincidence gain (how?), or other?
+STATUS: CONTINUING S-A (review 23:35: functional gate acceptance at P1 0.875/0.2 and P2 1.0/0.25, then learning)
 
 # Checkpoint log (newest first)
+
+## 15 Nov 2026, 23:55: review applied (operational items, cortex-thalamus test)
+- Drivers set the scale themselves: bench_striatum.py, probe_sensory.py, probe_decision.py take --scale (default 1.0)
+  and export BRAIN_SCALE before any brain module loads; batch children get --scale too.
+- Bench batch watchdog: a session with no new log line for 10 min (gate sessions, which print only at the end: 30 min)
+  is killed and re-run once; noted in brain/results/bench/watchdog.log and here.
+  (Reason: NEURON thread deadlock in the basal_ganglia region test, 15 Nov, 3.6 h at 0% CPU.)
+- Psychometric report: premature actions (GPi < 0.6x pre-stimulus during the stimulus-only period), action 1/2 split.
+- cortex-thalamus loop: L4 scored over the thalamus-fed columns (t0, t1), threshold unchanged (approved test-definition
+  change). Re-run: PASS, L4 corr 0.57, relay corr 0.98, burst 0.06, contrast 3.71 vs 3.93.
 
 ## 15 Nov 2026, 23:25: S-A gate map at scale 1.0 with measured input: no passing point
 - brain/results/bench_gatemap_meas.txt. Go alone < 2 only up to go 0.2; cortex alone < 2 only up to ctx 0.875;
