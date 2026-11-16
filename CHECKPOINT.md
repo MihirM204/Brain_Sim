@@ -1,6 +1,12 @@
-STATUS: CONTINUING S-B (region tests PASS; reduced-loop timing probe, then 120 trials)
+STATUS: CONTINUING S-B/S-C (S-C 2 s full-brain check running; S-B 120-trial reduced loop to start this evening, alone)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 07:25: S-B probe (reduced loop, 4 trials, learning on, 10 threads)
+- 2573 cells, 5 regions, 21 pathways; ~2.2 min per trial -> 120 trials ~4.5 h: starts this evening, alone (PLAN rule).
+- Trials 1-3 correct (A: D1 10-15 / 2-5 Hz, GPi 32-35 / 42-56, relay 2.8-4.0 / 0.8-1.2, motor 5.1-6.4 / 3.9-4.3),
+  trial 4 (B) no action (motor 4.9 / 4.6). Dopamine alive (4.4 Hz). Decision works; the motor contrast is modest.
+- S-C (2 s full brain, all populations vs range) run meanwhile, as a daytime probe.
 
 ## 16 Nov 2026, 07:15: S-B pre-checks; NEURON crash in the basal_ganglia region test, fixed in the runner
 - msn, sensory_cortex, basal_ganglia-thalamus PASS with the new settings.
