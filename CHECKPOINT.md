@@ -1,6 +1,18 @@
-STATUS: CONTINUING S-B (reduced loop at trial ~40, 15 correct so far) + S-D prep: synchrony source probe beside it
+STATUS: CONTINUING S-B (reduced loop past trial 60, likely fail-certain ~85) + synchrony probes (motor thalamocortical scale)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 16:25: review 15:35 applied; where the synchrony starts
+- S-B at trial 60: weights A1 1.37 / A2 1.24 / B1 0.56 / B2 0.56 (A1-A2 +0.13, B2-B1 0.00), winner D1 9.9 Hz,
+  right/wrong/none 22/16/22. The review's cut rule needs both contrasts < 0.1: not met (A1-A2 0.13), so S-B runs on
+  under the exact early-stop rule (fail-certain expected near trial 85).
+- probe_sync.py, L5 population Fano (5 ms, rest; 1 = Poisson): motor cortex alone 1.8; + thalamus 9.1 (relay 4.8);
+  + BG loop 9.7 (D1 43); reduced 10.8 (D1 35); full 64.5 (relay 39, D1 60; prefrontal 14.7, association 11.0).
+- One change at a time (thalamus + motor cortex): motor relay -> motor cortex scale 2.0 -> 1.0: Fano 9.1 -> 4.0
+  (L5 6.4 -> 5.1 Hz); g_compete 2.0 -> 0: 13.7 (worse: the competition damps synchrony). Full brain without the
+  cerebellum: running; then tc 1.0 in reduced + full, tc 0.7.
+- Bench replay mode built (probe_decision --record, bench --replay), trial mapping checked on synthetic data; the
+  baseline full-brain recording (16 trials) starts the moment S-B ends.
 
 ## 16 Nov 2026, 15:30: S-D prep probe result (full brain, 16 trials, no learning): in-brain gate FAIL
 - no action 11/16, premature 0, rest D1 2.12 / D2 2.77 Hz (action channels), winner D1 6.0 Hz -> FAIL.
