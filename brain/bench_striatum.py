@@ -252,7 +252,8 @@ class Shim:
         return self.bg if module == "basal_ganglia" else self.brainstem if module == "brainstem" else None
 
 
-KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback")
+KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback",
+         "replay")
 
 
 def knob_args(a):
@@ -275,7 +276,8 @@ def knob_text(a):
                f" rest {RATES['sens_rest']:.1f} Hz)" if a.sens_from else "") + ", "
             f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, "
             f"no-action feedback {'on' if world.NONE_FEEDBACK else 'off'}, eligibility {a.elig or 'default'}"
-            + (f" (A_COV {a.a_cov:g})" if a.a_cov is not None else ""))
+            + (f" (A_COV {a.a_cov:g})" if a.a_cov is not None else "")
+            + (f"; INPUT REPLAYED from {a.replay} (brain recording, open loop)" if getattr(a, "replay", None) else ""))
 
 
 def resp(col):
@@ -320,6 +322,33 @@ def build_bg(a, tstop):
                    lateral=1.0 if a.lateral is None else a.lateral)
     bg.name, bg.side, bg.module = "L.basal_ganglia", "L", "basal_ganglia"
     return bg
+
+
+def replay_trains(rec, key, n, task):
+    """Per-cell spike trains for a bench task, cut from a brain recording (probe_decision.py --record):
+    each bench trial gets a recorded trial with the same stimulus (cycling through them), time-shifted;
+    the settling period before the first trial is copied as recorded. Every trial has the same structure
+    (t0 .. t_end), so the segments line up exactly."""
+    t_all, i_all = rec[f"{key}|t"], rec[f"{key}|i"]
+    if int(rec[f"{key}|n"]) != n:
+        raise SystemExit(f"replay: {key} has {int(rec[f'{key}|n'])} cells in the recording, {n} in the bench (scale?)")
+    r_tr, r_st = rec["trials"], [str(x) for x in rec["stimuli"]]
+    span = {round(float(b - a_), 3) for a_, b in r_tr} | {round(tr.t_end - tr.t0, 3) for tr in task.trials}
+    if len(span) != 1 or abs(r_tr[0][0] - task.trials[0].t0) > 1e-6:
+        raise SystemExit(f"replay: trial structure differs from the recording (trial lengths {sorted(span)} ms, "
+                         f"first trial {r_tr[0][0]:.0f} vs {task.trials[0].t0:.0f} ms; ITI?)")
+    by_stim = {s_: [j for j, x in enumerate(r_st) if x == s_] for s_ in "AB"}
+    seg_t, seg_i = [t_all[t_all < r_tr[0][0]]], [i_all[t_all < r_tr[0][0]]]
+    used = {"A": 0, "B": 0}
+    for tr in task.trials:
+        j = by_stim[tr.stimulus][used[tr.stimulus] % len(by_stim[tr.stimulus])]
+        used[tr.stimulus] += 1
+        a_, b = r_tr[j]
+        m = (t_all >= a_) & (t_all < b)
+        seg_t.append(t_all[m] - a_ + tr.t0)
+        seg_i.append(i_all[m])
+    t_, i_ = np.concatenate(seg_t), np.concatenate(seg_i)
+    return [np.sort(t_[i_ == k]) for k in range(n)]
 
 
 def make_pops(nn):
@@ -487,6 +516,10 @@ def session(a):
     go_patch = set(np.array_split(np.arange(relay.n), 3)[2].tolist())
     relay.set_trains([train(piecewise(R["go_relay_rest"], [(t0, t1, R["go_relay_cue"]) for t0, t1 in cue]))
                       if i in go_patch else np.zeros(0) for i in range(relay.n)])
+    if a.replay:          # the brain's recorded striatal input instead of generated trains (open loop)
+        rec = np.load(a.replay)
+        for (reg, pp), gp in pops.items():
+            gp.set_trains(replay_trains(rec, f"{reg}.{pp}", gp.n, task))
     wiring = wire_bg(bg, pops)
     if a.impose:
         n_imp = impose(bg, a.impose, a.sens_only)
@@ -936,6 +969,8 @@ def main():
     ap.add_argument("--stim-hz", type=float, default=None, help="stimulus column rate in sensory L5 (default 9 Hz)")
     ap.add_argument("--iti", type=float, default=None, help="inter-trial interval, ms (psychometric default 400)")
     ap.add_argument("--elig", default=None, choices=["covariance", "pairing"], help="eligibility rule (plasticity.RULE)")
+    ap.add_argument("--replay", default=None, help="probe_decision.py --record file: the brain's recorded striatal "
+                    "input replaces the generated trains (sessions; open loop)")
     ap.add_argument("--sens-from", default=None, help="probe_sensory.py json: measured sensory L5 rates per epoch")
     ap.add_argument("--a-cov", type=float, default=None, help="covariance eligibility scale (plasticity.A_COV, 0.04)")
     ap.add_argument("--wrong-r", type=float, default=None, help="outcome r of a wrong action (world.OUTCOME; before 13 Nov: 0)")

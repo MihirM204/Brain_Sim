@@ -48,13 +48,24 @@ def main():
     ap.add_argument("--ms", type=float, default=3000.0)
     ap.add_argument("--threads", type=int, default=5)
     ap.add_argument("--seed", type=int, default=4)
+    ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cortex pathway scale (model 2.0)")
+    ap.add_argument("--compete", type=float, default=None, help="motor cortex g_compete (model 2.0)")
+    ap.add_argument("--drop", default="", help="modules to leave out of every set, comma list")
     a = ap.parse_args()
+    from brain import connectome
+    if a.tc is not None:
+        connectome.PATHWAYS = [p._replace(scale=a.tc) if (p.src_pop == "motor_relay" and p.dst_region == "motor_cortex")
+                               else p for p in connectome.PATHWAYS]
+    opts = {"motor_cortex": {"g_compete": a.compete}} if a.compete is not None else None
+    drop = set(x for x in a.drop.split(",") if x)
+    print(f"knobs: tc {a.tc if a.tc is not None else 'model'}, g_compete {a.compete if a.compete is not None else 'model'}, "
+          f"dropped {sorted(drop) or '-'}", flush=True)
     t0, t1 = 500.0, a.ms
     for name in a.sets.split(","):
         gc.collect()
         task = Task(n_trials=1, seed=a.seed, t_first=a.ms + 1000.0)     # the one trial starts after the run: rest only
-        mods = SETS[name]
-        b = Brain(modules=mods, sides=("L",), tstop=a.ms, threads=a.threads, seed=a.seed, verbose=False,
+        mods = [m for m in SETS[name] if m not in drop]
+        b = Brain(modules=mods, sides=("L",), tstop=a.ms, threads=a.threads, seed=a.seed, verbose=False, build_opts=opts,
                   sensory_trains=task.sensory_trains() if "thalamus" in mods else None,
                   sensory_groups=task.sensory_groups() if "thalamus" in mods else None)
         b.run(a.ms, show=False)

@@ -58,6 +58,8 @@ ap.add_argument("--bias", type=float, default=0.0,
                 help="extra fraction on the go-cue (thalamostriatal) weight onto channel-1 D1 cells only: "
                      "how large a channel bias the striatal race needs before it follows it")
 ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
+ap.add_argument("--record", default=None, help="save the spike trains of every striatal input (motor, prefrontal, "
+                "association, sensory L5, sensory relay) and the trial schedule here (.npz), for bench_striatum.py --replay")
 a = ap.parse_args()
 
 if a.ts is not None:
@@ -128,6 +130,18 @@ if a.bias:
                 n_b += 1
     print(f"channel-1 bias x{1 + a.bias:.2f} on {n_b} go-cue -> D1 synapses")
 b.run(task.tstop, show=True)
+if a.record:          # the brain's striatal input, for the bench's replay mode (review 16 Nov 2026, 15:35)
+    rec = {"trials": np.array([(tr.t0, tr.t_end) for tr in task.trials]), "stimuli": np.array([tr.stimulus for tr in task.trials]), "tstop": task.tstop,
+           "scale": float(os.environ["BRAIN_SCALE"]), "modules": np.array(modules)}
+    for m_, p_ in (("motor_cortex", "l5"), ("prefrontal_cortex", "l5"), ("association_cortex", "l5"),
+                   ("sensory_cortex", "l5"), ("thalamus", "sensory_relay")):
+        r_ = b.region("L", m_)
+        if r_ is None:
+            continue
+        t_, i_ = r_.pops[p_].spikes(0.0, task.tstop)
+        rec[f"{m_}.{p_}|t"], rec[f"{m_}.{p_}|i"], rec[f"{m_}.{p_}|n"] = np.asarray(t_), np.asarray(i_, int), r_.pops[p_].n
+    np.savez(a.record, **rec)
+    print(f"recorded the striatal inputs of {len(task.trials)} trials to {a.record}")
 bg = b.region("L", "basal_ganglia")
 fs, d1, d2 = bg.pops["striatal_fs"], bg.pops["msn_d1"], bg.pops["msn_d2"]
 print(f"settings: fs_w {a.fs_w or 0.001} lateral {a.lateral} ts {bgm.TS_W[0]} tc {a.tc or 2.0} ctx {a.ctx_scale or 1.0} sens {a.sens_scale or 1.0} d2 {a.d2_w or 1.0} | "
