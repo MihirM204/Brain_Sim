@@ -230,6 +230,44 @@ def t_callosum(make):
                   traces)
 
 
+CALLOSUM_SEEDS = (1, 2, 3)
+CALLOSUM_MS = 10000.0
+
+
+def t_callosum_powered(make):
+    """The powered corpus-callosum test (PLAN S-E, 15 Nov 2026), replacing the single 3 s run, whose
+    "without" value moved 0.08 -> 0.12 -> 0.19 between runs with nothing changed. For each of 3 seeds, the
+    two sensory cortices run 10 s with and without the callosum; the measure is the mean cross-correlation
+    of the L and R L2/3 rates (5 ms bins) over lags within +-10 ms. Pass: with > without by >= 3 standard
+    errors of the paired (same-seed) difference, the mean "with" value < 0.6 (coupled, not locked), and
+    every population in range."""
+    t0, t1 = 500.0, CALLOSUM_MS
+    m = {"with": [], "without": []}
+    healthy, traces = True, []
+    for seed in CALLOSUM_SEEDS:
+        for label, loops in (("with", ["callosum"]), ("without", [])):
+            b = make(modules=["sensory_cortex"], sides=("L", "R"), loops=loops, tstop=t1, seed=seed)
+            b.run(t1)
+            L = b.region("L", "sensory_cortex").pops["l23"]
+            R = b.region("R", "sensory_cortex").pops["l23"]
+            _, fl = L.rate_trace(t0, t1, 5)
+            _, fr = R.rate_trace(t0, t1, 5)
+            fl, fr = (fl - fl.mean()) / fl.std(), (fr - fr.mean()) / fr.std()
+            xc = [np.mean(fl[max(0, -k):len(fl) - max(0, k)] * fr[max(0, k):len(fr) - max(0, -k)]) for k in range(-2, 3)]
+            m[label].append(float(np.mean(xc)))
+            hc, _ = b.health_lines(t0, t1)
+            healthy &= hc
+            if label == "with" and seed == CALLOSUM_SEEDS[0]:
+                traces += [_rate(L, t0, 3000, "L sensory L2/3 (seed 1)"), _rate(R, t0, 3000, "R sensory L2/3 (seed 1)")]
+    w, n = np.array(m["with"]), np.array(m["without"])
+    d = w - n
+    se = float(d.std(ddof=1) / np.sqrt(len(d)))
+    ok = d.mean() >= 3 * se and d.mean() > 0 and w.mean() < 0.6 and healthy
+    return Result(ok, f"mean L/R L2/3 cross-correlation (5 ms bins, lags within +-10 ms), seeds {CALLOSUM_SEEDS}: with "
+                      f"{', '.join(f'{x:.3f}' for x in w)} (mean {w.mean():.3f}), without {', '.join(f'{x:.3f}' for x in n)} "
+                      f"(mean {n.mean():.3f}); difference {d.mean():+.3f}, SE {se:.3f} ({d.mean() / max(se, 1e-9):.1f} SE)"
+                      + ("" if healthy else "; a population out of range"), traces)
+
 # For each loop: (region module whose own tests cover it, or None) and the tests.
 # The runner adds a health check of every region in the last assembly a test built.
 LOOPS = {
@@ -243,6 +281,7 @@ LOOPS = {
                                 "L5 > 1.2x; L pontine half > 1.2x and more than the R half; R granule > 1.1x and more than L; motor relay or GPi engaged; all in range afterwards")]),
     "cortex-hippocampus-cortex": (None, [Test("cortex -> dentate (sparse) -> CA1 -> cortex", t_cortex_hippocampus,
                                               "dentate < 3 Hz and < 50% active, > 1.3x to cortical input; CA1 > 1.1x to entorhinal input and prefrontal L2/3 > 1.05x through the CA1 return")]),
-    "corpus_callosum": (None, [Test("hemispheres correlate without locking", t_callosum,
-                                    "peak cross-correlation > 0.05 higher with the callosum and < 0.6 (coupled, not locked); all layers in range")]),
+    "corpus_callosum": (None, [Test("hemispheres correlate without locking (powered)", t_callosum_powered,
+                                    "3 seeds x 10 s: mean cross-correlation within +-10 ms higher with the callosum by >= 3 SE, "
+                                    "< 0.6 (coupled, not locked); all layers in range")]),
 }

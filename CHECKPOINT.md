@@ -1,6 +1,17 @@
-STATUS: CONTINUING S-B (S-C PASS; full-brain timing probe for S-D running; S-B 120 trials starts this evening, alone)
+STATUS: CONTINUING S-B (S-B 120 trials starts this evening; daytime: powered callosum test (S-E) running)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 08:35: S-D preparation (probes only, no model change)
+- Full one-sided brain, 4 trials with learning: ~3.9 min per trial (120 trials ~8 h); 2/4 correct, 2 no action;
+  winner D1 2-10 Hz, GPi 46-59 (reduced loop: D1 10-15, GPi 32-35).
+- probe_decision, 8 trials, no learning: 7 no action, 1 wrong. Drive onto D1 in the response window (uS*Hz),
+  full brain vs bench P1: thalamostriatal 1.70 vs 1.70, motor L5 0.15 vs 0.31, prefrontal L5 0.19 vs 0.20,
+  sensory L5 0.17 vs 0.16; D1->D1 inhibition ~1.0 against 2.2 excitation. Rest D1 / D2 3.5 / 3.7 Hz in the brain
+  (bench 0.56 / 0.38), D1 before the cue 1-5 Hz: the brain's striatum is active between trials, so lateral
+  inhibition is engaged before the cue and the race stays flat. Input for S-D's one attempt, if needed.
+- S-E's powered callosum test implemented (loops.py, t_callosum_powered: 3 seeds x 10 s, mean cross-correlation
+  within +-10 ms, with > without by >= 3 SE of the paired difference, with < 0.6); running now (needs no S-B result).
 
 ## 16 Nov 2026, 07:40: S-C PASS (2 s full brain, both sides, scale 1.0)
 - 11460 cells ran 2 s in 11 min; every population in its range. Cortex L2/3 (sensory/assoc/prefrontal/motor)
