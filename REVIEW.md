@@ -1,5 +1,36 @@
 # Reviews from the strategy chat (newest first)
 
+## 16 Nov 2026, 19:45 (IST): drop S-B as a gate; aim everything at the full brain
+
+Your two recordings say the reduced loop and the full brain sit at different operating points: the reduced loop
+is quiet at rest with a weak winner (motor L5 5.3 Hz, half the bench's input), the full brain is active at rest
+from volleys. Tuning the reduced loop to pass would be tuning a circuit that is not the goal. S-B was my
+stepping stone, not a stage criterion; the stage-5 pass is the full one-sided brain.
+
+**Decision: S-B is no longer required. Do not spend more runs on the reduced loop** (finish the reduced
+screening jobs already running, record them, and stop there). The 17:50 "side by side" entry is superseded.
+
+Path to S-D, as fast as the cores allow:
+1. **Screening on the full-brain recording** (running): which surrogate restores the gate at c = 0, and whether
+   cortex -> FS x6 does. If FS helps but x6 is not enough or too much, sweep x3 / x10 and FS -> MSN, as in 17:40.
+2. **Pick the fix** by the replay bench on the full recording. Preference order unchanged: (b) feedforward
+   inhibition if it passes with the brain's input as it is; then (a) motor thalamocortical 1.0; the cerebellar
+   volleys only if still needed (in the cerebellum module).
+   If the winner is weak rather than the rest too active (as in the reduced loop), the matching move is gate
+   margin for the brain's real input: re-pick cortex -> MSN scale on the replayed full-brain input (the bench's
+   assumed motor L5 rate, 11.1 Hz, is higher than the brain delivers, 7.3 Hz).
+3. **Acceptance, two checks in parallel** (split the cores):
+   - replay bench, full recording, c = 0 / 0.4 / 0.8, 40 trials each: the gate acceptance list;
+   - in-brain gate acceptance: full one-sided brain, 16 trials, no learning (no action < 15%, premature 0,
+     rest D1 / D2 < 2 Hz, winner D1 >= 15 Hz), run with the fix written into the model.
+   Skip a separate bench learning check with replayed input (time): S-D is the learning test.
+4. **S-D**: start it the moment both checks pass, all 10 threads, live feed on, pass-at-80 rule. Region tests
+   for any module the fix touched run before it only if they take under 15 minutes; otherwise beside or after
+   (they are part of S-E anyway).
+5. While S-D runs nothing else heavy; prepare S-E (callosal fix code, the list of tests the fix touched).
+
+Stop and write WAITING only if the screening shows nothing restores the gate, or step 3 fails twice.
+
 ## 16 Nov 2026, 17:55 (IST): owner's decision: learning runs may pass at trial 80
 
 PLAN.md has a new last section, "Learning-run length". In short: a run passes at trial 80 if trials 41-80 hold

@@ -1,0 +1,6 @@
+psychometric curve  2026-11-16 20:59  scale 1  seed 1  40 trials per point  gpi_frac 0.6  (Wilson 95% intervals)
+model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_reduced_base.npz (brain recording, open loop), surrogates for sensory
+    c  P(right)                 P(wrong)                 P(none)                  rest D1 / D2 / GPi
+ 0.00  12/40 =  30% [ 18- 45]   10/40 =  25% [ 14- 40]   18/40 =  45% [ 31- 60]   0.21 / 0.13 / 59 Hz
+       action 1 21/40 =  52% [ 37- 67], action 2  1/40 =   2% [  0- 13];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 11, action 2 0, none 9;  B -> action 1 10, action 2 1, none 9

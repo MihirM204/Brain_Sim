@@ -1,6 +1,20 @@
-STATUS: CONTINUING S-B redo prep: replay screening, full (5) and reduced (5) recordings, c = 0, until ~21:15
+STATUS: CONTINUING S-D prep (review 19:45: S-B dropped): gate re-pick on the full-brain replay + tc 1.0 recording
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 21:05: replay screening (c = 0, 40 trials each; no action / rest D1 / D2)
+- Full-brain replay: baseline 98% none, rest 2.29 / 2.99 (reproduces the brain: 2.1 / 2.8; the replay is valid);
+  all four cortical surrogates 90% none, rest 0.24 / 0.19; motor surrogate 95%, 1.44 / 1.71; prefrontal surrogate
+  100%, 1.76 / 2.20. -> synchrony makes the rest activity; it is not why the gate fails: with Poisson-like input at
+  the brain's rates the winner is still too weak (the bench assumed motor L5 11.1 Hz; the brain gives ~7).
+- Reduced-loop replay (recorded, then stopped per review 19:45): baseline 90% none, rest 0.36 / 0.24; surrogates
+  all 15% none (but action 1 82%: biased), motor surrogate 80% none; cortex->FS x6 100% none (feedforward
+  inhibition removes the winner too).
+- Review 19:45: S-B no longer required; everything at the full brain.
+- Now: gate re-pick on the full replay at c = 0: (ctx, go) = (0.875, 0.3), (0.875, 0.4), (0.75, 0.3), (0.75, 0.4),
+  (1.0, 0.3), (0.75, 0.5) (go cue is Poisson-like and quiet at rest: margin at the cue without rest activity;
+  lower ctx damps the rest volleys). Beside it: full-brain recording with motor thalamocortical 1.0 (fix (a)).
+  Full-brain cortex->FS x6 still running.
 
 ## 16 Nov 2026, 19:35: reduced-loop recording (16 trials, no learning): in-brain gate FAIL, differently
 - no action 6/16, premature 0, rest D1 0.60 / D2 0.44 Hz (OK), winner D1 9.7 Hz (< 15) -> FAIL.
