@@ -1,6 +1,13 @@
-STATUS: CONTINUING S-B (120-trial reduced loop scheduled for 18:00 tonight, alone, live feed on)
+STATUS: CONTINUING S-B (reduced loop 120 trials running since 13:24, 5 threads) + S-D rest probe (5 threads) beside it
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 13:25: Pace rules / review 13:25 applied: S-B started now
+- S-B started 13:21 at 10 threads; it drew only ~440% CPU, so restarted at 13:24 with 5 threads (trial 1, no loss)
+  and the S-D preparation probe runs on the other 5 (probe_decision, full brain, 16 trials, no learning).
+- probe_decision now prints (S-D prep): rest-window drive onto action-channel D1 and D2 by source (E and I), the
+  sources' resting rates against the bench's inputs, each source's synchrony (Fano factor, 5 ms bins), and the
+  in-brain gate acceptance (no action < 15%, premature 0, rest D1/D2 < 2 Hz, winner D1 >= 15 Hz).
 
 ## 16 Nov 2026, 11:00: powered corpus-callosum test (S-E, run early): FAIL
 - 3 seeds x 10 s (149 min): mean L/R L2/3 cross-correlation within +-10 ms, with 0.006 / -0.003 / -0.024

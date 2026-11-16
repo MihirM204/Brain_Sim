@@ -208,3 +208,64 @@ if paths:
     drive_table(lambda tr: (tr.t_go, tr.t_go + 50.0),
                 "drive onto D1 (sum of w x pre rate per cell, uS*Hz), channel 1 / channel 2, first 50 ms after the go cue (before the race settles):")
     drive_table(lambda tr: (tr.t_go, tr.t_resp_end), "same, whole response window (includes the winner's feedback):")
+
+
+# ---- readout 3 (S-D preparation, review 16 Nov 2026): why is the brain's striatum active between trials?
+# Rest window = the 300 ms before each stimulus. For D1 and D2 of the two action channels: drive by source
+# (sum of w x pre rate per cell, uS*Hz), the sources' resting rates against the bench's inputs, and each
+# source's synchrony (Fano factor of the wired population's spike count in 5 ms bins; 1 = Poisson, as in the bench).
+BENCH_REST = {"motor_cortex.l5": 11.1, "prefrontal_cortex.l5": 7.4, "association_cortex.l5": 7.0,
+              "sensory_cortex.l5": 5.16, "thalamus.sensory_relay": 0.0}   # bench RATES; sensory rest from the probe json
+rest_wins = [(tr.t0 - 300.0, tr.t0) for tr in task.trials]
+act_cells = {nm: np.concatenate([np.asarray(ch[c]["msn_" + nm]) for c in (0, 2)]) for nm in ("d1", "d2")}
+act_set = {nm: set(v.tolist()) for nm, v in act_cells.items()}
+print("\nrest (300 ms before each stimulus): drive onto action-channel MSNs by source (uS*Hz per cell);"
+      " pre rate brain / bench (Hz); Fano 5 ms (1 = Poisson)")
+for nm, pop in (("d1", d1), ("d2", d2)):
+    rows, tot = [], {"E": 0.0, "I": 0.0}
+    for label, lst in bg.ncs.items():
+        meta = bg.nc_meta.get(label)
+        if not meta or len(meta) != len(lst):
+            continue
+        keep = [k for k, m in enumerate(meta) if m[2] is pop and m[3] in act_set[nm]]
+        if not keep:
+            continue
+        pre_pops = {id(meta[k][0]): meta[k][0] for k in keep}
+        kind = "I" if next(iter(pre_pops.values())).kind == "I" else "E"
+        rates = {pid: np.mean([np.asarray(pp.rates(*w_)) for w_ in rest_wins], axis=0) for pid, pp in pre_pops.items()}
+        drive = sum(lst[k].weight[0] * rates[id(meta[k][0])][meta[k][1]] for k in keep) / len(act_cells[nm])
+        tot[kind] += drive
+        pp = next(iter(pre_pops.values()))
+        pre_idx = np.unique([meta[k][1] for k in keep])
+        r_pre = float(rates[id(pp)][pre_idx].mean())
+        key = f"{pp.region.name[2:] if pp.region.name[:2] in ('L.', 'R.') else pp.region.name}.{pp.name}"
+        fanos = []
+        for w_ in rest_wins:
+            t_, ids_ = pp.spikes(*w_)
+            cnt, _ = np.histogram(np.asarray(t_)[np.isin(ids_, pre_idx)], np.arange(w_[0], w_[1] + 5.0, 5.0))
+            if cnt.mean() > 0:
+                fanos.append(cnt.var() / cnt.mean())
+        bench = BENCH_REST.get(key)
+        rows.append(f"  {nm} {kind} {label:<58} {drive:7.3f}   pre {r_pre:5.1f}" + (f" / {bench:4.1f}" if bench is not None else "       ")
+                    + (f"   Fano {np.mean(fanos):5.2f}" if fanos else ""))
+    print("\n".join(rows))
+    print(f"  {nm} total: E {tot['E']:.3f}, I {tot['I']:.3f};  rest rate {np.mean([pop.rates(*w_)[act_cells[nm]].mean() for w_ in rest_wins]):.2f} Hz")
+
+# ---- gate acceptance in the brain (review 16 Nov 2026): no action < 15%, premature 0, rest D1/D2 < 2 Hz,
+# winner D1 >= 15 Hz in the response window
+gpi = bg.pops["gpi"]
+prem, none_, win = 0, 0, []
+for tr in task.trials:
+    g_pre, g_st = gpi.rates(tr.t0 - 300.0, tr.t0), gpi.rates(tr.t0, tr.t_go)
+    prem += any(g_st[ch[c]["gpi"]].mean() < 0.6 * g_pre[ch[c]["gpi"]].mean() for c in (0, 2))
+    none_ += tr.action == 0
+    r1 = d1.rates(tr.t_go, tr.t_resp_end)
+    win.append(max(r1[ch[c]["msn_d1"]].mean() for c in (0, 2)))
+n_tr = len(task.trials)
+rest_d1 = np.mean([d1.rates(*w_)[act_cells["d1"]].mean() for w_ in rest_wins])
+rest_d2 = np.mean([d2.rates(*w_)[act_cells["d2"]].mean() for w_ in rest_wins])
+crit = [("no action < 15%", 100.0 * none_ / n_tr < 15, f"{none_}/{n_tr}"), ("premature 0", prem == 0, f"{prem}"),
+        ("rest D1 < 2 Hz", rest_d1 < 2, f"{rest_d1:.2f}"), ("rest D2 < 2 Hz", rest_d2 < 2, f"{rest_d2:.2f}"),
+        ("winner D1 >= 15 Hz", np.mean(win) >= 15, f"{np.mean(win):.1f} (mean over trials)")]
+print("\ngate acceptance in the brain: " + "; ".join(f"{n_} {v_} {'OK' if ok_ else 'OUT'}" for n_, ok_, v_ in crit)
+      + ("  -> PASS" if all(c_[1] for c_ in crit) else "  -> FAIL"))
