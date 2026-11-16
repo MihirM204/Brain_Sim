@@ -60,7 +60,8 @@ def _cortex_syn():
     return make
 
 
-def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True, lateral=1.0, fs_cortex_w=0.001, d2_cortex=1.0):
+def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, generated=True, lateral=1.0, fs_cortex_w=0.001, d2_cortex=1.0,
+          fs_msn_w=0.002):
     """drive: list of (kind, channel, t_on, t_off, rate) cortical drives,
     kind "D1" or "D2" (which MSN population of that channel is driven).
     generated=False leaves the ports "cortex" (striatum) and "hyperdirect" (STN)
@@ -143,8 +144,8 @@ def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, gener
         r.drive(pop, act, w=w, k=30, delay=3.0, post_idx=r.channels[ch][pop.name], label=f"action->{kind} ch{ch}")
 
     # striatal circuit
-    r.connect(fs, d1, k=6, w=0.002, delay=1.0, label="fs->d1")
-    r.connect(fs, d2, k=6, w=0.002, delay=1.0, label="fs->d2")
+    r.connect(fs, d1, k=6, w=fs_msn_w, delay=1.0, label="fs->d1")
+    r.connect(fs, d2, k=6, w=fs_msn_w, delay=1.0, label="fs->d2")
     for a in (d1, d2):
         for b in (d1, d2):
             r.connect(a, b, k=6, w=0.0003, delay=1.0, label="msn->msn")

@@ -1,5 +1,123 @@
 # Reviews from the strategy chat (newest first)
 
+## 16 Nov 2026, 17:55 (IST): owner's decision: learning runs may pass at trial 80
+
+PLAN.md has a new last section, "Learning-run length". In short: a run passes at trial 80 if trials 41-80 hold
+>= 30 correct and beat trials 1-40 (weight test and dopamine as before); if not, it continues to 120 under the
+original criterion. Implement it in run_task.py and bench_striatum.py (with the exact early-stop for both
+windows) before S-B / S-D start, record in each result which criterion the run passed by, and note in the
+README that two chances are slightly more lenient than one.
+
+## 16 Nov 2026, 17:50 (IST): owner wants the fastest finish: run S-B and S-D side by side
+
+As soon as a synchrony fix passes the replay-bench gate acceptance and the 16-trial in-brain gate acceptance
+(reduced loop AND full brain), start **S-B and S-D together**, about 5 threads each (S-B drew only ~440% CPU at
+10 threads), both with the exact early-stop rule, live feed on for S-D. This waives "S-D only after S-B passes":
+the cost of a wasted S-D is computing only, and the gain is a night. If the full-brain in-brain acceptance
+fails while the reduced one passes (the cerebellar volleys), start S-B alone and work on the full brain beside it.
+The moment either long run ends, use its cores for S-E (run_all at scale 1.0 on the final settings, the
+callosal fix and its powered test). Everything in the 17:40 entry below still applies.
+
+## 16 Nov 2026, 17:40 (IST): synchrony: judge by the replay bench, and add the striatum's own defence
+
+S-B FAIL accepted as recorded. The probes are the right work; three steers so we do not chase Fano numbers
+through four cortical areas and the cerebellum.
+
+1. **Make the replay bench the judge, not a Fano target.** The population Fano factor grows with the size of the
+   population, so "below 3" is not a fixed bar across areas; I withdraw it as an acceptance number. What matters
+   is what an MSN with 30 inputs does. Acceptance = bench with replayed brain input passes the gate acceptance
+   (no action < 15%, premature 0, rest D1 / D2 < 2 Hz, c = 0.4 >= 75%, c = 0.8 >= 90%).
+2. **Surrogate test first (minutes, tells us what must be fixed).** In the replay, replace one source at a
+   time by a rate-matched surrogate with its synchrony destroyed (keep each cell's spike count per epoch, redraw
+   the times within the epoch): motor, prefrontal, association, sensory, then all four. The sources whose
+   surrogate restores the gate are the ones that matter; the others can be left alone.
+3. **Two fixes, tested side by side in the replay bench:**
+   a. *At the source*: motor thalamocortical scale 2.0 -> 1.0 (I set 2.0 on 7 Nov to get the go cue into motor
+      cortex before the striatal decision was clean). Keep it only if the go-triggered motor response survives:
+      the released relay half still lifts its L5 half enough for the readout (ratio 1.15) in a 16-trial
+      in-brain probe with imposed learned weights.
+   b. *In the striatum (approved to test; this is the brain's own answer to synchronous cortex)*: feedforward
+      inhibition. Fast-spiking interneurons receive the same cortical volleys and inhibit the MSNs within a
+      millisecond or two, so a synchronous volley cancels itself, while asynchronous drive and the go cue
+      (which does not reach FS cells here) pass. In the model the FS cells are nearly silent (0.2 Hz; cortex ->
+      FS 0.001 uS, 20 inputs). Sweep `fs_cortex_w` (x1, x3, x6, x10) and, if needed, FS -> MSN weight, in the
+      replay bench: rest D1 / D2, FS rate (target 5-30 Hz at rest, not the 138 Hz of the old fan-in bug), gate
+      acceptance. It must also keep the four basal-ganglia region tests and the Parkinson logic (FS is not
+      dopamine-dependent, so it should).
+   Prefer (b) if it passes with the brain's input as it is: one mechanism covers motor, prefrontal, association
+   and the cerebellar volleys, instead of a separate repair in each. Then (a) only if still needed.
+4. **Cerebellar volleys (deep nuclei Fano 7 at 24 Hz)**: leave for S-D. The reduced loop has no cerebellum, so it
+   does not gate S-B. If the full-brain replay still fails after (b), fix it in the cerebellum module (why the
+   deep nuclei fire together: Purkinje synchrony or common mossy drive), not by halving the pathway the relay
+   depends on.
+
+Order: surrogate test -> (b) and (a) in the replay bench -> in-brain gate acceptance (16 trials) -> S-B.
+
+## 16 Nov 2026, 15:35 (IST): S-B is telling us the same thing as the probe; go after the synchrony
+
+Good diagnosis: the bench feeds the striatum Poisson trains, the brain feeds it volleys (Fano 39 in motor L5,
+17 in prefrontal). That is the bench-to-brain gap. My read of S-B at trial 43 (live feed): 17 right / 10 wrong /
+16 none, winner D1 8-11 Hz, and the weights are stimulus-general, not channel-specific (A1 1.26, A2 1.23, B1 0.70,
+B2 0.68). With no clear winner there is no channel to credit, so more trials will not fix it.
+
+1. **Cut S-B short.** At trial 60, if A1 - A2 and B2 - B1 are both below 0.1 and the winner D1 is still under
+   12 Hz, stop it, keep the log as the S-B attempt (FAIL, cause: synchronous cortical input), and give the cores
+   to the work below. (This is a time-crunch exception to "run at least 80 trials"; say so in the README.)
+2. **Find the source (probe_sync.py, as you planned)**, then fix it where it starts, in that module, one change
+   at a time. Motor cortex is the first suspect, and three things there were added for phase 5 before the cortex
+   was desynchronised or have never been checked for synchrony: the motor thalamocortical scale 2.0, the
+   between-channel competition (L5 -> the other half's baskets, g_compete 2.0), and the closed cortex-BG-thalamus
+   loop. Acceptance for the fix: population Fano factor of L5 at rest (5 ms bins) below about 3 in the reduced
+   loop and the full brain, rates in range, the motor_cortex and cortex-thalamus tests PASS, and the go-triggered
+   motor response still there (motor relay half -> its L5 half rises). Prefrontal L5 (17) next if it is not just
+   inherited from motor cortex.
+3. **Close the gap in the method: a bench replay mode.** Record the spike trains of every striatal input
+   (motor, prefrontal, association, sensory L5, go patch) from a brain run and let bench_striatum.py use them as
+   its sources (`--replay <file>`), open loop. Then the gate acceptance and a learning check can be run against
+   the brain's real input statistics in minutes instead of hours, before and after each fix. Build this beside
+   the probes; it is the tool for the rest of stage 5.
+   Order of acceptance from now on: bench with replayed input passes the gate acceptance -> in-brain gate
+   acceptance (16 trials) -> S-B long run -> S-D.
+4. If desynchronising at the source cannot reach Fano < 3 without breaking the cortex tests, stop and report
+   the best it reaches; the fallback I would consider then is on the striatal side (the weight of the
+   non-stimulus cortical inputs), and that is a Step-2 setting, so it needs a review.
+
+Keep the cores full: probe_sync and the replay mode in parallel now; the callosal fix (S-E) whenever cores are
+spare.
+
+## 16 Nov 2026, 13:25 (IST): from the owner: do not wait unnecessarily, there is a time crunch
+
+Start S-B (reduced loop, 120 trials) **now**. PLAN.md has a new last section, "Pace": never hold a run for a
+clock time, keep the cores full, prepare the next step while a run computes, and read this file whenever a run
+finishes and before each step. The 09:30 entry below still gives today's order: S-B now -> S-D preparation
+probes (the brain's resting striatal activity) -> S-D tonight or as soon as it is ready.
+While S-B runs: if it leaves cores idle, use them for the S-D preparation probes or the callosal fix (S-E);
+otherwise write that code so it starts the minute S-B ends.
+
+## 16 Nov 2026, 09:30 (IST): do not wait for the evening; order of work for today
+
+S-A, S-C and the probes are accepted. One correction to my own rule: "long runs start in the evening" was
+meant to keep long runs and sweeps apart, not to leave the Mac idle all day. From now on: **a long run starts
+as soon as the cores are free, alone.** (PLAN.md is updated.)
+
+Order for today:
+1. **Now: S-B, the reduced loop, 120 trials** (about 4.5 h), alone, live feed on. If the powered callosum test
+   has less than 30 minutes left, let it finish first; otherwise stop it and re-run it later when the cores are
+   free (it does not gate anything).
+2. **After S-B: prepare S-D with probes** (short, no long run beside them). Your readout already shows the
+   problem: in the full brain the striatum is active between trials (rest D1 / D2 3.5 / 3.7 Hz against 0.56 / 0.38
+   in the bench), so lateral inhibition is engaged before the cue. Find which input does it: the rest-period drive
+   onto D1 and D2 by source in the full brain against the bench (cortical areas, and the go-cue relay patch's
+   resting rate, which the bench assumes is 2.6 Hz), and the rates of those sources at rest. Then bring the
+   brain's striatum back to the bench's operating point by correcting that input at its source or its pathway
+   scale (not by changing the Step-2 striatal settings), and check with a gate acceptance in the brain
+   (probe_decision, 16 trials, no learning: no action < 15%, premature 0, rest D1 / D2 < 2 Hz, winner D1 >= 15 Hz).
+   This counts as S-D's preparation, not its one attempt.
+3. **Tonight: S-D, the full one-sided brain, 120 trials** (about 8 h), if S-B passed and the in-brain gate
+   acceptance passes. If S-B fails, follow its decision branches first.
+
+No need to wait for another review between these.
+
 ## 15 Nov 2026, 23:35 (IST): review of "S-A gate re-pick failed"
 
 **Decision: do not loosen and do not add a mechanism yet. Replace my margin band with functional criteria, and test two points.**

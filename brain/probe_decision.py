@@ -58,6 +58,8 @@ ap.add_argument("--bias", type=float, default=0.0,
                 help="extra fraction on the go-cue (thalamostriatal) weight onto channel-1 D1 cells only: "
                      "how large a channel bias the striatal race needs before it follows it")
 ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
+ap.add_argument("--modules", default="full", help="full (one-sided brain) or reduced (brainstem, thalamus, BG, sensory "
+                "and motor cortex: the S-B loop)")
 ap.add_argument("--record", default=None, help="save the spike trains of every striatal input (motor, prefrontal, "
                 "association, sensory L5, sensory relay) and the trial schedule here (.npz), for bench_striatum.py --replay")
 a = ap.parse_args()
@@ -94,7 +96,8 @@ if a.d2_w is not None:
 
 stimuli = "".join("AB"[i % 2] for i in range(a.trials))
 task = Task(n_trials=a.trials, delay=0.0, seed=a.seed, stimuli=stimuli)
-modules = ["brainstem", "thalamus", "basal_ganglia", "motor_cortex"] if a.small else rt.MODULES_ONE_SIDE
+modules = (["brainstem", "thalamus", "basal_ganglia", "motor_cortex"] if a.small else
+           rt.MODULES_REDUCED if a.modules == "reduced" else rt.MODULES_ONE_SIDE)
 b = Brain(modules=modules, sides=("L",), tstop=task.tstop, threads=a.threads,
           sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), verbose=False, build_opts=opts)
 LEARNED = {   # (stimulus column, channel 0 = action 1 / 1 = action 2, d1|d2): w/w0 after the

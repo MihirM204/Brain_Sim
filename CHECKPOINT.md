@@ -1,6 +1,16 @@
-STATUS: CONTINUING S-D prep (S-B FAIL; baseline full-brain recording for replay running; synchrony fixes probed)
+STATUS: CONTINUING S-B redo prep (review 17:40): recordings running (full, reduced); then surrogate test, FS sweep, tc 1.0 in the replay bench
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 17:55: review 17:40 applied (replay bench is the judge; surrogate test; FS feedforward inhibition)
+- Full brain with tc 1.0 + cb 0.5: motor L5 Fano 3.2; still prefrontal 15.0, association 8.5, sensory 6.6; thalamus:
+  sensory relay 2.1, motor relay 10.1 (0.7 Hz), mediodorsal 9.4, reticular 8.8; deep nuclei 5.8; D1 1.69 Fano 40.
+- Built: bench --surrogate (per cell, spike count per epoch kept, times redrawn; motor / prefrontal / association /
+  sensory / relay / all), --fs-w and --fs-msn (basal_ganglia.build gains fs_msn_w, default 0.002 = unchanged);
+  replay drops sources the recording lacks, so a reduced-loop replay wires the same pathways as the reduced brain.
+  probe_decision --modules reduced.
+- Recording now: full brain (rec_full_base.npz, since 17:25) and reduced loop (rec_reduced_base.npz, since 17:40),
+  16 trials each, no learning (= in-brain gate acceptance at the current settings).
 
 ## 16 Nov 2026, 17:30: S-B FAIL (stopped at trial 80, fail certain)
 - 4 correct of trials 61-80 (first half 22/60); winner D1 8-11 Hz; weights: ch1 A-B +0.79, ch2 B-A -0.66; dopamine alive.

@@ -253,7 +253,7 @@ class Shim:
 
 
 KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback",
-         "replay")
+         "replay", "surrogate", "fs_w", "fs_msn")
 
 
 def knob_args(a):
@@ -277,7 +277,10 @@ def knob_text(a):
             f"ITI {world.ITI_MS:g} ms, wrong-action r {world.OUTCOME['wrong']:g}, "
             f"no-action feedback {'on' if world.NONE_FEEDBACK else 'off'}, eligibility {a.elig or 'default'}"
             + (f" (A_COV {a.a_cov:g})" if a.a_cov is not None else "")
-            + (f"; INPUT REPLAYED from {a.replay} (brain recording, open loop)" if getattr(a, "replay", None) else ""))
+            + (f"; INPUT REPLAYED from {a.replay} (brain recording, open loop)" if getattr(a, "replay", None) else "")
+            + (f", surrogates for {a.surrogate}" if getattr(a, "surrogate", None) else "")
+            + (f"; cortex->FS {a.fs_w:g} uS" if getattr(a, "fs_w", None) is not None else "")
+            + (f"; FS->MSN {a.fs_msn:g} uS" if getattr(a, "fs_msn", None) is not None else ""))
 
 
 def resp(col):
@@ -318,8 +321,13 @@ def apply_knobs(a):
 
 def build_bg(a, tstop):
     from brain.regions import basal_ganglia as bgm
+    kw = {}
+    if a.fs_w is not None:
+        kw["fs_cortex_w"] = a.fs_w
+    if a.fs_msn is not None:
+        kw["fs_msn_w"] = a.fs_msn
     bg = bgm.build(threads=a.threads, seed=a.seed, tstop=tstop, generated=False,
-                   lateral=1.0 if a.lateral is None else a.lateral)
+                   lateral=1.0 if a.lateral is None else a.lateral, **kw)
     bg.name, bg.side, bg.module = "L.basal_ganglia", "L", "basal_ganglia"
     return bg
 
@@ -349,6 +357,12 @@ def replay_trains(rec, key, n, task):
         seg_i.append(i_all[m])
     t_, i_ = np.concatenate(seg_t), np.concatenate(seg_i)
     return [np.sort(t_[i_ == k]) for k in range(n)]
+
+
+def surrogate(train, edges, rng):
+    """The same number of spikes in each epoch (between consecutive edges), at uniformly redrawn times."""
+    cnt, _ = np.histogram(train, edges)
+    return np.sort(np.concatenate([rng.uniform(edges[k], edges[k + 1], c) for k, c in enumerate(cnt) if c] or [np.zeros(0)]))
 
 
 def make_pops(nn):
@@ -518,8 +532,19 @@ def session(a):
                       if i in go_patch else np.zeros(0) for i in range(relay.n)])
     if a.replay:          # the brain's recorded striatal input instead of generated trains (open loop)
         rec = np.load(a.replay)
+        sur = set((a.surrogate or "").split(",")) - {""}
+        if "all" in sur:
+            sur = {"motor", "prefrontal", "association", "sensory"}
+        edges = [0.0] + [x for tr in task.trials for x in (tr.t0, tr.t_go, tr.t_resp_end)] + [task.trials[-1].t_end, task.tstop]
+        srng = np.random.default_rng(a.seed + 7000)
+        for key in [k for k in pops if f"{k[0]}.{k[1]}|t" not in rec.files]:
+            del pops[key]          # not in the recorded brain (reduced loop): not wired, so the shared fan-in
+                                   # splits over the same pathways as in that brain
         for (reg, pp), gp in pops.items():
-            gp.set_trains(replay_trains(rec, f"{reg}.{pp}", gp.n, task))
+            trains = replay_trains(rec, f"{reg}.{pp}", gp.n, task)
+            if ("relay" if reg == "thalamus" else reg.split("_")[0]) in sur:
+                trains = [surrogate(x, edges, srng) for x in trains]
+            gp.set_trains(trains)
     wiring = wire_bg(bg, pops)
     if a.impose:
         n_imp = impose(bg, a.impose, a.sens_only)
@@ -971,6 +996,11 @@ def main():
     ap.add_argument("--elig", default=None, choices=["covariance", "pairing"], help="eligibility rule (plasticity.RULE)")
     ap.add_argument("--replay", default=None, help="probe_decision.py --record file: the brain's recorded striatal "
                     "input replaces the generated trains (sessions; open loop)")
+    ap.add_argument("--surrogate", default=None, help="with --replay: comma list of sources (motor, prefrontal, "
+                    "association, sensory, relay, all) replaced by rate-matched surrogates: each cell's spike count per "
+                    "epoch kept, the times redrawn uniformly within the epoch (synchrony destroyed)")
+    ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model 0.001 uS)")
+    ap.add_argument("--fs-msn", type=float, default=None, help="FS -> D1/D2 weight (model 0.002 uS)")
     ap.add_argument("--sens-from", default=None, help="probe_sensory.py json: measured sensory L5 rates per epoch")
     ap.add_argument("--a-cov", type=float, default=None, help="covariance eligibility scale (plasticity.A_COV, 0.04)")
     ap.add_argument("--wrong-r", type=float, default=None, help="outcome r of a wrong action (world.OUTCOME; before 13 Nov: 0)")
