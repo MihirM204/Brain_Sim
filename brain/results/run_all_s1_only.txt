@@ -1,7 +1,4 @@
-run_all  2026-11-16 06:06  scale 1  phases: msn, basal_ganglia, sensory_cortex, basal_ganglia-thalamus
+run_all  2026-11-16 08:24  scale 1  phases: corpus_callosum
 phase     test                           result    time  failing checks
-1 cell    msn                            PASS        2s  
-2 region  basal_ganglia                  ERROR     526s  
-2 region  sensory_cortex                 PASS      406s  
-3 loop    basal_ganglia-thalamus         PASS      277s  
-total: 3/4 PASS in 20.2 min   (logs: brain/results/run_all/)
+3 loop    corpus_callosum                FAIL     8933s  hemispheres correlate without locking (powered) mean L/R L2/3 cross-correlation (5 ms bins, lags within +-10 ms), seeds (1, 2, 3): with 0.006, -0.003, -0.024 (mean -0.007), without -0.047, -0.005, -0.012 (mean -0.021); difference +0.014, SE 0.020 (0.7 SE)
+total: 0/1 PASS in 148.9 min   (logs: brain/results/run_all/)

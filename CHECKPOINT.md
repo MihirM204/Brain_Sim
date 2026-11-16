@@ -1,6 +1,15 @@
-STATUS: CONTINUING S-B (S-B 120 trials starts this evening; daytime: powered callosum test (S-E) running)
+STATUS: CONTINUING S-B (120-trial reduced loop scheduled for 18:00 tonight, alone, live feed on)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 11:00: powered corpus-callosum test (S-E, run early): FAIL
+- 3 seeds x 10 s (149 min): mean L/R L2/3 cross-correlation within +-10 ms, with 0.006 / -0.003 / -0.024
+  (mean -0.007), without -0.047 / -0.005 / -0.012 (mean -0.021); difference +0.014, SE 0.020 (0.7 SE). No coupling.
+- Likely cause: callosal input to L2/3 is 6 synapses x 0.0006 uS (delay 6-10 ms) from sensory L2/3 that now fires
+  3.2 Hz (11.3 before the Step A surround inhibition): about a third of the drive it was set for. All populations
+  in range (so S-C's L2/3 fallback does not apply).
+- Left for S-E (fix inside the cortex module: callosal weight / fan-in; must keep the cortex region tests and a
+  short stage-5 check passing). Not changed now.
 
 ## 16 Nov 2026, 08:35: S-D preparation (probes only, no model change)
 - Full one-sided brain, 4 trials with learning: ~3.9 min per trial (120 trials ~8 h); 2/4 correct, 2 no action;
