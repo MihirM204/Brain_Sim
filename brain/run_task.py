@@ -38,8 +38,6 @@ from brain.world import Task  # noqa: E402
 MODULES_ONE_SIDE = ["brainstem", "cerebellum", "thalamus", "basal_ganglia", "hippocampus",
                     "sensory_cortex", "association_cortex", "prefrontal_cortex", "motor_cortex"]
 MODULES_REDUCED = ["brainstem", "thalamus", "basal_ganglia", "sensory_cortex", "motor_cortex"]   # PLAN S-B
-PASS_CORRECT = 45            # of trials 61-120: the stage-5 pass (>= 75%), for the early stop
-MIN_TRIALS_BEFORE_STOP = 80  # never stop a learning run earlier (the weight table needs the trials)
 
 
 def decode(pop, trials, t_len=300.0, columns=3):
@@ -120,7 +118,7 @@ def run(args):
         return {"A1": m[(0, 0, "d1")], "A2": m[(0, 1, "d1")], "B1": m[(1, 0, "d1")], "B2": m[(1, 1, "d1")]}
     # settle, then trial by trial: run to the end of the response window, read the action, reward
     first = True
-    n_plan, task.stopped, task.certain = len(task.trials), None, None
+    n_plan, task.stopped, task.certain, task.verdict = len(task.trials), None, None, None
     for tr in task.trials:
         b.run(tr.t_resp_end, show=False, t_start=None if first else True, callbacks=callbacks)
         first = False
@@ -137,22 +135,18 @@ def run(args):
         live.learning(["none" if x.action == 0 else "good" if x.action == x.correct else "bad"
                        for x in task.trials[:tr.index + 1]],
                       d1_map() if learner else None, len(task.trials), da.level)
-        # early stop (PLAN, operating rules 15 Nov 2026), with the stage-5 pass: second half >= 45 of 60 correct
-        # AND better than the first half (same number of trials, so: more correct)
-        n_done, half = tr.index + 1, n_plan // 2
-        if learner and not args.no_early_stop and n_plan == 2 * half and n_done > half:
-            c1 = sum(1 for x in task.trials[:half] if x.action == x.correct)
-            c2 = sum(1 for x in task.trials[half:n_done] if x.action == x.correct)
-            left = n_plan - n_done
-            if task.certain is None and c2 >= max(PASS_CORRECT, c1 + 1):
-                task.certain = f"pass certain at trial {n_done} ({c2} correct of trials {half + 1}-{n_done}; first half {c1})"
-            elif task.certain is None and (c2 + left < PASS_CORRECT or c2 + left <= c1):
-                task.certain = f"fail certain at trial {n_done} ({c2} correct of trials {half + 1}-{n_done}; first half {c1})"
-            if task.certain and MIN_TRIALS_BEFORE_STOP <= n_done < n_plan:
-                task.stopped = f"stopped at trial {n_done}: {task.certain}"
-                say(task.stopped)
-                lines.append(task.stopped)
-                break
+        # early stop: the exact rule of PLAN (operating rules 15 Nov; "Learning-run length" 16 Nov 2026): pass at 80
+        # (trials 41-80 >= 30 correct and more than 1-40) or the original 120-trial criterion (world.Task.run_verdict)
+        n_done = tr.index + 1
+        if learner and not args.no_early_stop and task.verdict is None:
+            st, note = Task.run_verdict([x.action == x.correct for x in task.trials[:n_done]], n_plan)
+            if st:
+                task.verdict, task.certain = st, note
+                if n_done < n_plan:
+                    task.stopped = f"stopped at trial {n_done}: {note}"
+                    say(task.stopped)
+                    lines.append(task.stopped)
+                    break
     if task.stopped:
         task.trials = [x for x in task.trials if x.action is not None]
         task.tstop = task.trials[-1].t_end + 200.0
@@ -192,11 +186,15 @@ def main():
         results.append((Test("the world works", lambda m: res, "stimuli decodable >= 90%; an action in >= half the trials"), res))
     else:
         ok = sc2["pct"] >= 75 and sc2["pct"] > sc1["pct"]
-        if task.certain:          # judged by the full-run rule (an early-stopped second half is shorter)
-            ok = task.certain.startswith("pass")
-        res = Result(ok, (f"[{task.stopped}] " if task.stopped else "") + f"first half {sc1['pct']:.0f}% correct, second half {sc2['pct']:.0f}% ({sc2['correct']}/{sc2['n']}); "
+        if task.verdict:          # judged by the two-window rule (an early-stopped run is shorter than 120)
+            ok = task.verdict.startswith("pass")
+        if task.verdict == "pass80":
+            sc1, sc2 = task.score(task.trials[:40]), task.score(task.trials[40:80])
+        res = Result(ok, (f"[{task.certain}] " if task.certain else "") + f"first half {sc1['pct']:.0f}% correct, second half {sc2['pct']:.0f}% ({sc2['correct']}/{sc2['n']}); "
                          f"stimulus decodable from sensory L2/3 in {dec:.0f}%", [])
-        results.append((Test("learns the mapping from reward", lambda m: res, "second half >= 75% correct and better than the first"), res))
+        results.append((Test("learns the mapping from reward", lambda m: res,
+                             "trials 41-80 >= 30 correct and more than 1-40 (pass at 80), else trials 61-120 >= 45 and "
+                             "more than 1-60 (two chances: slightly more lenient than the single 120-trial criterion)"), res))
     if learner is not None:
         # what was learned: sensory L5 column A / B -> D1 and D2 of motor channels 0 (action 1) and 2 (action 2)
         l5s = b.region("L", "sensory_cortex").pops["l5"]

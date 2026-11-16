@@ -1,6 +1,16 @@
-STATUS: CONTINUING S-B redo prep (review 17:40): recordings running (full, reduced); then surrogate test, FS sweep, tc 1.0 in the replay bench
+STATUS: CONTINUING S-B redo prep: replay screening on the full-brain recording (5 sessions); reduced recording running
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 19:30: recordings, pass-at-80 rule, replay screening started
+- Path bug: probe_decision --record wrote relative to brain/ (the scripts chdir); the reduced recording (17:40) was
+  lost at its save; fixed (paths from the repo root), reduced recording restarted 18:33. The full recording was
+  saved through a stand-in directory: brain/results/diag/rec_full_base.npz (in-brain gate FAIL, as at 15:20).
+- Review 17:50 / 17:55: S-B and S-D side by side once a fix passes; learning runs may pass at trial 80.
+  Implemented: world.Task.run_verdict (pass80 / pass120 / fail, exact), used by run_task.py and the bench;
+  checked on synthetic hit sequences. README item 21.
+- Replay screening, full-brain recording, c = 0, 40 trials, 1 thread each: baseline, all four cortical surrogates,
+  motor surrogate, prefrontal surrogate, cortex->FS x6.
 
 ## 16 Nov 2026, 17:55: review 17:40 applied (replay bench is the judge; surrogate test; FS feedforward inhibition)
 - Full brain with tc 1.0 + cb 0.5: motor L5 Fano 3.2; still prefrontal 15.0, association 8.5, sensory 6.6; thalamus:

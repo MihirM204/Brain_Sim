@@ -473,7 +473,6 @@ def drive_table(bg, pops, cols, stim_rates):
     return lines, shares
 
 
-PASS_FRAC = 0.75                # learning pass: >= 75% correct in the second half
 MIN_TRIALS_BEFORE_STOP = 80     # never stop a learning run earlier (the weight table needs the trials)
 
 
@@ -623,7 +622,7 @@ def session(a):
         d2_mask = [is_d2 & np.isin(learner.post_idx, ch_[ "msn_d2"]) for ch_ in (bg.channels[0], bg.channels[2])]
     t_wall = time.time()
     first = True
-    stopped, certain = None, None      # early stop (PLAN, operating rules 15 Nov 2026)
+    stopped, certain, verdict = None, None, None      # early stop (PLAN, operating rules 15 Nov / 16 Nov 2026)
     n_plan = len(task.trials)
     for tr in task.trials:
         cur["tr"] = tr
@@ -673,25 +672,22 @@ def session(a):
                        ("none" if t.action == 0 else ("right" if t.action == t.correct else "wrong")
                         for t in task.trials[:tr.index + 1])],
                       d1_map() if learner else None, len(task.trials), shim.da.level)
-        if a.learn and a.early_stop:
-            n_done, half = tr.index + 1, n_plan // 2
-            need = int(np.ceil(PASS_FRAC * (n_plan - half)))
-            if n_done > half:
-                sc = sum(1 for t in task.trials[half:n_done] if t.action == t.correct)
-                if certain is None and sc >= need:
-                    certain = f"pass certain at trial {n_done} ({sc} correct of trials {half + 1}-{n_done}, need {need})"
-                elif certain is None and sc + (n_plan - n_done) < need:
-                    certain = f"fail certain at trial {n_done} ({sc} correct of trials {half + 1}-{n_done}, need {need})"
-                    if a.stop_file:
-                        open(a.stop_file, "a").write(f"{a.name} {certain}\n")
-            if n_done >= MIN_TRIALS_BEFORE_STOP and n_done < n_plan:
-                if certain:
+        if a.learn and a.early_stop and certain is None:
+            # the exact two-window rule (world.Task.run_verdict: pass at 80, else the 120-trial criterion)
+            n_done = tr.index + 1
+            st, note = Task.run_verdict([t.action == t.correct for t in task.trials[:n_done]], n_plan)
+            if st:
+                verdict, certain = st, note
+                if st == "fail" and a.stop_file:
+                    open(a.stop_file, "a").write(f"{a.name} {certain}\n")
+                if n_done < n_plan:
                     stopped = f"stopped at trial {n_done}: {certain}"
-                elif a.stop_file and os.path.exists(a.stop_file):
-                    stopped = f"stopped at trial {n_done}: another seed of this condition failed ({open(a.stop_file).read().strip()})"
-            if stopped:
-                print(stopped, flush=True)
-                break
+        if a.learn and a.early_stop and not stopped and a.stop_file and os.path.exists(a.stop_file) \
+                and MIN_TRIALS_BEFORE_STOP <= tr.index + 1 < n_plan:
+            stopped = f"stopped at trial {tr.index + 1}: another seed of this condition failed ({open(a.stop_file).read().strip()})"
+        if stopped:
+            print(stopped, flush=True)
+            break
     task.trials = [t for t in task.trials if t.action is not None]     # the trials run (all, unless stopped early)
     if a.learn:          # let the last outcome be learned
         simulate([bg], task.trials[-1].t_end + 200.0, show=False, threads=a.threads, name="bench_striatum", callbacks=callbacks, t_start=True)
@@ -702,7 +698,7 @@ def session(a):
                right=score["right"], wrong=score["wrong"], none=score["none"],
                rest_d1=float(rest[:, 0].mean()), rest_d2=float(rest[:, 1].mean()), rest_gpi=float(rest[:, 2].mean()),
                wall=wall, s_per_trial=wall / len(task.trials),
-               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, premature=premature, stopped=stopped, certain=certain,
+               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, premature=premature, stopped=stopped, certain=certain, verdict=verdict,
                verdicts=["none" if t.action == 0 else ("right" if t.action == t.correct else "wrong") for t in task.trials],
                stimuli="".join(t.stimulus for t in task.trials))
     if learner:
@@ -1092,7 +1088,8 @@ def main():
             lines.append(f"          first half right {pct(v[:half].count('right'), half)}, "
                          f"second half right {pct(v[half:].count('right'), len(v) - half)}"
                          + (f"  [{r['stopped']}]" if r.get("stopped") else
-                            f"  [{r['certain']}]" if r.get("certain") else ""))
+                            f"  [{r['certain']}]" if r.get("certain") else "")
+                         + (f"  verdict {r['verdict']}" if r.get("verdict") else ""))
             dw, dd = r.get("d2_win", []), r.get("d2_w", [])
             if dw:
                 lines.append("          per block: none / D2 rate in window (Hz) / mean D2 w/w0 ch0, ch2 at block end:  " +

@@ -736,6 +736,17 @@ loop) and, in the full brain only, the cerebellar return to the motor
 thalamus (without the cerebellum: 10.0; deep nuclei fire in volleys,
 Fano 7). Bench replay mode added to test against the brain's real input.
 
+(21) Learning-run length (owner's decision, 16 Nov 2026; PLAN). A learning
+run (bench, S-B, S-D) now passes at trial 80 if trials 41-80 hold >= 30
+correct and more than trials 1-40 (certain from trial 60 on); otherwise it
+runs on to 120 under the original criterion (trials 61-120 >= 45 correct
+and more than 1-60). Both windows use the exact early stop
+(`world.Task.run_verdict`, used by run_task.py and bench_striatum.py), and
+every result records which criterion it passed by. Two chances to pass
+are slightly more lenient than the single 120-trial criterion; the 75%
+bar is unchanged. (As before, a run that is perfect from trial 1 cannot
+pass: "more than the first window" is part of both criteria.)
+
 ## The nine modules and what each test checks
 
 | module | signature test |

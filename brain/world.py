@@ -210,6 +210,33 @@ class Task:
         return amp
 
     # ------------------------------------------------------------ scoring
+    @staticmethod
+    def run_verdict(hits, n_plan=120):
+        """The learning-run decision after each trial (PLAN: operating rules 15 Nov and "Learning-run length",
+        16 Nov 2026). hits: one bool per trial done (correct or not). Returns (state, note), state None (go on),
+        "pass80", "pass120" or "fail"; a set state means the outcome is certain and the run may stop there.
+        - Pass at 80: trials 41-80 hold >= 30 correct and more than trials 1-40; certain from trial 60 on.
+        - Otherwise the original rule: trials 61-120 >= 45 correct and more than trials 1-60, exact early stop,
+          never a stop before trial 80 (the 80-trial chance is open until then).
+        Only defined for 120-trial runs (None otherwise)."""
+        n = len(hits)
+        if n_plan != 120:
+            return None, None
+        c40 = sum(hits[:40])
+        if 60 <= n <= 80:
+            c = sum(hits[40:n])
+            if c >= max(30, c40 + 1):
+                return "pass80", f"passed at trial {n} by the 80-trial criterion ({c} correct of trials 41-{n}; trials 1-40: {c40})"
+        if n < 80:
+            return None, None
+        c1, c2, left = sum(hits[:60]), sum(hits[60:n]), n_plan - n
+        if c2 >= max(45, c1 + 1):
+            return "pass120", f"passed at trial {n} by the 120-trial criterion ({c2} correct of trials 61-{n}; trials 1-60: {c1})"
+        if c2 + left < 45 or c2 + left <= c1:
+            return "fail", (f"fail certain at trial {n} (80-trial chance missed: {sum(hits[40:80])} correct of trials 41-80, "
+                            f"trials 1-40 {c40}; {c2} correct of trials 61-{n}, trials 1-60 {c1})")
+        return None, None
+
     def score(self, trials=None):
         trials = trials or self.trials
         done = [t for t in trials if t.action is not None]
