@@ -1,6 +1,15 @@
-STATUS: CONTINUING S-D prep (review 19:45: S-B dropped): gate re-pick on the full-brain replay + tc 1.0 recording
+STATUS: CONTINUING S-D prep: tc 1.0 recording (3 thr) + in-brain motor-follow probe at tc 1.0 with learned weights (7 thr)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 22:30: gate re-pick on the base full-brain replay, c = 0: no point passes
+- none / rest D1 / D2: (0.75, 0.3) 82% 1.61/1.85; (0.75, 0.4) 60% 1.66/1.93; (0.75, 0.5) 52% 1.73/2.00;
+  (0.875, 0.3) 72% 2.37/3.10; (0.875, 0.4) 62% 2.43/3.20; (1.0, 0.3) 88% 3.04/4.53; cortex->FS x6 100% 0.60/0.47.
+  More go helps slowly; more cortex raises rest and with it lateral inhibition before the cue (worse).
+- Review 21:30: choose on the whole list, try cortex -> MSN 1.0-1.5 on the tc-1.0 recording, and check in the brain
+  that motor cortex follows the striatal winner at tc 1.0 (else tc 1.5).
+- Now: in-brain probe, full brain, tc 1.0, learned weights imposed, 16 trials: motor-follow and L5 half ratio
+  (new probe_decision readout). tc-1.0 recording at 40% (done ~00:30), then the cortical-side sweep on its replay.
 
 ## 16 Nov 2026, 21:05: replay screening (c = 0, 40 trials each; no action / rest D1 / D2)
 - Full-brain replay: baseline 98% none, rest 2.29 / 2.99 (reproduces the brain: 2.1 / 2.8; the replay is valid);

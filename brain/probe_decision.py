@@ -286,5 +286,20 @@ rest_d2 = np.mean([d2.rates(*w_)[act_cells["d2"]].mean() for w_ in rest_wins])
 crit = [("no action < 15%", 100.0 * none_ / n_tr < 15, f"{none_}/{n_tr}"), ("premature 0", prem == 0, f"{prem}"),
         ("rest D1 < 2 Hz", rest_d1 < 2, f"{rest_d1:.2f}"), ("rest D2 < 2 Hz", rest_d2 < 2, f"{rest_d2:.2f}"),
         ("winner D1 >= 15 Hz", np.mean(win) >= 15, f"{np.mean(win):.1f} (mean over trials)")]
+# ---- does motor cortex follow the striatum? (review 16 Nov 2026, 21:30: tc 1.0 may weaken the motor readout)
+# striatal winner = the channel with the higher D1 rate in the response window; motor follows when the action
+# read from motor L5 (half ratio >= 1.15) is that channel's action. L5 ratio = winner-channel half / other half.
+fol, ratios, n_act = 0, [], 0
+for tr in task.trials:
+    d10, d12, _, _, _, _ = task.choice_trace(b, tr)
+    r0, r1, _, _ = tr.rates
+    win_ch = 1 if d10 >= d12 else 2
+    ratios.append((r0 if win_ch == 1 else r1) / max(r1 if win_ch == 1 else r0, 1e-3))
+    if tr.action:
+        n_act += 1
+        fol += tr.action == win_ch
+print(f"\nmotor readout: acted trials on which motor cortex followed the striatal winner {fol}/{n_act}"
+      f" ({100.0 * fol / max(n_act, 1):.0f}%, >= 75% needed); L5 half ratio, striatal winner's half / other, in the "
+      f"response window: mean {np.mean(ratios):.2f}, >= 1.15 on {sum(r_ >= 1.15 for r_ in ratios)}/{len(ratios)} trials")
 print("\ngate acceptance in the brain: " + "; ".join(f"{n_} {v_} {'OK' if ok_ else 'OUT'}" for n_, ok_, v_ in crit)
       + ("  -> PASS" if all(c_[1] for c_ in crit) else "  -> FAIL"))

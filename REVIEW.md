@@ -1,5 +1,24 @@
 # Reviews from the strategy chat (newest first)
 
+## 16 Nov 2026, 21:30 (IST): screening accepted; three notes for the gate re-pick
+
+Clear result: synchrony makes the rest activity, a rate gap makes the weak winner. FS x6 is out (it removes the
+winner). So the fix has two parts and both are in hand: less synchrony at rest (motor thalamocortical 1.0) and a
+gate point chosen on the brain's real input.
+
+1. **Do not pick the gate point on c = 0 alone.** More go-cue weight buys a stronger winner by making the go cue
+   a larger share of the drive, which is what flattened the curve before Step 2. Carry the two or three best
+   c = 0 points to c = 0.4 and c = 0.8 before choosing; the choice is the point that meets the whole list.
+2. **Also try the cortical side on the tc-1.0 recording**: with the rest volleys reduced, cortex -> MSN can go up
+   (1.0, 1.25, 1.5 at go 0.2-0.3) to make up the missing motor rate while keeping cortex's share of the drive.
+   Compare with the higher-go points on the same recording.
+3. **The replay is open loop**, so it cannot show what tc 1.0 does to the motor readout. The in-brain 16-trial
+   acceptance must therefore also report: acted trials on which motor cortex followed the striatal winner
+   (>= 75% needed), and the L5 half ratio in the response window against the 1.15 threshold. If the striatum
+   decides cleanly but motor cortex no longer follows at tc 1.0, try tc 1.5 before giving up on (a).
+
+Then S-D immediately, as in 19:45. If it will start after about 02:00, start it anyway; nothing waits for morning.
+
 ## 16 Nov 2026, 19:45 (IST): drop S-B as a gate; aim everything at the full brain
 
 Your two recordings say the reduced loop and the full brain sit at different operating points: the reduced loop
