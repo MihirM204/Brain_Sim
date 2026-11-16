@@ -253,7 +253,7 @@ class Shim:
 
 
 KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback",
-         "replay", "surrogate", "fs_w", "fs_msn", "sens_share")
+         "replay", "surrogate", "fs_w", "fs_msn", "sens_share", "cortex_gain")
 
 
 def knob_args(a):
@@ -281,7 +281,8 @@ def knob_text(a):
             + (f", surrogates for {a.surrogate}" if getattr(a, "surrogate", None) else "")
             + (f"; cortex->FS {a.fs_w:g} uS" if getattr(a, "fs_w", None) is not None else "")
             + (f"; FS->MSN {a.fs_msn:g} uS" if getattr(a, "fs_msn", None) is not None else "")
-            + (f"; sensory share {a.sens_share:g}" if getattr(a, "sens_share", None) is not None else ""))
+            + (f"; sensory share {a.sens_share:g}" if getattr(a, "sens_share", None) is not None else "")
+            + (f"; cortical input x{a.cortex_gain:g} (robustness)" if getattr(a, "cortex_gain", None) is not None else ""))
 
 
 def resp(col):
@@ -369,6 +370,15 @@ def surrogate(train, edges, rng):
     """The same number of spikes in each epoch (between consecutive edges), at uniformly redrawn times."""
     cnt, _ = np.histogram(train, edges)
     return np.sort(np.concatenate([rng.uniform(edges[k], edges[k + 1], c) for k, c in enumerate(cnt) if c] or [np.zeros(0)]))
+
+
+def gain_train(train, g, rng, jitter=2.0):
+    """Thin a spike train to fraction g of its spikes (g < 1), or add (g - 1) x as many spikes as copies of
+    randomly chosen own spikes jittered by +-jitter ms (g > 1): the rate scales, the timing structure stays."""
+    if g < 1:
+        return train[rng.random(len(train)) < g]
+    extra = rng.choice(train, size=rng.binomial(len(train), g - 1)) if len(train) else np.zeros(0)
+    return np.sort(np.concatenate([train, extra + rng.uniform(-jitter, jitter, len(extra))]))
 
 
 def make_pops(nn):
@@ -549,6 +559,8 @@ def session(a):
             trains = replay_trains(rec, f"{reg}.{pp}", gp.n, task)
             if ("relay" if reg == "thalamus" else reg.split("_")[0]) in sur:
                 trains = [surrogate(x, edges, srng) for x in trains]
+            if a.cortex_gain is not None and reg != "thalamus":
+                trains = [gain_train(x, a.cortex_gain, srng) for x in trains]
             gp.set_trains(trains)
     wiring = wire_bg(bg, pops)
     if a.impose:
@@ -1004,6 +1016,9 @@ def main():
     ap.add_argument("--sens-share", type=float, default=None, help="relative share of the sensory L5 -> action-channel "
                     "pathways in each MSN's shared cortical fan-in (default 1 = equal with motor and prefrontal; "
                     "4 = 2/3 of the synapses from sensory L5)")
+    ap.add_argument("--cortex-gain", type=float, default=None, help="with --replay: robustness test (review 23:35): "
+                    "every cortical source thinned to this fraction of its spikes (< 1), or given extra spikes as "
+                    "copies of its own, jittered by up to 2 ms (> 1); the go-cue relay is left as recorded")
     ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model 0.001 uS)")
     ap.add_argument("--fs-msn", type=float, default=None, help="FS -> D1/D2 weight (model 0.002 uS)")
     ap.add_argument("--sens-from", default=None, help="probe_sensory.py json: measured sensory L5 rates per epoch")
