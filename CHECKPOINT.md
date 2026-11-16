@@ -1,6 +1,16 @@
-STATUS: CONTINUING S-B (reduced loop 120 trials running since 13:24, 5 threads) + S-D rest probe (5 threads) beside it
+STATUS: CONTINUING S-B (reduced loop at trial ~40, 15 correct so far) + S-D prep: synchrony source probe beside it
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 15:30: S-D prep probe result (full brain, 16 trials, no learning): in-brain gate FAIL
+- no action 11/16, premature 0, rest D1 2.12 / D2 2.77 Hz (action channels), winner D1 6.0 Hz -> FAIL.
+- Rest drive onto D1 (uS*Hz): motor L5 0.208 (pre 7.3 Hz, bench 11.1), prefrontal 0.189 (6.9 / 7.4), sensory 0.154
+  (5.5 / 5.2), go-cue relay patch 0.065 (2.6 / 0): the mean drive is at or below the bench's (bench ~0.67 vs 0.62).
+- But the inputs are synchronous: population Fano factor (5 ms bins, 1 = Poisson as in the bench): motor L5 39,
+  prefrontal L5 17, sensory L5 5.9, go patch 1.1; D1 itself 51 (lateral inhibition 0.41 at rest).
+  -> the striatum is driven between trials by cortical volleys, not by a higher mean rate. Not the go patch.
+- S-B so far (39 trials): 15 correct, many no action, B trials often to action 1; winner D1 8-11 Hz.
+- Next: probe_sync.py (motor alone / + thalamus / + BG loop / reduced / full) to find where the synchrony starts.
 
 ## 16 Nov 2026, 13:25: Pace rules / review 13:25 applied: S-B started now
 - S-B started 13:21 at 10 threads; it drew only ~440% CPU, so restarted at 13:24 with 5 threads (trial 1, no loss)
