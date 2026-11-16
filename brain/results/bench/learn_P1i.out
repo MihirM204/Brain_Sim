@@ -1,0 +1,25 @@
+  learning     0%  elapsed 2s  left --  3 running
+  learn_P1i_s3: right 80, wrong 18, none 12 (117.0 s/trial)
+  learning    33%  elapsed 3h35m  left 7h11m  2 running
+  learn_P1i_s1: right 90, wrong 10, none 7 (120.4 s/trial)
+  learning    67%  elapsed 3h36m  left 1h48m  1 running
+  learn_P1i_s2: right 79, wrong 11, none 20 (117.2 s/trial)
+  learning   100%  elapsed 3h36m  left 0s  0 running
+  learning done in 3h36m
+
+learning curves  2026-11-16 05:50  scale 1  120 trials from naive weights  gpi_frac 0.6
+model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 11.7625 Hz (sensory L5 from brain/results/probe_sensory_nogo_s4_c8_prof.json: stimulus period 11.8 / 3.3 / 3.4, response 9.5 / 3.9 / 4.0, rest 5.2 Hz), ITI 600 ms, wrong-action r -0.5, no-action feedback on, eligibility default (A_COV 0.08)
+right / wrong / none per 20-trial block:
+  seed 1: 14/4/2  16/3/1  19/0/1  18/1/1  17/2/1  6/0/1
+          first half right 49/60 =  82% [ 70- 89], second half right 41/47 =  87% [ 75- 94]  [stopped at trial 107: another seed of this condition failed (learn_P1i_s3 fail certain at trial 110 (34 correct of trials 61-110, need 45))]
+          per block: none / D2 rate in window (Hz) / mean D2 w/w0 ch0, ch2 at block end:  2 / 6.8 / 1.01, 1.01  1 / 7.2 / 1.03, 1.03  1 / 6.2 / 0.99, 1.00  1 / 6.4 / 0.99, 0.99  1 / 6.7 / 1.01, 1.01  1 / 7.0 / 0.99, 0.99
+          weights w/w0 (column -> channel.D1/D2): A->ch0.d1 1.16, A->ch0.d2 0.58, A->ch2.d1 0.49, A->ch2.d2 0.56, B->ch0.d1 0.56, B->ch0.d2 0.68, B->ch2.d1 1.33, B->ch2.d2 0.59
+  seed 2: 16/2/2  12/2/6  16/1/3  12/5/3  16/0/4  7/1/2
+          first half right 44/60 =  73% [ 61- 83], second half right 35/50 =  70% [ 56- 81]  [stopped at trial 110: another seed of this condition failed (learn_P1i_s3 fail certain at trial 110 (34 correct of trials 61-110, need 45))]
+          per block: none / D2 rate in window (Hz) / mean D2 w/w0 ch0, ch2 at block end:  2 / 5.8 / 1.15, 1.15  6 / 8.7 / 1.00, 0.99  3 / 6.9 / 1.02, 1.02  3 / 8.2 / 0.97, 0.97  4 / 6.6 / 1.00, 0.99  2 / 7.7 / 1.02, 1.01
+          weights w/w0 (column -> channel.D1/D2): A->ch0.d1 1.17, A->ch0.d2 0.83, A->ch2.d1 0.57, A->ch2.d2 0.90, B->ch0.d1 0.47, B->ch0.d2 0.45, B->ch2.d1 0.83, B->ch2.d2 0.42
+  seed 3: 11/6/3  20/0/0  15/2/3  12/6/2  15/2/3  7/2/1
+          first half right 46/60 =  77% [ 65- 86], second half right 34/50 =  68% [ 54- 79]  [stopped at trial 110: fail certain at trial 110 (34 correct of trials 61-110, need 45)]
+          per block: none / D2 rate in window (Hz) / mean D2 w/w0 ch0, ch2 at block end:  3 / 6.2 / 1.00, 1.01  0 / 5.2 / 1.03, 1.03  3 / 7.6 / 1.00, 1.00  2 / 8.1 / 0.99, 1.00  3 / 7.9 / 1.09, 1.08  1 / 8.6 / 0.99, 0.99
+          weights w/w0 (column -> channel.D1/D2): A->ch0.d1 0.95, A->ch0.d2 0.64, A->ch2.d1 0.47, A->ch2.d2 0.58, B->ch0.d1 0.60, B->ch0.d2 0.82, B->ch2.d1 1.33, B->ch2.d2 0.79
+summary: brain/results/bench_learning_P1i.txt

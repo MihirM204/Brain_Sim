@@ -700,6 +700,22 @@ not a stage criterion; the gate is judged functionally instead
 rest < 2 Hz) at P1 = 0.875 / 0.2 and P2 = 1.0 / 0.25.
 (A first run at scale 4.363 by mistake gave the same picture:
 `bench_gatemap_meas_scale4.363.txt`.)
+3. Gate acceptance by function (review 15 Nov; psychometric, ITI 600,
+measured input, 40 trials per c; `bench_psychometric_P1.txt`, `_P2.txt`).
+P1 = ctx 0.875 / go 0.2: PASS (premature 0% at every c; c = 0 action 1 / 2
+35 / 52%, none 12%; c = 0.4 right 88%; c = 0.8 100%; rest D1 / D2 0.66 /
+0.76 Hz). P2 = ctx 1.0 / go 0.25: FAIL (c = 0 none 25%, rest D2 2.65 Hz).
+4. Learning at P1 (covariance x2, measured input, 3 seeds x 120, exact early
+stop; `bench_learning_P1i.txt`, `_P1ii.txt`), second half right:
+(i) outcome rule as before (r = 0 on no action, so a dip once V > 0):
+87 (stopped at 107 when seed 3 failed) / 70 / 68% -> FAIL;
+(ii) no feedback on a no-action trial: 87 / 79 / 96% (pass certain at
+trials 112 / 117 / 107) -> PASS. D2 rate in the response window is higher
+under (i) (5.2-8.7 Hz per block against 5.3-6.5), but the mean D2 weight
+per channel stays at 0.97-1.15 w/w0 in both (per-cell normalisation), and
+the no-action count does not climb steadily under (i): the spiral is seen
+in the D2 rates, not as a runaway. Adopted: CTX_MSN_SCALE 0.875 (TS 0.2,
+NMDA 0.3 as before), A_COV 0.08, world.NONE_FEEDBACK False.
 
 ## The nine modules and what each test checks
 

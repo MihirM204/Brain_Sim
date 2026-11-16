@@ -57,8 +57,9 @@ OUTCOME = {"correct": 1.0, "wrong": -0.5, "none": 0.0}   # r: a wrong action cos
                           # r = 0 for wrong, V(stimulus) fell to ~0 for the stimulus a locked-in channel kept getting
                           # wrong, so those errors gave RPE ~0 and no dip, and nothing pushed the bias out (bench, PLAN step 2)
 VALUE_RATE = 0.2          # how fast the expectation of reward follows experience
-NONE_FEEDBACK = True      # False: a no-action trial delivers no feedback (no dopamine change, V(stimulus) not
-                          # updated). Tested 15 Nov 2026 against True, the rule until then (README item 19)
+NONE_FEEDBACK = False     # False: a no-action trial delivers no feedback (no dopamine change, V(stimulus) not
+                          # updated). True (r = 0, a dip once V > 0) until 16 Nov 2026; bench, 3 seeds x 120: True
+                          # 87/70/68% (FAIL), False 87/79/96% (PASS) (PLAN S-A, README item 19)
 
 
 class Trial:

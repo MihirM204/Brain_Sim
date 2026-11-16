@@ -1,6 +1,15 @@
-STATUS: CONTINUING S-A (learning at P1, rules (i) and (ii), 3 seeds x 120, early stop on; started 02:20)
+STATUS: CONTINUING S-B (settings written; region tests running; reduced loop 120 trials next)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 06:10: S-A PASS (learning at P1 with rule (ii))
+- Second half right, 3 seeds: (i) 87 / 70 / 68% FAIL (seed 3 fail certain at 110; others stopped);
+  (ii) 87 / 79 / 96% PASS (pass certain at 112 / 117 / 107).
+- D2 window rate per block: (i) 5.2-8.7 Hz, (ii) 5.3-6.5 Hz; mean D2 w/w0 per channel ~1.0 in both.
+- Written into the model: basal_ganglia.CTX_MSN_SCALE 0.875, plasticity.A_COV 0.08, world.NONE_FEEDBACK False.
+  test_plasticity.py PASS.
+- run_task.py: --modules reduced|full|list, --scale (default 1.0), exact early stop (pass also needs second half >
+  first half, the stage-5 criterion).
 
 ## 16 Nov 2026, 02:20: gate acceptance (psychometric, ITI 600, measured input, 40 trials per c)
 - P1 (ctx 0.875 / go 0.2): PASS. premature 0% at every c; c=0 action 1/2 35% / 52%, none 12%; c=0.4 right 88%;

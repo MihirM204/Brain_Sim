@@ -41,7 +41,10 @@ LAT_W, LAT_K = 0.006, 12      # D1 -> D1 collateral inhibition between channels:
 # in-brain input balance (PLAN step 2, 14 Nov 2026): the go cue should gate and cortex choose. Chosen from
 # the gate map (results/bench_gatemap_nmda0.3.txt): go cue alone 1.4 Hz, cortex alone 0.4 Hz, both 16.6 Hz,
 # rest D1 / D2 0.17 / 0.07 Hz. Before: x1, x1, AMPA only (go cue 91% of the D1 drive, go cue alone 43 Hz)
-CTX_MSN_SCALE = 0.75  # factor on the wired cortex -> D1/D2 weights (the region's own generated test input keeps its calibration)
+# 16 Nov 2026 (PLAN S-A, README item 19): with the measured sensory input the gate was re-picked by its function
+# (psychometric, ITI 600): ctx 0.875 / go 0.2 gives no premature actions, c=0 35/52%, none 12%, c=0.4 88%,
+# c=0.8 100%, rest D1/D2 0.66/0.76 Hz, and bench learning 87/79/96% (3 seeds) with no-action feedback off
+CTX_MSN_SCALE = 0.875  # (0.75 until 16 Nov 2026) factor on the wired cortex -> D1/D2 weights (the region's own generated test input keeps its calibration)
 TS_SCALE = 0.2        # factor on the thalamostriatal (go-cue) weights
 NMDA_RATIO = 0.3      # NMDA:AMPA on cortex -> D1/D2 synapses (AmpaNmdaSTDP, STDP off); 0 = AMPA only
 

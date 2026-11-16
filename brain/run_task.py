@@ -16,6 +16,11 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
+# The scale is set here, before any brain module reads config.json: --scale (default 1.0), never the environment
+# alone, so a missing BRAIN_SCALE cannot put a run at 4.363 (review 15 Nov 2026)
+_sc = next((x.split("=", 1)[1] if "=" in x else (sys.argv[i + 1] if i + 1 < len(sys.argv) else None)
+            for i, x in enumerate(sys.argv) if x == "--scale" or x.startswith("--scale=")), None)
+os.environ["BRAIN_SCALE"] = str(float(_sc or 1.0))
 
 import progress  # noqa: E402,F401
 import numpy as np  # noqa: E402
@@ -32,6 +37,9 @@ from brain.world import Task  # noqa: E402
 
 MODULES_ONE_SIDE = ["brainstem", "cerebellum", "thalamus", "basal_ganglia", "hippocampus",
                     "sensory_cortex", "association_cortex", "prefrontal_cortex", "motor_cortex"]
+MODULES_REDUCED = ["brainstem", "thalamus", "basal_ganglia", "sensory_cortex", "motor_cortex"]   # PLAN S-B
+PASS_CORRECT = 45            # of trials 61-120: the stage-5 pass (>= 75%), for the early stop
+MIN_TRIALS_BEFORE_STOP = 80  # never stop a learning run earlier (the weight table needs the trials)
 
 
 def decode(pop, trials, t_len=300.0, columns=3):
@@ -57,7 +65,10 @@ def run(args):
     sides = ("L", "R") if args.both else ("L",)
     print(f"world: {args.trials} trials, delay {args.delay:.0f} ms, {task.tstop / 1000:.1f} s of simulated time", flush=True)
     print("building the brain ... (about a minute)", flush=True)
-    b = Brain(modules=MODULES_ONE_SIDE, sides=sides, tstop=task.tstop, threads=args.threads,
+    modules = MODULES_REDUCED if args.modules == "reduced" else MODULES_ONE_SIDE if args.modules == "full" \
+        else args.modules.split(",")
+    print(f"modules: {', '.join(modules)}", flush=True)
+    b = Brain(modules=modules, sides=sides, tstop=task.tstop, threads=args.threads,
               sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), seed=args.seed)
     task.attach(b)
     learner = None
@@ -109,6 +120,7 @@ def run(args):
         return {"A1": m[(0, 0, "d1")], "A2": m[(0, 1, "d1")], "B1": m[(1, 0, "d1")], "B2": m[(1, 1, "d1")]}
     # settle, then trial by trial: run to the end of the response window, read the action, reward
     first = True
+    n_plan, task.stopped, task.certain = len(task.trials), None, None
     for tr in task.trials:
         b.run(tr.t_resp_end, show=False, t_start=None if first else True, callbacks=callbacks)
         first = False
@@ -125,6 +137,25 @@ def run(args):
         live.learning(["none" if x.action == 0 else "good" if x.action == x.correct else "bad"
                        for x in task.trials[:tr.index + 1]],
                       d1_map() if learner else None, len(task.trials), da.level)
+        # early stop (PLAN, operating rules 15 Nov 2026), with the stage-5 pass: second half >= 45 of 60 correct
+        # AND better than the first half (same number of trials, so: more correct)
+        n_done, half = tr.index + 1, n_plan // 2
+        if learner and not args.no_early_stop and n_plan == 2 * half and n_done > half:
+            c1 = sum(1 for x in task.trials[:half] if x.action == x.correct)
+            c2 = sum(1 for x in task.trials[half:n_done] if x.action == x.correct)
+            left = n_plan - n_done
+            if task.certain is None and c2 >= max(PASS_CORRECT, c1 + 1):
+                task.certain = f"pass certain at trial {n_done} ({c2} correct of trials {half + 1}-{n_done}; first half {c1})"
+            elif task.certain is None and (c2 + left < PASS_CORRECT or c2 + left <= c1):
+                task.certain = f"fail certain at trial {n_done} ({c2} correct of trials {half + 1}-{n_done}; first half {c1})"
+            if task.certain and MIN_TRIALS_BEFORE_STOP <= n_done < n_plan:
+                task.stopped = f"stopped at trial {n_done}: {task.certain}"
+                say(task.stopped)
+                lines.append(task.stopped)
+                break
+    if task.stopped:
+        task.trials = [x for x in task.trials if x.action is not None]
+        task.tstop = task.trials[-1].t_end + 200.0
     b.run(task.tstop, show=False, t_start=True, callbacks=callbacks)
     sc = task.score()
     bar.close(f"{len(task.trials)} trials, {sc['correct']} correct, {task.tstop / 1000:.1f} s simulated")
@@ -133,6 +164,10 @@ def run(args):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--scale", type=float, default=1.0, help="model scale (1.0 = ~11k cells; 4.363 = 50k)")
+    ap.add_argument("--modules", default="full", help="full (one-sided brain), reduced (brainstem, thalamus, BG, "
+                    "sensory and motor cortex: PLAN S-B), or a comma list")
+    ap.add_argument("--no-early-stop", action="store_true", help="run every trial (default: stop once pass/fail is certain)")
     ap.add_argument("--trials", type=int, default=20)
     ap.add_argument("--delay", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=1)
@@ -145,7 +180,7 @@ def main():
     name = a.name or (f"world_check" if a.no_learning else f"learn_delay{a.delay:.0f}")
     task, b, lines, learner = run(a)
     sc = task.score()
-    half = len(task.trials) // 2
+    half = (a.trials if task.stopped else len(task.trials)) // 2
     sc1, sc2 = task.score(task.trials[:half]), task.score(task.trials[half:])
     sens = b.region("L", "sensory_cortex").pops["l23"]
     dec = decode(sens, task.trials)
@@ -157,7 +192,9 @@ def main():
         results.append((Test("the world works", lambda m: res, "stimuli decodable >= 90%; an action in >= half the trials"), res))
     else:
         ok = sc2["pct"] >= 75 and sc2["pct"] > sc1["pct"]
-        res = Result(ok, f"first half {sc1['pct']:.0f}% correct, second half {sc2['pct']:.0f}% ({sc2['correct']}/{sc2['n']}); "
+        if task.certain:          # judged by the full-run rule (an early-stopped second half is shorter)
+            ok = task.certain.startswith("pass")
+        res = Result(ok, (f"[{task.stopped}] " if task.stopped else "") + f"first half {sc1['pct']:.0f}% correct, second half {sc2['pct']:.0f}% ({sc2['correct']}/{sc2['n']}); "
                          f"stimulus decodable from sensory L2/3 in {dec:.0f}%", [])
         results.append((Test("learns the mapping from reward", lambda m: res, "second half >= 75% correct and better than the first"), res))
     if learner is not None:

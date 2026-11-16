@@ -48,7 +48,8 @@ TAU_TONIC = 10000.0   # ms, time scale of the tonic (background) dopamine level 
 NORM_EVERY = 500.0    # ms
 RULE = "covariance"   # eligibility rule: "covariance" or "pairing" (see the docstring)
 TAU_R = 50.0          # ms, rate estimate for the covariance rule
-A_COV = 0.04          # eligibility per (Hz x Hz x s); set so a stimulus input gains as much as under the pairing rule
+A_COV = 0.08          # eligibility per (Hz x Hz x s). 0.04 was set so a stimulus input gains as much as under the pairing rule;
+                      # x2 learned in the bench (Checkpoint 3b; PLAN S-A, 16 Nov 2026: 87/79/96% with the measured input)
                       # (toy check, test_plasticity.py: at 0.1 it gained 2.4x more), so the two rules learn equally fast
 
 
