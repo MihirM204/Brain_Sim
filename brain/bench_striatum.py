@@ -253,7 +253,7 @@ class Shim:
 
 
 KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback",
-         "replay", "surrogate", "fs_w", "fs_msn")
+         "replay", "surrogate", "fs_w", "fs_msn", "sens_share")
 
 
 def knob_args(a):
@@ -280,7 +280,8 @@ def knob_text(a):
             + (f"; INPUT REPLAYED from {a.replay} (brain recording, open loop)" if getattr(a, "replay", None) else "")
             + (f", surrogates for {a.surrogate}" if getattr(a, "surrogate", None) else "")
             + (f"; cortex->FS {a.fs_w:g} uS" if getattr(a, "fs_w", None) is not None else "")
-            + (f"; FS->MSN {a.fs_msn:g} uS" if getattr(a, "fs_msn", None) is not None else ""))
+            + (f"; FS->MSN {a.fs_msn:g} uS" if getattr(a, "fs_msn", None) is not None else "")
+            + (f"; sensory share {a.sens_share:g}" if getattr(a, "sens_share", None) is not None else ""))
 
 
 def resp(col):
@@ -317,6 +318,11 @@ def apply_knobs(a):
     if a.a_cov is not None:
         from brain import plasticity
         plasticity.A_COV = a.a_cov
+    if getattr(a, "sens_share", None) is not None:
+        from brain import connectome
+        connectome.PATHWAYS = [p._replace(share=a.sens_share) if (p.src_region == "sensory_cortex"
+                               and p.dst_region == "basal_ganglia" and p.dst_port == "cortex") else p
+                               for p in connectome.PATHWAYS]
 
 
 def build_bg(a, tstop):
@@ -995,6 +1001,9 @@ def main():
     ap.add_argument("--surrogate", default=None, help="with --replay: comma list of sources (motor, prefrontal, "
                     "association, sensory, relay, all) replaced by rate-matched surrogates: each cell's spike count per "
                     "epoch kept, the times redrawn uniformly within the epoch (synchrony destroyed)")
+    ap.add_argument("--sens-share", type=float, default=None, help="relative share of the sensory L5 -> action-channel "
+                    "pathways in each MSN's shared cortical fan-in (default 1 = equal with motor and prefrontal; "
+                    "4 = 2/3 of the synapses from sensory L5)")
     ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model 0.001 uS)")
     ap.add_argument("--fs-msn", type=float, default=None, help="FS -> D1/D2 weight (model 0.002 uS)")
     ap.add_argument("--sens-from", default=None, help="probe_sensory.py json: measured sensory L5 rates per epoch")

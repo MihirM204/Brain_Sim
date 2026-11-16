@@ -1,6 +1,16 @@
-STATUS: CONTINUING S-D prep: tc 1.0 recording (3 thr) + in-brain motor-follow probe at tc 1.0 with learned weights (7 thr)
+STATUS: CONTINUING S-D prep: sensory-share sweep (base replay) + cortical-side sweep (tc-1.0 replay) at c = 0
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 23:50: tc 1.0 in the brain (learned weights imposed, 16 trials) and review 23:35
+- Rest D1 / D2 1.33 / 1.38 Hz (OK: tc 1.0 removes the rest excess), but winner D1 6.8 Hz, no action 9/16.
+  The striatum picks the right channel on most trials (B: D1 2 / 8-10, GPi ch2 55 -> 38-40), but that GPi dip does
+  not release the relay half enough: motor follows the striatal winner on 5/7 acted trials (71%, >= 75% needed),
+  L5 half ratio mean 1.09 (>= 1.15 on 5/16). Not a clean striatal decision, so tc 1.5 is not the indicated test yet.
+- Review 23:35: add the sensory share (2/3 of each action-channel MSN's cortical fan-in from sensory L5: bench
+  --sens-share 4) and a robustness batch (85% / 115% input) for the chosen point; WAITING if nothing passes.
+- Running: share 4 on the base replay at (0.875, 0.2), (1.0, 0.2), (1.25, 0.2), (1.0, 0.3); on the tc-1.0 recording
+  (saving ~00:05) ctx 1.0 / 1.25 / 1.5 x go 0.2 / 0.3.
 
 ## 16 Nov 2026, 22:30: gate re-pick on the base full-brain replay, c = 0: no point passes
 - none / rest D1 / D2: (0.75, 0.3) 82% 1.61/1.85; (0.75, 0.4) 60% 1.66/1.93; (0.75, 0.5) 52% 1.73/2.00;

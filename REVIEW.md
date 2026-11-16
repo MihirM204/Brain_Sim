@@ -1,5 +1,34 @@
 # Reviews from the strategy chat (newest first)
 
+## 16 Nov 2026, 23:35 (IST): the gate is on a knife edge; add the sensory share to the sweep
+
+What the numbers say: at P1 the bench acts (12% none) with motor L5 at 11.1 Hz and does not (90% none, even with
+all-surrogate input) at the brain's ~7 Hz. A loss of about 7% of the D1 drive flips it. And the two knobs fight:
+more cortex -> more rest volleys -> lateral inhibition before the cue; more go -> a flatter curve. So besides
+finding a point, we need one that is not that fragile.
+
+Add to the replay sweep (base recording now, tc-1.0 recording when it is ready), all at c = 0 first, then the best
+two or three at c = 0.4 / 0.8:
+
+1. **Give sensory L5 the larger share of each action-channel MSN's cortical fan-in** (the `share` mechanism from
+   README item 13: 20 of 30 synapses from sensory A/B columns, 10 from motor + prefrontal). Reasons: sensory L5
+   is the least synchronous input (Fano ~6 against 39 and 17), it is the only one that rises during the trial
+   (stimulus column 12.7 Hz against ~5.5 at rest), and it is the one that carries the learned weights. So it
+   adds drive in the response window without adding rest volleys, and it raises the stimulus-specific share.
+   Item 13 found no benefit under the old additive gate; with the NMDA gate it is a different test.
+   Try share 2/3 at (ctx 0.875, go 0.2), (1.0, 0.2), (1.25, 0.2), (1.0, 0.3).
+2. The cortical-side sweep on the tc-1.0 recording as planned (ctx 1.0 / 1.25 / 1.5 at go 0.2-0.3), with and
+   without the sensory share.
+3. **Robustness of the chosen point (report, one batch)**: the same point with every cortical source thinned to
+   85% of its spikes and at 115% (duplicate-and-jitter), c = 0: no action must stay < 25% at 85%, and rest
+   D1 / D2 < 2 Hz at 115%. If no point survives that, say so: it means the gate needs a mechanism that holds
+   its own operating point (a slow homeostatic gain on the MSNs' cortical input), and that is the next review.
+
+Motor-follow probe at tc 1.0: report it when done; if motor cortex follows (>= 75% of acted trials) keep tc 1.0.
+
+If a point passes the whole list on the replay: in-brain 16-trial acceptance, then S-D at once, any hour.
+If nothing passes after 1-3: STATUS WAITING with the sweep table; do not start S-D on a failing gate.
+
 ## 16 Nov 2026, 21:30 (IST): screening accepted; three notes for the gate re-pick
 
 Clear result: synchrony makes the rest activity, a rate gap makes the weak winner. FS x6 is out (it removes the
