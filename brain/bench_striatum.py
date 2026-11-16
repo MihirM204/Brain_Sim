@@ -531,7 +531,7 @@ def session(a):
     relay.set_trains([train(piecewise(R["go_relay_rest"], [(t0, t1, R["go_relay_cue"]) for t0, t1 in cue]))
                       if i in go_patch else np.zeros(0) for i in range(relay.n)])
     if a.replay:          # the brain's recorded striatal input instead of generated trains (open loop)
-        rec = np.load(a.replay)
+        rec = np.load(a.replay if os.path.isabs(a.replay) else os.path.join(ROOT, a.replay))   # paths from the repo root
         sur = set((a.surrogate or "").split(",")) - {""}
         if "all" in sur:
             sur = {"motor", "prefrontal", "association", "sensory"}

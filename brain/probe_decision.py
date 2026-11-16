@@ -143,7 +143,9 @@ if a.record:          # the brain's striatal input, for the bench's replay mode 
             continue
         t_, i_ = r_.pops[p_].spikes(0.0, task.tstop)
         rec[f"{m_}.{p_}|t"], rec[f"{m_}.{p_}|i"], rec[f"{m_}.{p_}|n"] = np.asarray(t_), np.asarray(i_, int), r_.pops[p_].n
-    np.savez(a.record, **rec)
+    out_ = a.record if os.path.isabs(a.record) else os.path.join(os.path.dirname(HERE), a.record)   # from the repo root
+    os.makedirs(os.path.dirname(out_) or '.', exist_ok=True)
+    np.savez(out_, **rec)
     print(f"recorded the striatal inputs of {len(task.trials)} trials to {a.record}")
 bg = b.region("L", "basal_ganglia")
 fs, d1, d2 = bg.pops["striatal_fs"], bg.pops["msn_d1"], bg.pops["msn_d2"]
