@@ -1,6 +1,16 @@
-STATUS: CONTINUING S-B (reduced loop past trial 60, likely fail-certain ~85) + synchrony probes (motor thalamocortical scale)
+STATUS: CONTINUING S-B (reduced loop at trial ~80) + synchrony probes (motor tc + cerebellum combined; thalamic pops)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 17:25: synchrony, one change at a time (probe_sync.py, 3 s rest, L5 population Fano, 5 ms)
+- Full brain without the cerebellum: motor L5 64.5 -> 10.0, motor relay 39 -> 7.7 (the full brain's extra synchrony
+  is the cerebellar return to the motor thalamus). Prefrontal L5 stays ~15 (its own source).
+- Motor relay -> motor cortex scale 1.0: reduced motor L5 Fano 3.1 (rest D1 0.26 Hz); 0.7: 3.0 (D1 0.15);
+  thalamus + motor cortex at 0.7: 2.6. Full brain at 1.0: 19.5 (cerebellum dominates; relay Fano 32.5).
+- Cerebellar return (deep nuclei -> motor thalamus) x0.5, full brain: motor L5 8.8, but motor relay 7.0 -> 1.1 Hz
+  (it is the relay's main drive) and deep nuclei themselves Fano 7.0 (24 Hz): the volleys start in the cerebellum.
+- Other striatal inputs stay synchronous in every set: prefrontal ~16, association ~11-13, sensory ~6-8 (sensory
+  even in the reduced loop): a thalamocortical / thalamic common factor? Next: all thalamic pops, tc 1.0 + cb 0.5.
 
 ## 16 Nov 2026, 16:25: review 15:35 applied; where the synchrony starts
 - S-B at trial 60: weights A1 1.37 / A2 1.24 / B1 0.56 / B2 0.56 (A1-A2 +0.13, B2-B1 0.00), winner D1 9.9 Hz,

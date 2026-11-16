@@ -51,14 +51,18 @@ def main():
     ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cortex pathway scale (model 2.0)")
     ap.add_argument("--compete", type=float, default=None, help="motor cortex g_compete (model 2.0)")
     ap.add_argument("--drop", default="", help="modules to leave out of every set, comma list")
+    ap.add_argument("--cb", type=float, default=None, help="cerebellum deep nuclei -> motor thalamus pathway scale (model 1.0)")
     a = ap.parse_args()
     from brain import connectome
     if a.tc is not None:
         connectome.PATHWAYS = [p._replace(scale=a.tc) if (p.src_pop == "motor_relay" and p.dst_region == "motor_cortex")
                                else p for p in connectome.PATHWAYS]
+    if a.cb is not None:
+        connectome.PATHWAYS = [p._replace(scale=a.cb) if (p.src_pop == "deep_nuclear" and p.dst_port == "cerebellar_motor")
+                               else p for p in connectome.PATHWAYS]
     opts = {"motor_cortex": {"g_compete": a.compete}} if a.compete is not None else None
     drop = set(x for x in a.drop.split(",") if x)
-    print(f"knobs: tc {a.tc if a.tc is not None else 'model'}, g_compete {a.compete if a.compete is not None else 'model'}, "
+    print(f"knobs: cb {a.cb if a.cb is not None else 'model'}, tc {a.tc if a.tc is not None else 'model'}, g_compete {a.compete if a.compete is not None else 'model'}, "
           f"dropped {sorted(drop) or '-'}", flush=True)
     t0, t1 = 500.0, a.ms
     for name in a.sets.split(","):
@@ -77,8 +81,12 @@ def main():
                 parts.append(f"{m.split('_')[0]} L5 {l5.rates(t0, t1).mean():.1f} Hz Fano {fano(l5, t0, t1):.1f}")
         th = b.region("L", "thalamus")
         if th is not None:
-            mr = th.pops["motor_relay"]
-            parts.append(f"motor relay {mr.rates(t0, t1).mean():.1f} Hz Fano {fano(mr, t0, t1):.1f}")
+            for pn, pp in th.pops.items():
+                parts.append(f"{pn.replace('_', ' ')} {pp.rates(t0, t1).mean():.1f} Hz Fano {fano(pp, t0, t1):.1f}")
+        cb = b.region("R", "cerebellum") or b.region("L", "cerebellum")
+        if cb is not None:
+            dn = cb.pops["deep_nuclear"]
+            parts.append(f"deep nuclear {dn.rates(t0, t1).mean():.1f} Hz Fano {fano(dn, t0, t1):.1f}")
         bg = b.region("L", "basal_ganglia")
         if bg is not None:
             parts.append(f"D1 {bg.pops['msn_d1'].rates(t0, t1).mean():.2f} Fano {fano(bg.pops['msn_d1'], t0, t1):.1f}, "
