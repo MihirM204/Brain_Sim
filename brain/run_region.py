@@ -11,6 +11,7 @@ results, writes brain/results/region_<name>.png (rasters and traces) and
 brain/results/region_<name>.txt (the same text as printed).
 """
 import argparse
+import gc
 import importlib
 import os
 import sys
@@ -31,7 +32,14 @@ if not hasattr(h, "hh2"):
 
 def run_one(name, threads, figure=True, verbose=True):
     mod = importlib.import_module(REGISTRY[name])
-    build = (lambda **kw: mod.build(name=name, threads=threads, **kw)) if "cortex" in name else (lambda **kw: mod.build(threads=threads, **kw))
+    raw = (lambda **kw: mod.build(name=name, threads=threads, **kw)) if "cortex" in name else (lambda **kw: mod.build(threads=threads, **kw))
+
+    def build(**kw):
+        # free the previous builds' NEURON objects now, between runs, rather than whenever Python's cycle
+        # collector happens to run: the basal_ganglia test segfaulted in NEURON's threaded event delivery
+        # (16 Nov 2026, twice) and hung (15 Nov) only as its 4th test, after three earlier builds; alone it passed
+        gc.collect()
+        return raw(**kw)
     lines, results = [], []
     tests = list(mod.TESTS) + ([mod.area_test(name)] if hasattr(mod, "area_test") else [])
     for test in tests:

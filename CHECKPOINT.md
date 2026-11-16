@@ -1,6 +1,15 @@
-STATUS: CONTINUING S-B (settings written; region tests running; reduced loop 120 trials next)
+STATUS: CONTINUING S-B (region tests PASS; reduced-loop timing probe, then 120 trials)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 07:15: S-B pre-checks; NEURON crash in the basal_ganglia region test, fixed in the runner
+- msn, sensory_cortex, basal_ganglia-thalamus PASS with the new settings.
+- basal_ganglia region test: segfault (EXC_BAD_ACCESS in NetCvode::deliver_events on a worker thread) twice, both in
+  its 4th test (dopamine loss), first 3 PASS; on 15 Nov the same test hung (deadlock). The dopamine test alone
+  passed 3/3 (10 threads x2, 1 thread). So the fault follows earlier builds in the same process, not the model
+  (the region test uses its own generated input; none of today's settings reach it).
+- Fix (runner only, run_region.py): gc.collect() before each test build, so earlier builds' NEURON objects are freed
+  between runs. basal_ganglia then PASS twice (4/4). Long runs build once and are not exposed to this pattern.
 
 ## 16 Nov 2026, 06:10: S-A PASS (learning at P1 with rule (ii))
 - Second half right, 3 seeds: (i) 87 / 70 / 68% FAIL (seed 3 fail certain at 110; others stopped);
