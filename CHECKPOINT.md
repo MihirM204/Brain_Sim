@@ -1,6 +1,14 @@
-STATUS: CONTINUING S-B (reduced loop at trial ~80) + synchrony probes (motor tc + cerebellum combined; thalamic pops)
+STATUS: CONTINUING S-D prep (S-B FAIL; baseline full-brain recording for replay running; synchrony fixes probed)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 17:30: S-B FAIL (stopped at trial 80, fail certain)
+- 4 correct of trials 61-80 (first half 22/60); winner D1 8-11 Hz; weights: ch1 A-B +0.79, ch2 B-A -0.66; dopamine alive.
+- S-B branch: "the striatal winner right on >= 75% of acted trials but motor disagrees" does not apply (the striatal
+  winner itself is weak and biased); "no action > 25% with a weak striatal winner -> more gate margin" matches the
+  symptom, but the probes give the cause: synchronous cortical input (review 15:35), so the work is the synchrony
+  fix, then bench-with-replay gate acceptance -> in-brain gate acceptance -> S-B again (review's order).
+- README item 20.
 
 ## 16 Nov 2026, 17:25: synchrony, one change at a time (probe_sync.py, 3 s rest, L5 population Fano, 5 ms)
 - Full brain without the cerebellum: motor L5 64.5 -> 10.0, motor relay 39 -> 7.7 (the full brain's extra synchrony

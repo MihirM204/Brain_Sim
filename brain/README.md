@@ -717,6 +717,25 @@ the no-action count does not climb steadily under (i): the spiral is seen
 in the D2 rates, not as a runaway. Adopted: CTX_MSN_SCALE 0.875 (TS 0.2,
 NMDA 0.3 as before), A_COV 0.08, world.NONE_FEEDBACK False.
 
+(20) PLAN S-B, the reduced loop (brainstem, thalamus, basal ganglia, sensory
+and motor cortex), 120 trials, scale 1.0, settings of item 19 (16 Nov 2026).
+FAIL, stopped at trial 80 by the exact early-stop rule (fail certain: 4
+correct of trials 61-80; first half 22/60 = 37%). Right / wrong / none at
+trial 60: 22 / 16 / 22. Winner D1 8-11 Hz (bench at the same point: 14.6),
+no-action trials throughout, B trials mostly taken as action 1. Weights:
+channel 1 prefers A (A-B +0.79) but channel 2 does not prefer B (B-A
+-0.66): the D1 weights from B fell on both channels. Dopamine alive.
+(The review's time-crunch cut at trial 60 did not apply: A1-A2 was 0.13.)
+Cause, from the probes run beside it: the striatal inputs in the brain
+are synchronous volleys, the bench's are Poisson. Population Fano factor
+of L5 at rest (5 ms bins): motor cortex alone 1.8; with the thalamus 9.1;
+reduced loop 10.8; full brain 64.5 (prefrontal 15-18, association 10-13,
+sensory 6-8 in every build). Sources so far: the motor relay -> motor
+cortex scale 2.0 (1.0 gives 4.0 with the thalamus, 3.1 in the reduced
+loop) and, in the full brain only, the cerebellar return to the motor
+thalamus (without the cerebellum: 10.0; deep nuclei fire in volleys,
+Fano 7). Bench replay mode added to test against the brain's real input.
+
 ## The nine modules and what each test checks
 
 | module | signature test |
