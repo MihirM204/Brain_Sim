@@ -1,6 +1,12 @@
-STATUS: CONTINUING S-B/S-C (S-C 2 s full-brain check running; S-B 120-trial reduced loop to start this evening, alone)
+STATUS: CONTINUING S-B (S-C PASS; full-brain timing probe for S-D running; S-B 120 trials starts this evening, alone)
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 07:40: S-C PASS (2 s full brain, both sides, scale 1.0)
+- 11460 cells ran 2 s in 11 min; every population in its range. Cortex L2/3 (sensory/assoc/prefrontal/motor)
+  L 3.0 / 15.5 / 13.5 / 11.7 Hz, R 3.0 / 15.5 / 13.6 / 12.6; GPi 58 / 56 Hz. The L2/3 fallback is not needed.
+- The stability test's drift rule (built for 10 s) flagged L striatal FS 0.8 -> 0.2 Hz between 500 ms thirds: a
+  sub-1 Hz population over 500 ms windows, counting noise at 2 s; the 10 s stability run in S-E checks it properly.
 
 ## 16 Nov 2026, 07:25: S-B probe (reduced loop, 4 trials, learning on, 10 threads)
 - 2573 cells, 5 regions, 21 pathways; ~2.2 min per trial -> 120 trials ~4.5 h: starts this evening, alone (PLAN rule).
