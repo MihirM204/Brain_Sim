@@ -1,6 +1,12 @@
-STATUS: CONTINUING S-B redo prep: replay screening on the full-brain recording (5 sessions); reduced recording running
+STATUS: CONTINUING S-B redo prep: replay screening, full (5) and reduced (5) recordings, c = 0, until ~21:15
 
 # Checkpoint log (newest first)
+
+## 16 Nov 2026, 19:35: reduced-loop recording (16 trials, no learning): in-brain gate FAIL, differently
+- no action 6/16, premature 0, rest D1 0.60 / D2 0.44 Hz (OK), winner D1 9.7 Hz (< 15) -> FAIL.
+- Rest drive onto D1: motor L5 0.213 (5.3 Hz, Fano 5.3; bench 11.1 Hz), sensory 0.219 (5.5, Fano 7.6), go patch 0.100
+  (3.9 Hz); D1->D1 0.046. The reduced loop is quiet at rest; its problem is a weak winner (motor L5 at half the bench's
+  rate). The full brain's is rest activity from volleys. Replay screening on both decides.
 
 ## 16 Nov 2026, 19:30: recordings, pass-at-80 rule, replay screening started
 - Path bug: probe_decision --record wrote relative to brain/ (the scripts chdir); the reduced recording (17:40) was
