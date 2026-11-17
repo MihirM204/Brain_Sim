@@ -254,7 +254,7 @@ class Shim:
 
 KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback",
          "replay", "surrogate", "fs_w", "fs_msn", "sens_share", "cortex_gain", "homeo", "homeo_settle", "homeo_g0",
-         "homeo_mini")
+         "homeo_mini", "homeo_target")
 
 
 def knob_args(a):
@@ -672,8 +672,9 @@ def session(a):
         prev_end = tr.t_resp_end
         if settle_end is None:            # homeostatic settling: go cue, no reward, no learning, not scored
             homeo.params = dict(plasticity.HOMEO_SETTLE)
-            homeo.target = dict(plasticity.HOMEO_TARGET_SHORT if a.homeo_mini == "on" else plasticity.HOMEO_TARGET)
-            h_ = homeo.update(*span)
+            homeo.target = dict(plasticity.HOMEO_TARGET_WIN if a.homeo_target == "window" else
+                                plasticity.HOMEO_TARGET_SHORT if a.homeo_mini == "on" else plasticity.HOMEO_TARGET)
+            h_ = homeo.update(*((tr.t_go, tr.t_resp_end) if a.homeo_target == "window" else span))
             hl = (f"settle {tr.index + 1:3d}  D1 {h_['msn_d1'][0]:5.2f} Hz (avg {h_['msn_d1'][1]:5.2f}) g {h_['msn_d1'][2]:.3f}"
                   f"  D2 {h_['msn_d2'][0]:5.2f} Hz (avg {h_['msn_d2'][1]:5.2f}) g {h_['msn_d2'][2]:.3f}"
                   f"  rest D1 {d1.rates(tr.t0 - 300.0, tr.t0).mean():.2f} D2 {d2.rates(tr.t0 - 300.0, tr.t0).mean():.2f}"
@@ -684,8 +685,8 @@ def session(a):
             if steady or tr.index + 1 >= n_settle:
                 settle_end = tr.index + 1
                 homeo.params = dict(eta=plasticity.HOMEO_ETA, tau=plasticity.HOMEO_TAU, max_step=plasticity.HOMEO_MAX_STEP)
-                homeo.target = dict(plasticity.HOMEO_TARGET)
-                if a.homeo_mini == "on":
+                homeo.target = dict(plasticity.HOMEO_TARGET_WIN if a.homeo_target == "window" else plasticity.HOMEO_TARGET)
+                if a.homeo_mini == "on" and a.homeo_target != "window":
                     homeo.ravg = {k_: v_ * (plasticity.HOMEO_TARGET[k_] / plasticity.HOMEO_TARGET_SHORT[k_])
                                   for k_, v_ in homeo.ravg.items()}     # carry the average over to the full cycle
                 if learner:
@@ -696,7 +697,7 @@ def session(a):
                 print(msg, flush=True)
             continue
         if homeo is not None:
-            homeo.update(*span)
+            homeo.update(*((tr.t_go, tr.t_resp_end) if a.homeo_target == "window" else span))
         w0, w1 = tr.t_go, tr.t_resp_end
         g_base = gpi.rates(tr.t_go - 300.0, tr.t_go)
         g_win = gpi.rates(w0, w1)
@@ -798,7 +799,7 @@ def session(a):
         tail.append(f"homeostasis: settled after {hh['settle_trials']} trials; gains D1 {hh['g_d1']:.3f} "
                     f"[{hh['g_d1_range'][0]:.2f}-{hh['g_d1_range'][1]:.2f}], D2 {hh['g_d2']:.3f} "
                     f"[{hh['g_d2_range'][0]:.2f}-{hh['g_d2_range'][1]:.2f}]; running rate D1 {hh['ravg_d1']:.2f} / "
-                    f"D2 {hh['ravg_d2']:.2f} Hz (targets {plasticity.HOMEO_TARGET['msn_d1']} / {plasticity.HOMEO_TARGET['msn_d2']})")
+                    f"D2 {hh['ravg_d2']:.2f} Hz (targets {homeo.target['msn_d1']} / {homeo.target['msn_d2']}, {a.homeo_target})")
     if learner:
         tail.append("weights w/w0 from sensory column -> channel (D1, D2): " +
                     ", ".join(f"{k} {v:.2f}" for k, v in res["weights"].items()))
@@ -1092,6 +1093,8 @@ def main():
                     "(go cue, no reward, no learning, not scored; ends early once the gains are steady). Default 40")
     ap.add_argument("--homeo-mini", default="on", choices=["on", "off"], help="settle in mini-trials (1000 ms cycle, "
                     "short-cycle targets) or in full trials (check: same gains within 5%%)")
+    ap.add_argument("--homeo-target", default="cycle", choices=["cycle", "window"], help="homeostasis steers the "
+                    "whole-cycle mean rate (default) or the response-window rate (go cue .. +400 ms)")
     ap.add_argument("--homeo-g0", default=None, help="with --homeo on: starting gains (.npz with msn_d1, msn_d2), e.g. a "
                     "settled session's <name>_gains.npz")
     ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model 0.001 uS)")

@@ -234,9 +234,13 @@ HOMEO_ETA = 0.05          # gain change per trial per unit relative rate error
 HOMEO_TAU = 20.0          # trials, the running average of each cell's rate
 HOMEO_MAX_STEP = 0.03     # at most 3% gain change per trial
 HOMEO_G = (0.5, 3.0)      # gain bounds
-HOMEO_SETTLE = dict(tau=4.0, max_step=0.15, eta=0.4)    # fast, for the settling ("maturation") phase only
+HOMEO_SETTLE = dict(tau=4.0, max_step=0.10, eta=0.2)    # fast, for the settling ("maturation") phase only
+                          # (0.15 / 0.4 overshot and oscillated: gains 1.0 -> 1.57 -> 1.07 -> 1.40 in 20 mini-trials)
 HOMEO_SETTLE_ITI = 300.0  # ms: settling mini-trials (stimulus, go cue, a 300 ms gap, no outcome period: 1000 ms cycle)
 HOMEO_TARGET_SHORT = {"msn_d1": 4.37, "msn_d2": 3.40}   # Hz, the same S-A rates over the 1000 ms mini-trial cycle
+HOMEO_TARGET_WIN = {"msn_d1": 9.77, "msn_d2": 5.74}   # Hz, the response-window rate (go cue .. +400 ms), mean of
+                          # both action channels, in the S-A pass (3 seeds: D1 9.43-10.04, D2 5.62-5.88). With the
+                          # whole-cycle target the cells met it by firing at rest (review 13:55: then target the window)
 HOMEO_SETTLED_TOL = 0.02  # switch to the slow rate once the mean gains move < 2% per trial (2 trials in a row)
 
 
