@@ -1,6 +1,19 @@
-STATUS: CONTINUING S-D prep: homeostasis with a response-window target (nominal case) after the cycle target met its rate at rest
+STATUS: CONTINUING S-D prep (review 16:00): D1->D1 lateral sweep on the tc-1.0 replay (x1.5 / x2 / x3 with window homeostasis; x2 at 0.75/0.4)
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 16:20: window-target homeostasis: the window is met, rest is not; review 16:00
+- Window target (D1 9.77 / D2 5.74), 20 mini-trials: D1 window 8-14 Hz in the last 10 (avg 8.8-11), gains D1 1.39 /
+  D2 1.34, but rest D1 1.6-5.2 and D2 0.6-6.2 Hz (> 2 most trials). Not steady at the limit.
+- Mini vs full settling (cycle target, the 5% check): full trials settled steady after 14 at g 1.15 / 1.12; mini-trials
+  (old 15% step) did not settle (1.40 / 1.28): FAIL of the 5% check, though the mini run was not settled.
+- Review 16:00: the drive is there, the channels tie (8.3/7.6, 11.8/10.7 ...; GPi 0.63-0.70 of pre-cue): a rate target
+  cannot split them; test D1->D1 lateral inhibition x1.5 / x2 / x3 (LAT_W 0.009 / 0.012 / 0.018) at the nominal point,
+  and x2 at (0.75, 0.4) without homeostasis; watch the c = 0 split for lock-in (0.024 locked in Step 2c).
+- Per-trial rest of acted vs no-action trials: not in the existing logs (only session means were saved); bench
+  sessions now record per-trial rest and both channels' D1 (json per_trial); brain/analyze_replay.py tabulates it.
+- Each lateral session settles fresh (20 mini-trials): the only settled window-target gains are inside the running
+  c = 0 session, saved at its end. Stopped: window-target c = 0.4 / 0.8 (fail on rest).
 
 ## 17 Nov 2026, 15:20: homeostasis, nominal case (cycle target): settles by firing at rest
 - 20 mini-trials, tc-1.0 replay, cortex 0.875: gains oscillated (1.00 -> 1.57 -> 1.07 -> 1.40; 15% step with a lagging
