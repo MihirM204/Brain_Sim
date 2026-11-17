@@ -24,6 +24,10 @@ CONFIG = json.load(open(os.path.join(os.path.dirname(HERE), "config.json")))
 # confirm at 4.363 = 50k cells): `BRAIN_SCALE=1 python brain/run_task.py ...`
 if os.environ.get("BRAIN_SCALE"):
     CONFIG["scale"] = float(os.environ["BRAIN_SCALE"])
+# BRAIN_DT overrides the time step (ms) for this process (config.json keeps 0.025, which the tests use): dt 0.05 passed
+# all cell, region and loop tests on 17 Nov 2026 (worktree brain-sim-dt05) and is used for probes and S-D
+if os.environ.get("BRAIN_DT"):
+    CONFIG["simulation"]["dt"] = float(os.environ["BRAIN_DT"])
 
 SYN = {   # (tau_rise, tau_decay, reversal) for each transmitter effect
     "E": (0.5, 3.0, 0.0),        # AMPA-like

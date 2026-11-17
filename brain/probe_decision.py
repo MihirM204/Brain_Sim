@@ -27,6 +27,11 @@ _sc = next((x.split("=", 1)[1] if "=" in x else (sys.argv[i + 1] if i + 1 < len(
             for i, x in enumerate(sys.argv) if x == "--scale" or x.startswith("--scale=")), None)
 os.environ["BRAIN_SCALE"] = str(float(_sc or 1.0))
 
+_dt = next((x.split("=", 1)[1] if "=" in x else (sys.argv[i + 1] if i + 1 < len(sys.argv) else None)
+            for i, x in enumerate(sys.argv) if x == "--dt" or x.startswith("--dt=")), None)
+if _dt:
+    os.environ["BRAIN_DT"] = str(float(_dt))
+
 import numpy as np
 
 from brain import connectome
@@ -37,6 +42,8 @@ import brain.run_task as rt
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--scale", type=float, default=1.0, help="model scale (1.0 = ~11k cells; 4.363 = 50k)")
+ap.add_argument("--dt", type=float, default=None, help="time step, ms (default config.json 0.025)")
+ap.add_argument("--early8", action="store_true", help="stop after 8 trials if 5 or more had no action (review 17 Nov 21:10)")
 ap.add_argument("--trials", type=int, default=4)
 ap.add_argument("--seed", type=int, default=4)
 ap.add_argument("--threads", type=int, default=None)
@@ -141,7 +148,20 @@ if a.bias:
                 nc.weight[0] *= 1.0 + a.bias
                 n_b += 1
     print(f"channel-1 bias x{1 + a.bias:.2f} on {n_b} go-cue -> D1 synapses")
-b.run(task.tstop, show=True)
+if a.early8 and len(task.trials) > 8:
+    b.run(task.trials[7].t_end, show=True)
+    n_none8 = sum(1 for tr in task.trials[:8] if task.read_action(b, tr) == 0)
+    if n_none8 >= 5:
+        print(f"early stop: {n_none8} of the first 8 trials had no action", flush=True)
+        task.trials = task.trials[:8]
+        task.tstop = task.trials[-1].t_end
+    else:
+        print(f"first 8 trials: {n_none8} without an action; continuing", flush=True)
+        b.run(task.tstop, show=True, t_start=True)
+else:
+    b.run(task.tstop, show=True)
+from brain.regions.base import CONFIG as _CFG
+print(f"time step {_CFG['simulation']['dt']} ms", flush=True)
 if a.record:          # the brain's striatal input, for the bench's replay mode (review 16 Nov 2026, 15:35)
     rec = {"trials": np.array([(tr.t0, tr.t_end) for tr in task.trials]), "stimuli": np.array([tr.stimulus for tr in task.trials]), "tstop": task.tstop,
            "scale": float(os.environ["BRAIN_SCALE"]), "modules": np.array(modules)}

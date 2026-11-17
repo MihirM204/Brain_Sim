@@ -22,6 +22,11 @@ _sc = next((x.split("=", 1)[1] if "=" in x else (sys.argv[i + 1] if i + 1 < len(
             for i, x in enumerate(sys.argv) if x == "--scale" or x.startswith("--scale=")), None)
 os.environ["BRAIN_SCALE"] = str(float(_sc or 1.0))
 
+_dt = next((x.split("=", 1)[1] if "=" in x else (sys.argv[i + 1] if i + 1 < len(sys.argv) else None)
+            for i, x in enumerate(sys.argv) if x == "--dt" or x.startswith("--dt=")), None)
+if _dt:
+    os.environ["BRAIN_DT"] = str(float(_dt))
+
 import progress  # noqa: E402,F401
 import numpy as np  # noqa: E402
 from neuron import h  # noqa: E402
@@ -261,6 +266,7 @@ def run(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scale", type=float, default=1.0, help="model scale (1.0 = ~11k cells; 4.363 = 50k)")
+    ap.add_argument("--dt", type=float, default=None, help="time step, ms (default config.json 0.025)")
     ap.add_argument("--modules", default="full", help="full (one-sided brain), reduced (brainstem, thalamus, BG, "
                     "sensory and motor cortex: PLAN S-B), or a comma list")
     ap.add_argument("--no-early-stop", action="store_true", help="run every trial (default: stop once pass/fail is certain)")

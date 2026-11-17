@@ -1,5 +1,48 @@
 # Reviews from the strategy chat (newest first)
 
+## 17 Nov 2026, 21:10 (IST): P1/P2 read. Third channel is out; the tie is a loop-gain problem. Stop P3; run lateral x3 / x4 under parallel loops at dt 0.05.
+
+Read P1_parallel.log and P2_parallel_go025.log (trial lines and tables), not the summary.
+
+What held: inhibition from the non-motor channel is 0.000; k = 0.075 per Hz. Rest in P1 is fine (1.27 / 1.07).
+What I got wrong: I predicted that removing it would let a winner emerge. It did not (D1 9/5, 8/8, 11/11, 10/10).
+My step 5 (go x0.3) was also wrong: stop P3 now. Reason below; go x0.25 already puts rest out (2.17 / 2.28).
+
+Why the channels tie (numbers from your tables):
+- Excitation onto both action channels is the same to 1-2% (2.10 / 2.09): 80% of it is the go cue, which is common.
+  Naive weights give no stimulus preference, by design. So the split must come from the competition itself.
+- Competition gain: go 0.2 -> 0.25 raised excitation by 0.45 and inhibition by 0.17, and D1 by about 2.4 Hz
+  (6.7 -> 9.1): slope about 8.6 Hz per uS*Hz net. Loop gain = slope x k = 8.6 x 0.075 = 0.64. Below 1, a small
+  difference between the channels shrinks instead of growing. Raising the go cue raises both channels and does not
+  change the gain. That is why every drive-level change (go, ctx, homeostasis) has tied.
+- The downstream chain is fine: the one trial with a split (P2, D1 15/4) gave GPi 29/58, relay 7.7/5.1,
+  motor 7.6/5.2 (ratio 1.46). The striatal split is the only missing piece.
+- Lateral x2 / x3 could not work before parallel loops, because it also multiplied the non-motor channel's 19-22 Hz
+  onto both action channels. That objection is gone now.
+
+Do now (no waiting):
+1. Stop P3. Add a dt option to probe_decision / run_task (dt 0.05 passes all 22 cells, 9 regions and the 6 loops
+   finished so far in ../brain-sim-dt05; use 0.05 for probes and S-D; the passing setting gets one 16-trial
+   confirmation at dt 0.025 during S-E).
+2. Two probes side by side, 5 threads each, 16 trials, full brain, tc 1.0, naive, parallel loops, go x0.25, dt 0.05:
+   - P4: --lateral 3   (LAT_W 0.018, predicted gain ~1.9)
+   - P5: --lateral 4   (LAT_W 0.024, predicted gain ~2.6)
+   Go x0.25 because an uninhibited winner at go 0.2 would reach only ~11 Hz; at 0.25 about 15. The stronger
+   lateral inhibition should also bring rest back under 2 Hz (rest inhibition x3-4).
+3. Early stop: after 8 trials, a probe with no action on 5 or more of 8 is stopped; do not wait for 16.
+4. Report per probe: the acceptance line, action 1 / action 2 counts, and the D1 pair on every trial.
+
+Decision rules:
+- A probe passes (no action < 15%, premature 0, rest < 2, winner >= 15, motor follows >= 75%, neither action > 75%):
+  write the setting into the model (PARALLEL_LOOPS on, LAT_W, TS_SCALE), rerun basal_ganglia region +
+  BG-thalamus + motor-loops tests, start S-D at once (pass-at-80, dt 0.05). If both pass, take x3.
+- Clean winners but one action > 75%: start S-D anyway with that setting (the wrong-action penalty and learning
+  are the remedy for a naive bias; the bench showed this); note the bias in the checkpoint.
+- Winner clean (ratio >= 3) but < 15 Hz: go x0.3 with the same lateral, once.
+- Still tied at x4 (D1 pairs within 1.5x on most trials): do not go higher. Write WAITING with the D1 pairs and the
+  window inhibition table; I will then look at the timing of the race (first 50 ms) rather than its strength.
+- Winner persists into the next trial's rest (rest D1 of one channel > 5 Hz): that is the Step 2c lock-in; report it.
+
 ## 17 Nov 2026, 18:20 (IST): RETHINK (owner asked). Stop the sweeps: the full brain's problem is a third channel. Closed-loop tests only from here.
 
 I went back to the raw logs (rec_full_base.log, rec_full_tc1.log, rec_reduced_base.log, motor_follow_tc1.log)
