@@ -1,6 +1,21 @@
-STATUS: CONTINUING S-D prep: sensory-share sweep (base replay) + cortical-side sweep (tc-1.0 replay) at c = 0
+STATUS: CONTINUING S-D prep: tc-1.0 replay sweep at c = 0 running (8 sessions, detached, started 17 Nov 12:40, ~2 h)
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 12:40: state for the next session (Claude Code restarting to update)
+- Sensory share 2/3 (bench --sens-share 4), base full replay, c = 0, no action / rest D1 / D2:
+  (0.875, 0.2) 100% 1.36/1.62; (1.0, 0.2) 100% 1.95/2.80; (1.0, 0.3) 92% 2.04/2.92; (1.25, 0.2) 95% 3.32/6.14 -> worse
+  than without the share (the share moves synapses from motor/prefrontal, which carry most of the response drive).
+- tc 1.0 full-brain recording (rec_full_tc1.npz, saved 16 Nov 23:51), its in-brain gate: no action 12/16, rest D1 / D2
+  1.08 / 1.32 Hz (OK), winner D1 3.9 Hz -> FAIL. Learned-weights probe at tc 1.0 (earlier): motor follows 5/7 (71%).
+- LOST TIME: the watcher meant to start the tc-1.0 sweep when that recording saved was killed overnight; the cores
+  sat idle from 23:51 to 12:40. Launched now with nohup (survives restarts): ctx 1.0 / 1.25 / 1.5 x go 0.2 / 0.3, and
+  (0.75, 0.4), (0.75, 0.5), all on rec_full_tc1.npz, c = 0, 40 trials -> brain/results/bench_psychometric_rt_*.txt.
+- Next: read those 8 results. A point with no action < 15% and rest < 2 goes to c = 0.4 / 0.8 and the robustness
+  batch (--cortex-gain 0.85 / 1.15); then in-brain 16 trials with the point written into the model; then S-D.
+  If none passes: STATUS WAITING with the sweep table (review 23:35): the gate likely needs a mechanism that holds its
+  own operating point (homeostatic gain on the MSNs' cortical input).
+- Also from /doctor (17 Nov): permissions.defaultMode = auto set in ~/.claude/settings.json (approved).
 
 ## 16 Nov 2026, 23:50: tc 1.0 in the brain (learned weights imposed, 16 trials) and review 23:35
 - Rest D1 / D2 1.33 / 1.38 Hz (OK: tc 1.0 removes the rest excess), but winner D1 6.8 Hz, no action 9/16.
