@@ -1,6 +1,17 @@
-STATUS: CONTINUING S-D prep: fast-settle smoke; then the nominal homeostasis case (c = 0 / 0.4 / 0.8) on the tc-1.0 replay
+STATUS: CONTINUING S-D prep: homeostasis with a response-window target (nominal case) after the cycle target met its rate at rest
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 15:20: homeostasis, nominal case (cycle target): settles by firing at rest
+- 20 mini-trials, tc-1.0 replay, cortex 0.875: gains oscillated (1.00 -> 1.57 -> 1.07 -> 1.40; 15% step with a lagging
+  4-trial average), not steady at the limit (D1 1.30-1.40, D2 1.28). Rest / window split at the end (review 13:55):
+  whole-cycle D1 ~4.3 Hz (target 4.37) = rest 2.0-3.6 Hz + response window ~7 Hz (est.); D2 rest 3-6 Hz. The target was
+  met by rest firing (> 2 Hz), the window stayed far below a 15 Hz winner. -> fails the gate on rest.
+- Prescribed fix applied: --homeo-target window, targets D1 9.77 / D2 5.74 Hz (the S-A pass's response-window means of
+  the action-channel cells); settling damped (eta 0.2, step <= 10%). c = 0 cycle-target session left running for its
+  no-action count; its c = 0.4 / 0.8 sessions stopped (they fail on rest).
+- Running: window-target smoke, then the nominal window-target case at c = 0 / 0.4 / 0.8 (3 x 2 threads);
+  full-trial settle comparison (cycle target, old settling) still running.
 
 ## 17 Nov 2026, 14:20: tc-1.0 replay sweep (c = 0, 40 trials; none / rest D1 / D2): no point passes
 - (0.75, 0.4) 80% 1.36/1.41; (0.75, 0.5) 68% 1.43/1.46; (1.0, 0.2) 100% 2.58/3.57; (1.0, 0.3) 92% 2.66/3.70;
