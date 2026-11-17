@@ -253,7 +253,8 @@ class Shim:
 
 
 KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback",
-         "replay", "surrogate", "fs_w", "fs_msn", "sens_share", "cortex_gain", "homeo", "homeo_settle", "homeo_g0")
+         "replay", "surrogate", "fs_w", "fs_msn", "sens_share", "cortex_gain", "homeo", "homeo_settle", "homeo_g0",
+         "homeo_mini")
 
 
 def knob_args(a):
@@ -351,17 +352,19 @@ def replay_trains(rec, key, n, task):
     if int(rec[f"{key}|n"]) != n:
         raise SystemExit(f"replay: {key} has {int(rec[f'{key}|n'])} cells in the recording, {n} in the bench (scale?)")
     r_tr, r_st = rec["trials"], [str(x) for x in rec["stimuli"]]
-    span = {round(float(b - a_), 3) for a_, b in r_tr} | {round(tr.t_end - tr.t0, 3) for tr in task.trials}
-    if len(span) != 1 or abs(r_tr[0][0] - task.trials[0].t0) > 1e-6:
-        raise SystemExit(f"replay: trial structure differs from the recording (trial lengths {sorted(span)} ms, "
-                         f"first trial {r_tr[0][0]:.0f} vs {task.trials[0].t0:.0f} ms; ITI?)")
+    rec_len = {round(float(b - a_), 3) for a_, b in r_tr}
+    longest = max(tr.t_end - tr.t0 for tr in task.trials)
+    if len(rec_len) != 1 or longest > min(rec_len) + 1e-6 or abs(r_tr[0][0] - task.trials[0].t0) > 1e-6:
+        raise SystemExit(f"replay: trial structure differs from the recording (recorded lengths {sorted(rec_len)} ms, "
+                         f"longest bench trial {longest:.0f} ms, first trial {r_tr[0][0]:.0f} vs {task.trials[0].t0:.0f} ms)")
     by_stim = {s_: [j for j, x in enumerate(r_st) if x == s_] for s_ in "AB"}
     seg_t, seg_i = [t_all[t_all < r_tr[0][0]]], [i_all[t_all < r_tr[0][0]]]
     used = {"A": 0, "B": 0}
     for tr in task.trials:
         j = by_stim[tr.stimulus][used[tr.stimulus] % len(by_stim[tr.stimulus])]
         used[tr.stimulus] += 1
-        a_, b = r_tr[j]
+        a_ = r_tr[j][0]
+        b = a_ + (tr.t_end - tr.t0)            # a mini-trial takes the first part of the recorded trial
         m = (t_all >= a_) & (t_all < b)
         seg_t.append(t_all[m] - a_ + tr.t0)
         seg_i.append(i_all[m])
@@ -505,7 +508,9 @@ def session(a):
     scale = CONFIG.get("scale", 1.0)
     nn = lambda module, pop: int(round(CONFIG[module][pop] * scale))
     n_settle = (40 if a.homeo_settle is None else a.homeo_settle) if a.homeo == "on" else 0
-    task = Task(n_trials=a.trials + n_settle, delay=0.0, seed=a.seed)
+    from brain import plasticity as _pl
+    task = Task(n_trials=a.trials + n_settle, delay=0.0, seed=a.seed,
+                itis=([_pl.HOMEO_SETTLE_ITI] * n_settle + [None] * a.trials) if n_settle and a.homeo_mini == "on" else None)
     tstop = task.tstop
     bg = build_bg(a, tstop)
     rng = np.random.default_rng(a.seed + 5000)
@@ -667,6 +672,7 @@ def session(a):
         prev_end = tr.t_resp_end
         if settle_end is None:            # homeostatic settling: go cue, no reward, no learning, not scored
             homeo.params = dict(plasticity.HOMEO_SETTLE)
+            homeo.target = dict(plasticity.HOMEO_TARGET_SHORT if a.homeo_mini == "on" else plasticity.HOMEO_TARGET)
             h_ = homeo.update(*span)
             hl = (f"settle {tr.index + 1:3d}  D1 {h_['msn_d1'][0]:5.2f} Hz (avg {h_['msn_d1'][1]:5.2f}) g {h_['msn_d1'][2]:.3f}"
                   f"  D2 {h_['msn_d2'][0]:5.2f} Hz (avg {h_['msn_d2'][1]:5.2f}) g {h_['msn_d2'][2]:.3f}"
@@ -674,12 +680,17 @@ def session(a):
                   f"  [{time.time() - t_wall:4.0f} s]")
             out.append(hl)
             print(hl, flush=True)
-            if homeo.settled() or tr.index + 1 >= n_settle:
+            steady = homeo.settled(n=2, tol=plasticity.HOMEO_SETTLED_TOL)
+            if steady or tr.index + 1 >= n_settle:
                 settle_end = tr.index + 1
                 homeo.params = dict(eta=plasticity.HOMEO_ETA, tau=plasticity.HOMEO_TAU, max_step=plasticity.HOMEO_MAX_STEP)
+                homeo.target = dict(plasticity.HOMEO_TARGET)
+                if a.homeo_mini == "on":
+                    homeo.ravg = {k_: v_ * (plasticity.HOMEO_TARGET[k_] / plasticity.HOMEO_TARGET_SHORT[k_])
+                                  for k_, v_ in homeo.ravg.items()}     # carry the average over to the full cycle
                 if learner:
                     learner.eta = eta_learn
-                msg = (f"settled after {settle_end} trials ({'gains steady' if homeo.settled() else 'limit reached'}): "
+                msg = (f"settled after {settle_end} {'mini-' if a.homeo_mini == 'on' else 'full '}trials ({'gains steady' if steady else 'limit reached'}): "
                        f"mean g D1 {homeo.g['msn_d1'].mean():.3f}, D2 {homeo.g['msn_d2'].mean():.3f}")
                 out.append(msg)
                 print(msg, flush=True)
@@ -1079,6 +1090,8 @@ def main():
                     "MSNs' cortical input (plasticity.HomeostaticScaling)")
     ap.add_argument("--homeo-settle", type=int, default=None, help="with --homeo on: up to this many settling trials first "
                     "(go cue, no reward, no learning, not scored; ends early once the gains are steady). Default 40")
+    ap.add_argument("--homeo-mini", default="on", choices=["on", "off"], help="settle in mini-trials (1000 ms cycle, "
+                    "short-cycle targets) or in full trials (check: same gains within 5%%)")
     ap.add_argument("--homeo-g0", default=None, help="with --homeo on: starting gains (.npz with msn_d1, msn_d2), e.g. a "
                     "settled session's <name>_gains.npz")
     ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model 0.001 uS)")

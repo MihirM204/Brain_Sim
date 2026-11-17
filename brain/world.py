@@ -63,7 +63,7 @@ NONE_FEEDBACK = False     # False: a no-action trial delivers no feedback (no do
 
 
 class Trial:
-    def __init__(self, index, t0, stimulus, delay):
+    def __init__(self, index, t0, stimulus, delay, iti=None):
         self.index, self.t0, self.stimulus = index, t0, stimulus
         if delay > 0:            # delayed task: the stimulus is gone when the go cue comes
             self.t_stim_off = t0 + STIM_MS
@@ -72,7 +72,7 @@ class Trial:
             self.t_go = t0 + STIM_MS
             self.t_stim_off = self.t_go + RESP_MS
         self.t_resp_end = self.t_go + RESP_MS
-        self.t_end = self.t_resp_end + ITI_MS
+        self.t_end = self.t_resp_end + (ITI_MS if iti is None else iti)
         self.correct = MAPPING[stimulus]
         self.action = None
         self.rates = None
@@ -82,9 +82,10 @@ class Trial:
 
 
 class Task:
-    def __init__(self, n_trials=20, delay=0.0, seed=1, t_first=1000.0, stimuli=None):
+    def __init__(self, n_trials=20, delay=0.0, seed=1, t_first=1000.0, stimuli=None, itis=None):
         """delay: ms between stimulus off and the go cue (0 = no working memory needed).
-        stimuli: explicit sequence ('ABBA...'); default alternates pseudo-randomly."""
+        stimuli: explicit sequence ('ABBA...'); default alternates pseudo-randomly.
+        itis: optional per-trial inter-trial interval (ms), e.g. short settling mini-trials first; default ITI_MS."""
         self.rng = np.random.default_rng(seed)
         self.delay = delay
         if stimuli is None:
@@ -94,7 +95,7 @@ class Task:
         self.trials = []
         t = t_first
         for i, s in enumerate(stimuli[:n_trials]):
-            tr = Trial(i, t, s, delay)
+            tr = Trial(i, t, s, delay, iti=None if itis is None else itis[i])
             self.trials.append(tr)
             t = tr.t_end
         self.tstop = t + 200.0
