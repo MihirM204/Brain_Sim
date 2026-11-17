@@ -1,6 +1,20 @@
-STATUS: CONTINUING S-D prep: tc-1.0 replay sweep at c = 0 running (8 sessions, detached, started 17 Nov 12:40, ~2 h)
+STATUS: CONTINUING S-D prep: tc-1.0 replay sweep (8 sessions, ~14:40) + homeostasis smoke; then homeostasis acceptance batch
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 13:15: homeostasis and failure mitigation built (reviews 00:55, 01:00)
+- Tagged the S-A pass: pass-SA-16nov (fe98935).
+- plasticity.HomeostaticScaling (README 22): targets D1 3.5 / D2 3.0 Hz from the S-A pass (3 seeds 3.42-3.63 /
+  2.97-3.14, whole-trial means estimated from window and rest rates). Bench: --homeo on, --homeo-settle, --homeo-g0
+  (settled gains saved as <name>_gains.npz). First smoke (tc-1.0 replay): gains rose 1.00 -> 1.24 / 1.25 over 3 settle
+  trials, cells' running rate 1.4 -> 1.7 Hz toward 3.5 / 3.0 (cut by my 15-min timeout; re-running to the end).
+  ~250 s per trial on the loaded Mac: settling 20-40 trials is 1.5-3 h per session -> consider cue-only mini-trials.
+- Failure mitigation: run_task per-trial checkpoint + --resume, early warning at 20 / 40, --homeo; runguard.py
+  manifest + refusal (run_task, bench drivers); smoke_then_run.sh (dry-run checked); watch_run.sh (stall -> kill ->
+  resume once -> give up: checked with a fake stalling command). Still to do: --resume in bench learning mode; a
+  real kill-and-resume test of run_task (needs free cores, after the sweep).
+- Fallback if homeostasis fails acceptance: WAITING with the full sweep table (time box reached: share sweep,
+  ctx/go sweeps on two recordings, FS, tc 1.0).
 
 ## 17 Nov 2026, 12:40: state for the next session (Claude Code restarting to update)
 - Sensory share 2/3 (bench --sens-share 4), base full replay, c = 0, no action / rest D1 / D2:
