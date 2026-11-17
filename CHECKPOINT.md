@@ -1,6 +1,15 @@
-STATUS: CONTINUING (review 18:20 RETHINK): full-brain probes P1 (parallel loops) and P2 (+ go x0.25), 16 trials each; dt 0.05 test in a worktree
+STATUS: CONTINUING: P3 = parallel loops + go x0.3 (review 18:20 step 5: winner < 12 Hz in P2 -> go x0.3 once, then report)
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 20:55: P1 / P2 (full brain, parallel loops, tc 1.0, 16 trials, no learning): reading holds, gate fails
+- Inhibition onto the action channels by source: from the non-motor channel 0.000 in both (it fires 19-22 Hz at the
+  cue, 4.6-5.3 at rest), from the other action channel 0.075 per Hz (review's 0.079). The third channel is out.
+- P1 (go 0.2): no action 10/16, premature 0, rest D1 / D2 1.27 / 1.07 (OK), winner D1 8.3 Hz, motor follows 6/6,
+  L5 ratio >= 1.15 on 6/16; acted: action 1 5, action 2 1. FAIL (no action, winner).
+- P2 (go 0.25): no action 9/16, rest 2.17 / 2.28 (OUT), winner 10.9 Hz, motor follows 5/7 (71%); action 1 4, action 2 3.
+  FAIL. The channels still separate weakly: typical 9/10, 8/10, 11/11, 10/10 Hz with GPi 0.8-0.9 of pre-cue.
+- Per review step 5: winner < 12 Hz in P2 -> go x0.3 once (P3, 8 threads), then stop and report.
 
 ## 17 Nov 2026, 18:45: RETHINK applied (review 18:20)
 - Stopped: lateral sweep, window/cycle homeostasis bench sessions, the lateral-x2 brain probe (logs kept).
