@@ -1,6 +1,15 @@
-STATUS: CONTINUING: P3 = parallel loops + go x0.3 (review 18:20 step 5: winner < 12 Hz in P2 -> go x0.3 once, then report)
+STATUS: CONTINUING (review 21:10): P4 = parallel loops + lateral x3, P5 = x4 (go x0.25, dt 0.05, 16 trials, early stop at 8)
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 22:10: review 21:10 applied
+- P3 (go x0.3) stopped (review: raising the go cue does not change the competition's loop gain, ~0.64 < 1).
+- dt 0.05 test (worktree ../brain-sim-dt05, run_all at scale 1.0): all 22 cells, 9 regions and 6 loops PASS
+  (olive-cerebellum, thalamus-reticular, basal_ganglia-thalamus, cortex-thalamus, motor-loops, cortex-hippocampus).
+  The powered callosum test (fails at 0.025 too) was stopped to free its cores. BRAIN_DT / --dt added (config keeps
+  0.025; tests unchanged); probes and S-D use 0.05; the passing setting gets a 16-trial check at 0.025 in S-E.
+- probe_decision --early8: stop after 8 trials if >= 5 had no action.
+- Running: P4 (lateral x3, LAT_W 0.018) and P5 (x4, 0.024), parallel loops, go x0.25, tc 1.0, naive, 5 threads each.
 
 ## 17 Nov 2026, 20:55: P1 / P2 (full brain, parallel loops, tc 1.0, 16 trials, no learning): reading holds, gate fails
 - Inhibition onto the action channels by source: from the non-motor channel 0.000 in both (it fires 19-22 Hz at the
