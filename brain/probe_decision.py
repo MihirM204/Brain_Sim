@@ -67,6 +67,8 @@ ap.add_argument("--learned", type=float, default=0.0,
 ap.add_argument("--bias", type=float, default=0.0,
                 help="extra fraction on the go-cue (thalamostriatal) weight onto channel-1 D1 cells only: "
                      "how large a channel bias the striatal race needs before it follows it")
+ap.add_argument("--load-ckpt", default=None, help="impose the learned cortex -> MSN weights of a run_task checkpoint "
+                "(e.g. brain/results/ckpt/sd_full_tc1.npz); use the run's --seed so the wiring matches (checked)")
 ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
 ap.add_argument("--modules", default="full", help="full (one-sided brain) or reduced (brainstem, thalamus, BG, sensory "
                 "and motor cortex: the S-B loop)")
@@ -135,6 +137,16 @@ if a.learned and not a.small:
             lr.ncs[i].weight[0] = lr.w0[i] * (1.0 + a.learned * (f - 1.0))
         n_set += int(m.sum())
     print(f"learned weights imposed (x{a.learned}) on {n_set} sensory L5 -> striatum synapses")
+if a.load_ckpt:
+    from brain.plasticity import CorticostriatalLearning
+    lr_ = CorticostriatalLearning(b, side="L")
+    ck_ = np.load(a.load_ckpt if os.path.isabs(a.load_ckpt) else os.path.join(os.path.dirname(HERE), a.load_ckpt))
+    if len(ck_["w"]) != lr_.n or not np.allclose(ck_["base"], lr_.w0, rtol=1e-9, atol=0):
+        raise SystemExit(f"--load-ckpt: the checkpoint's synapses ({len(ck_['w'])}) do not match this build ({lr_.n}) "
+                         "or their starting weights differ: use the run's --seed and modules")
+    for nc_, w_ in zip(lr_.ncs, ck_["w"]):
+        nc_.weight[0] = float(w_)
+    print(f"learned weights loaded from {a.load_ckpt} (after trial {int(ck_['k'])}) on {lr_.n} synapses; no learning", flush=True)
 if a.bias:
     bg0 = b.region("L", "basal_ganglia")
     ch1 = set(np.asarray(bg0.channels[0]["msn_d1"]).tolist())
