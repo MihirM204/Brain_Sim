@@ -1,6 +1,16 @@
-STATUS: CONTINUING S-D (running since 18 Nov 00:16; log brain/results/sd_full.log; watchdog brain/results/sd_watch.out)
+STATUS: CONTINUING: S-D attempt 1 FAIL (read-out); tc 1.5 / 2.0 probes with the learned weights (review 02:55)
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 03:45: S-D attempt 1 FAIL at trial 111 (fail certain); the striatum learned, the read-out drops trials
+- trials 1-40: 23 correct / 8 wrong / 9 none; 41-80: 27 / 1 / 12 (pass-at-80 needs 30); 81-111: 23 / 0 / 8.
+  Correct of acted from trial 41: 98% (50/51). Weight test PASS (A1 1.34, A2 0.50, B1 0.47, B2 1.71). Dopamine 4.4 Hz.
+- No-action trials after 40: 20 (A 7, B 13), each with a clean striatal choice, motor halves nearly equal. Acted after 40:
+  action 1 30, action 2 21. README 24. Kept: sd_full_tc1.log, ckpt/sd_full_tc1.npz, task_sd_full_tc1.txt.
+- Review 02:55 rule (same picture): probes tc 1.5 and 2.0, 16 trials, no learning, S-D weights loaded (probe --load-ckpt,
+  seed 1; wiring check passed: 14400 synapses, starting weights equal). Then a FRESH S-D at the lower tc with no action
+  < 15% and premature 0, after rerunning motor-loops and cortex-thalamus at that tc. Neither: WAITING with motor / relay
+  rates on no-action trials by action.
 
 ## 18 Nov 2026, 00:20: S-D running
 - Pre-tests with the S-D setting (dt 0.025): basal_ganglia region PASS, basal_ganglia-thalamus PASS, motor-loops PASS.

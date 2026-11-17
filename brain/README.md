@@ -792,6 +792,20 @@ in range: S-D anyway, judged on S-D". Written into the model:
 PARALLEL_LOOPS on, LAT_W 0.024, TS_SCALE 0.3, motor relay -> motor cortex
 1.0. dt 0.05 (BRAIN_DT) passed every cell, region and loop test that ran.
 
+(24) PLAN S-D, first attempt (18 Nov 2026, setting of item 23, motor
+thalamocortical scale 1.0, dt 0.05, 120 trials max). FAIL, stopped at trial
+111 (fail certain): trials 41-80 27 correct (pass-at-80 needs 30), trials
+61-111 35 of 51. The striatum learned the task: correct on 98% of acted
+trials from trial 41 (50 of 51; trials 81-111 23 of 23), weights A1 1.34 /
+A2 0.50 / B1 0.47 / B2 1.71, weight test PASS, dopamine alive (4.4 Hz).
+The misses are no-action trials (20 of 71 after trial 40; 13 on B): on
+each the striatum chose the right channel cleanly (D1 0/23, 18/0; GPi
+68/24) and motor cortex did not carry it past the 1.15 read-out ratio
+(motor halves ~4-6 Hz, nearly equal). Next (review 02:55): the motor
+thalamocortical gain (lowered to 1.0 for synchrony) with the learned
+weights loaded, tc 1.5 and 2.0; the lower passing one gets a fresh S-D.
+Log and checkpoint kept as sd_full_tc1.
+
 ## The nine modules and what each test checks
 
 | module | signature test |

@@ -1,5 +1,27 @@
 # Reviews from the strategy chat (newest first)
 
+## 18 Nov 2026, 02:55 (IST): S-D at trial 87 read. The striatum has learned the task; the misses are motor read-out. Rules for when it ends.
+
+From sd_full.log, trials 41-80: correct 27, wrong 1, no action 12. Of the trials with an action, 27/28 (96%) correct.
+On every no-action trial the striatum chose the right action cleanly (D1 0/23, 0/22, 16/1; GPi 68/24), and motor
+cortex did not carry it past 1.15 (motor 5.6/5.5, 4.2/4.6). Weights A1 1.31 / A2 0.49 / B1 0.46 / B2 1.67.
+So the pass-at-80 miss (27/40 = 67.5%) is the 30% no-action rate, not learning. Trials 81-87 are 7/7. Let it run to 120.
+
+When S-D ends (no waiting for me):
+- pass120: go to S-E as planned.
+- Not passed, with the same picture (acted trials >= 90% correct, no action > 15%): the one change is the
+  thalamocortical gain (lowered to 1.0 on 16 Nov for synchrony).
+  1. Two probes side by side, 5 threads, dt 0.05, 16 trials, NO learning, weights loaded from the S-D checkpoint
+     (brain/results/ckpt/sd_full.npz): tc 1.5 and tc 2.0. Report no action, premature, correct of acted, motor ratio.
+  2. Take the lower tc that gives no action < 15% with premature 0. Then the official run is a FRESH naive S-D with
+     that tc (120 max, pass-at-80, dt 0.05), not a resumed one: the pass must come from one setting start to finish.
+     Rerun the motor-loops and cortex-thalamus tests with that tc first (they cover it).
+  3. If neither tc gets no action < 15%: WAITING with the motor L5 half rates and relay rates on no-action trials
+     for action 1 and action 2 separately (B / action 2 trials miss more often: 9 of the 12).
+- Any other failure picture (wrong actions returning, weights collapsing, one action > 75%): WAITING with the last 40
+  trial lines.
+- Keep the S-D log, checkpoint and summary under a name that will not be overwritten (sd_full_tc1).
+
 ## 17 Nov 2026, 23:30 (IST): P4/P5 read: the loop-gain reading is confirmed. What is left is downstream of the striatum.
 
 Read P4_lat3.log trial lines. The striatum now decides on 15 of 16 trials (16/1, 2/15, 15/1, 1/14; GPi 25/64, 62/28),
