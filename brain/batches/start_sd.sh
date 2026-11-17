@@ -29,6 +29,10 @@ if grep -qE " (FAIL|ERROR) " brain/results/sd_pretests.log; then
   exit 1
 fi
 echo "== smoke $(date)"
-caffeinate -i "${smoke[@]}" > brain/results/sd_smoke.log 2>&1 || { echo "smoke failed (brain/results/sd_smoke.log)" >&2; exit 1; }
+caffeinate -i "${smoke[@]}" > brain/results/sd_smoke.log 2>&1 || true
+# a 2-trial learning run always fails its learning tests (exit 1): the smoke test is that it ran to its summary line
+if grep -q "Traceback" brain/results/sd_smoke.log || ! grep -q "sd_full_smoke: " brain/results/sd_smoke.log; then
+  echo "smoke failed (brain/results/sd_smoke.log)" >&2; exit 1
+fi
 echo "== S-D $(date)"
 exec brain/watch_run.sh brain/results/sd_full.log "${sd[@]}"
