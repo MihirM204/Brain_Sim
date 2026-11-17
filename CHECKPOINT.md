@@ -1,6 +1,15 @@
-STATUS: CONTINUING (review 21:10): P4 = parallel loops + lateral x3, P5 = x4 (go x0.25, dt 0.05, 16 trials, early stop at 8)
+STATUS: CONTINUING: go x0.3 at lateral x3 and x4 (clean winners at 14 Hz; review 21:10 rule), then S-D
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 23:00: P4 / P5 (parallel loops, go x0.25, dt 0.05, 16 trials, naive): the channels separate
+- Lateral x3 (LAT_W 0.018): clean winners on nearly every trial (16/1, 2/15, 15/1, 1/14 ...); no action 7/16, premature 0,
+  rest D1 / D2 0.87 / 0.92, winner D1 13.9 Hz, motor follows 9/9, L5 ratio >= 1.15 on 9/16; acted: action 1 3, action 2 6.
+  Inhibition 0.226 per Hz from the other action channel, 0 from the non-motor channel. FAIL (no action, winner < 15).
+- Lateral x4 (0.024): no action 6/16, rest 1.49 / 1.52, winner 14.1, motor follows 10/10; action 1 6, action 2 4.
+  0.300 per Hz. FAIL (no action, winner < 15). No lock-in into the next trial's rest in either.
+- No-action trials have clean winners too (13/3, 15/2, 13/2 with GPi ~0.6-0.65 of pre-cue): the winner is just short.
+- Rule (review 21:10): clean winner (ratio >= 3) but < 15 Hz -> go x0.3 once with the same lateral: running x3 and x4.
 
 ## 17 Nov 2026, 22:10: review 21:10 applied
 - P3 (go x0.3) stopped (review: raising the go cue does not change the competition's loop gain, ~0.64 < 1).
