@@ -43,6 +43,9 @@ ap.add_argument("--threads", type=int, default=None)
 ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model: 0.001)")
 ap.add_argument("--lateral", type=float, default=1.0, help="D1 -> D1 between-channel inhibition factor")
 ap.add_argument("--ts", type=float, default=None, help="thalamostriatal (go cue) weight onto D1 (model: 0.006)")
+ap.add_argument("--parallel-loops", action="store_true", help="basal_ganglia.PARALLEL_LOOPS: D1 -> D1 inhibition only "
+                "between the two action channels; prefrontal L5 -> channel 1 only (review 17 Nov 2026, 18:20)")
+ap.add_argument("--go-scale", type=float, default=None, help="basal_ganglia.TS_SCALE, the go-cue weight factor (model 0.2)")
 ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cortex scale (model: 2.0)")
 ap.add_argument("--ctx-scale", type=float, default=None, help="cortex -> striatum pathway scale (model: 1.0)")
 ap.add_argument("--sens-scale", type=float, default=None, help="sensory cortex L5 -> striatum pathway scale (model: 1.0)")
@@ -66,6 +69,12 @@ a = ap.parse_args()
 
 if a.ts is not None:
     bgm.TS_W = (a.ts, bgm.TS_W[1], bgm.TS_W[2])
+if a.parallel_loops:
+    bgm.PARALLEL_LOOPS = True
+if a.go_scale is not None:
+    bgm.TS_SCALE = a.go_scale
+print(f"model: parallel loops {bgm.PARALLEL_LOOPS}, go cue x{bgm.TS_SCALE}, cortex->MSN x{bgm.CTX_MSN_SCALE}, "
+      f"LAT_W {bgm.LAT_W}", flush=True)
 if a.tc is not None:
     connectome.PATHWAYS = [p._replace(scale=a.tc) if (p.src_pop == "motor_relay" and p.dst_region == "motor_cortex") else p
                            for p in connectome.PATHWAYS]
@@ -167,12 +176,14 @@ print("rest L5 rates (Hz): " + ", ".join(f"{m.split('_')[0]} {v:.1f}" for m, v i
 for tr in task.trials:
     act = task.read_action(b, tr)
     d10, d12, g0, g2, m0, m1 = task.choice_trace(b, tr)
+    n1w, n1g, n1r = task.nonmotor_trace(b, tr)
     r0, r1, _, _ = tr.rates
     w = (tr.t_go, tr.t_resp_end)
     cue = rel.rates(*w)[go_patch].mean()
     pre = d1.rates(tr.t_go - 300.0, tr.t_go).mean()
     print(f"  {tr.stimulus}: action {act}  go-cue relay {cue:.0f}  D1 before {pre:.1f}  FS {fs.rates(*w).mean():.1f}  D2 {d2.rates(*w).mean():.1f}  "
-          f"{'correct' if act == tr.correct else 'wrong' if act else '-'}  D1 {d10:.0f}/{d12:.0f}  GPi {g0:.0f}/{g2:.0f}  relay {m0:.1f}/{m1:.1f}  motor {r0:.1f}/{r1:.1f}")
+          f"{'correct' if act == tr.correct else 'wrong' if act else '-'}  D1 {d10:.0f}/{d12:.0f} (non-motor {n1w:.0f}, rest {n1r:.1f})  "
+          f"GPi {g0:.0f}/{g2:.0f} (non-motor {n1g:.0f})  relay {m0:.1f}/{m1:.1f}  motor {r0:.1f}/{r1:.1f}")
 print("a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)")
 
 # ---- readout 1: how selective is sensory L5 for the stimulus? (rates per column, stimulus window)
@@ -269,6 +280,34 @@ for nm, pop in (("d1", d1), ("d2", d2)):
                     + (f"   Fano {np.mean(fanos):5.2f}" if fanos else ""))
     print("\n".join(rows))
     print(f"  {nm} total: E {tot['E']:.3f}, I {tot['I']:.3f};  rest rate {np.mean([pop.rates(*w_)[act_cells[nm]].mean() for w_ in rest_wins]):.2f} Hz")
+
+# ---- D1 -> D1 inhibition by SOURCE channel (review 17 Nov 2026, 18:20): onto each action channel, in the response
+# window and at rest (uS*Hz per target cell; per Hz of the source channel it should be ~0.079 from the other action
+# channel, and nothing from channel 1 once the loops are parallel)
+lat_lbl = [k for k in bg.ncs if k.startswith("d1->d1")]
+names = {0: "action 1", 1: "non-motor", 2: "action 2"}
+print("\nD1 -> D1 inhibition onto each action channel, by source channel (uS*Hz per cell) [source D1 rate Hz]:")
+for wname, wf in (("window", lambda tr: (tr.t_go, tr.t_resp_end)), ("rest", lambda tr: (tr.t0 - 300.0, tr.t0))):
+    for tgt in (0, 2):
+        tcells = set(np.asarray(ch[tgt]["msn_d1"]).tolist())
+        parts = {}
+        for src in (0, 1, 2):
+            if src == tgt:
+                continue
+            scells = set(np.asarray(ch[src]["msn_d1"]).tolist())
+            tot, rate = [], []
+            for tr in task.trials:
+                rr = np.asarray(d1.rates(*wf(tr)))
+                v = 0.0
+                for lb in lat_lbl:
+                    for nc, m in zip(bg.ncs[lb], bg.nc_meta[lb]):
+                        if m[3] in tcells and m[1] in scells:
+                            v += nc.weight[0] * rr[m[1]]
+                tot.append(v / len(tcells))
+                rate.append(rr[list(scells)].mean())
+            parts[src] = (np.mean(tot), np.mean(rate))
+        print(f"  {wname:<6} onto {names[tgt]}: " + ", ".join(
+            f"from {names[k]} {v[0]:.3f} [{v[1]:.1f} Hz; {v[0] / max(v[1], 1e-3):.3f} per Hz]" for k, v in parts.items()))
 
 # ---- gate acceptance in the brain (review 16 Nov 2026): no action < 15%, premature 0, rest D1/D2 < 2 Hz,
 # winner D1 >= 15 Hz in the response window

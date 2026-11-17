@@ -114,8 +114,11 @@ class Brain:
         # wire
         want = set(connectome.LOOPS) if loops is None else set(loops)   # [] = no pathways at all
         live = []
+        from brain.regions import basal_ganglia as _bgm
         for p in connectome.PATHWAYS:
             if p.loop not in want:
+                continue
+            if _bgm.PARALLEL_LOOPS and connectome.motor_loop_excluded(p):
                 continue
             for side in self.sides:
                 src = self.region(side, p.src_region)

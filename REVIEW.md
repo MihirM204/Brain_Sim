@@ -1,5 +1,90 @@
 # Reviews from the strategy chat (newest first)
 
+## 17 Nov 2026, 18:20 (IST): RETHINK (owner asked). Stop the sweeps: the full brain's problem is a third channel. Closed-loop tests only from here.
+
+I went back to the raw logs (rec_full_base.log, rec_full_tc1.log, rec_reduced_base.log, motor_follow_tc1.log)
+instead of the summaries. Three of my own decisions were wrong, and one fact was sitting in your drive tables.
+
+**The fact.** The D1 -> D1 inhibition onto an action channel, per Hz of the channel that sends it, is
+0.079 uS*Hz/Hz. Reduced loop, response window, A trials: 0.360 onto action 1 (action 2 fires 4.9 Hz) and 0.770
+onto action 2 (action 1 fires 10.1 Hz): explained by the other action channel alone. Rest: 0.046 at 0.6 Hz. Fits.
+Full brain: each action channel receives 0.97-1.04 while the two action channels fire about 5 Hz each, which is
+worth about 0.4. The other ~0.6 has one possible source: **channel 1 of the code, the non-motor
+(prefrontal / association) channel.** Solving the four window equations (A and B, each action channel) gives
+its D1 rate as 7.4, 7.5, 8.1, 8.1 Hz in the response window, and the rest tables give 3.1 Hz at rest (3.8 at
+tc 1.0, where it supplies 0.30 of the 0.38 rest inhibition). So in the full brain the non-motor channel is the
+most active of the three on every trial, it wins or half-wins the go-cue race, and it holds both action
+channels down. It is never printed (trial lines show channels 0 and 2 only). This is the "weak winner", the
+"ties", the 11 Nov "neither channel responds", and why more cortex made things worse (it feeds that channel
+too). The replay recordings contain the same channel, so every replay sweep since 16 Nov measured this and
+not the gate. In the reduced loop that channel has no cortical input and is silent, which is why the reduced
+loop acts (10/16) and the full brain does not.
+
+Two more things in the same logs:
+- With the bench-learned weights imposed (motor_follow_tc1) the full brain's striatum already picks the right
+  channel on about 14 of 16 trials (B: D1 2/8-10 every time; A: 5-9 / 2-3), at 5-10 Hz. The decision reads the
+  weights in the brain. It is being suppressed, so GPi only reaches 0.65-0.70 and the action fails.
+- The excitatory drive onto the action channels in the window is the same in the full brain and the reduced
+  loop (2.18 vs 2.17). Without the third channel's inhibition the full brain should sit where the reduced
+  loop sits (D1 about 10 vs 5).
+
+**Why it is a wiring error, not a tuning problem.** In the brain the motor loop and the associative loop are
+separate, parallel circuits: different striatal territories, MSN collaterals are local, and prefrontal cortex
+projects to the associative striatum, not the motor striatum. I wired them into one competition
+(basal_ganglia.py line 158: `others` = every other channel; connectome: prefrontal L5 -> ch0 and ch2).
+
+**My method errors, corrected from now:** (1) the bench and the replay were judges; they are open loop and
+disagree with the brain (replay 98% no action where the brain itself gave 69%; reduced 90% vs 37%). Judge
+only in the closed loop. (2) Mechanisms were added to a decision with no margin. No new mechanism unless a
+closed-loop probe shows a specific need. (3) Dropping the reduced loop hid that the two circuits differ by
+exactly this channel.
+
+**Do now, in this order.**
+
+0. Stop the lateral sweep (stronger D1 -> D1 inhibition strengthens the third channel's hold; it cannot help).
+   Keep the logs. No more bench or replay sessions as judges; the bench stays for unit checks of the learning rule.
+1. Print every channel. Trial lines and probe tables in probe_decision.py, run_task.py (choice_trace) and the
+   bench: D1 and GPi for action 1 / action 2 / non-motor, the non-motor channel's rest rate, and in the
+   inhibition table the source channel of the D1 -> D1 inhibition. Nothing in the decision path may be summarised away.
+2. `parallel_loops` switch in the model (off by default until accepted, so the region and loop tests are
+   untouched for now):
+   a. D1 -> D1 between-channel inhibition only between the two action channels (0 <-> 2); none to or from
+      channel 1.
+   c. connectome: prefrontal L5 -> channel 1 only (drop prefrontal -> ch0 and -> ch2; hyperdirect unchanged).
+      The shared fan-in of the action-channel MSNs then splits between motor and sensory L5, as in the
+      reduced loop (more of the stimulus, less of the most synchronous input).
+   (Leave the go cue reaching all channels: once channel 1 cannot inhibit the action channels its firing at
+   the cue is harmless. One change less.)
+3. Two full-brain probes side by side (probe_decision, 16 trials, no learning, naive weights, tc 1.0,
+   4 threads each): P1 = parallel loops (a + c); P2 = the same with go cue x0.25 (margin; the go cue is quiet
+   at rest, so it adds drive in the window only). Report for each: the in-brain gate acceptance list, all three
+   channels, the inhibition table by source, motor-follow, action 1 / 2 split.
+   What I expect if the reading is right: inhibition onto the action channels about 0.079 x the other action
+   channel's rate and nothing from channel 1; winner D1 at reduced-loop level or better in P1 (about 10 vs 5,
+   acting on about 60%), higher in P2. If the inhibition does not drop, the reading is wrong: stop and report.
+4. On the remaining 2 cores, beside the probes: can the time step go from 0.025 to 0.05 ms (halves every run)?
+   Run the cell tests, then run_all (regions, then loops) at dt 0.05, results in a separate folder. Adopt 0.05
+   only if every test that passes at 0.025 passes at 0.05 with nothing retuned; any failure -> drop the idea for
+   good and note it. If adopted, everything from the next probe on runs at 0.05 and S-E verifies at 0.05. (The
+   owner may veto this; it is a numerics change, so the tests are the gate.)
+5. After the probes, without waiting for me:
+   - a probe passes the in-brain acceptance (no action < 15%, premature 0, rest D1 / D2 < 2 Hz, winner D1
+     >= 15 Hz, motor follows >= 75%) and both actions occur (neither above 75% of acted trials): write that
+     setting into the model, switch parallel_loops on, re-run the basal_ganglia region test and the
+     basal_ganglia-thalamus and motor-loops loop tests (minutes), then **start S-D at once** (full one-sided
+     brain, learning from naive weights, no-feedback-on-no-action rule, covariance x2, pass-at-80, checkpoints,
+     early warning at 20 / 40, live feed on, all 10 threads).
+   - acts but one action takes more than 75%: that is a channel bias (the steep gate turns a few percent of
+     drive asymmetry into a 2:1 rate asymmetry; the reduced loop does it too, always action 1, because motor
+     half 0 drives its channel 0.25 vs 0.185). Use the homeostasis you built, cycle target, in the brain
+     (rest is quiet now, so the target is met in the window): settle about 14 full trials without reward,
+     16-trial check, then S-D with the slow homeostasis on.
+   - winner still below 12 Hz in P2: go x0.3 once, then stop and report.
+   - motor cortex does not follow a clean striatal winner (>= 15 Hz): tc 1.5 once.
+6. S-E follows S-D as planned, on the same code and time step.
+
+Any result that contradicts the reading above: STATUS WAITING with the tables; do not improvise a new mechanism.
+
 ## 17 Nov 2026, 16:00 (IST): read the trial lines: the drive is there, the channels tie. Test the competition.
 
 I read the replay logs (psy_rt_*, psy_hn_c0). Three things stand out, and they change what to test next.

@@ -183,13 +183,15 @@ def run(args):
         amp = task.reward(b, tr, action)
         r0, r1, b0, b1 = tr.rates
         d10, d12, g0, g2, m0, m1 = task.choice_trace(b, tr)
+        n1w, n1g, n1r = task.nonmotor_trace(b, tr)
         winners.append(max(d10, d12))
         if homeo is not None:
             homeo.update(max(prev_end, tr.t_resp_end - (tr.t_end - tr.t0)), tr.t_resp_end)
         prev_end = tr.t_resp_end
         verdict = "no action" if action == 0 else ("correct" if action == tr.correct else "wrong")
         line = (f"trial {tr.index + 1:2d}  stimulus {tr.stimulus} (wants {tr.correct})  action {action}  {verdict:<9}  "
-                f"D1 {d10:.0f}/{d12:.0f} GPi {g0:.0f}/{g2:.0f} relay {m0:.1f}/{m1:.1f} motor {r0:.1f}/{r1:.1f} Hz  "
+                f"D1 {d10:.0f}/{d12:.0f} (non-motor {n1w:.0f}, rest {n1r:.1f}) GPi {g0:.0f}/{g2:.0f} (non-motor {n1g:.0f}) "
+                f"relay {m0:.1f}/{m1:.1f} motor {r0:.1f}/{r1:.1f} Hz  "
                 f"outcome {amp:+.2f} nA  dopamine {da.level:.2f}  [{(time.time() - t_wall) / 60:.0f} min]")
         lines.append(line)
         say(line)

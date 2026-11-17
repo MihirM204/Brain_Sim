@@ -37,6 +37,10 @@ D1_GAIN = lambda da: 0.5 + 0.5 * da          # dopamine boosts cortex->D1 ...
 D2_GAIN = lambda da: 1.6 - 0.6 * da          # ... and damps cortex->D2
 D2_BIAS = lambda da: 0.25 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
 LAT_W, LAT_K = 0.006, 12      # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
+PARALLEL_LOOPS = False         # True: the motor loop (channels 0 and 2) and the non-motor loop (channel 1) are separate
+                               # parallel circuits (review 17 Nov 2026, 18:20): D1 -> D1 inhibition only between the two
+                               # action channels, and prefrontal L5 reaches channel 1 only (connectome filter in
+                               # assembly.Brain). False = one competition among all three channels (until accepted)
                               # (0.012 until 14 Nov 2026; halving it gave the steepest psychometric curve, PLAN step 2c)
 # in-brain input balance (PLAN step 2, 14 Nov 2026): the go cue should gate and cortex choose. Chosen from
 # the gate map (results/bench_gatemap_nmda0.3.txt): go cue alone 1.4 Hz, cortex alone 0.4 Hz, both 16.6 Hz,
@@ -154,8 +158,11 @@ def build(threads=None, seed=None, tstop=3000.0, dopamine=1.0, drive=None, gener
     # when a go cue excites every channel, the one that gets ahead silences the
     # rest and only the chosen channel's D1 cells stay active
     if lateral > 0:
+        compete = (0, 2) if PARALLEL_LOOPS else tuple(range(len(r.channels)))
         for i, ch in enumerate(r.channels):
-            others = np.concatenate([o["msn_d1"] for j, o in enumerate(r.channels) if j != i])
+            if i not in compete:
+                continue
+            others = np.concatenate([o["msn_d1"] for j, o in enumerate(r.channels) if j != i and j in compete])
             r.connect(d1, d1, k=LAT_K, w=LAT_W * lateral, delay=1.0, pre_idx=ch["msn_d1"], post_idx=others,
                       label="d1->d1 (other channels)")
     # direct and indirect paths, channel by channel

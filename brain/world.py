@@ -170,6 +170,17 @@ class Task:
                 float(gpi[ch[0]["gpi"]].mean()), float(gpi[ch[2]["gpi"]].mean()),
                 float(rr[h[0]].mean()), float(rr[h[1]].mean()))
 
+    def nonmotor_trace(self, b, trial, side="L"):
+        """The third striatal channel (channel 1 of the code: the non-motor, prefrontal / association loop): its
+        D1 rate and GPi rate in the response window and its D1 rate at rest (300 ms before the stimulus). It is not
+        an action, but it competes in the striatum, so every decision readout prints it (review 17 Nov 2026, 18:20)."""
+        bg = b.region(side, "basal_ganglia")
+        c1 = bg.channels[1]
+        d1w = float(bg.pops["msn_d1"].rates(trial.t_go, trial.t_resp_end)[c1["msn_d1"]].mean())
+        gw = float(bg.pops["gpi"].rates(trial.t_go, trial.t_resp_end)[c1["gpi"]].mean())
+        d1r = float(bg.pops["msn_d1"].rates(trial.t0 - 300.0, trial.t0)[c1["msn_d1"]].mean())
+        return d1w, gw, d1r
+
     # ------------------------------------------------------------ reward
     def attach(self, b):
         """One current clamp per dopamine cell, re-aimed at each outcome (made

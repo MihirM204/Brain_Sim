@@ -102,6 +102,13 @@ PATHWAYS = [
     P("neuromodulators", "prefrontal_cortex", "l5", "brainstem", "prefrontal", scale=0.5, delay=5.0, k=3),
 ]
 
+def motor_loop_excluded(p):
+    """With basal_ganglia.PARALLEL_LOOPS: the pathways that do not exist when the motor and non-motor loops are
+    separate circuits (prefrontal L5 -> the two action channels; prefrontal reaches channel 1 only)."""
+    return (p.src_region == "prefrontal_cortex" and p.dst_region == "basal_ganglia" and p.dst_port == "cortex"
+            and p.post in ("ch0", "ch2"))
+
+
 LOOPS = []
 for _p in PATHWAYS:
     if _p.loop not in LOOPS:
