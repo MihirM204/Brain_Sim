@@ -1,6 +1,13 @@
-STATUS: CONTINUING S-D (full one-sided brain, 120 trials, dt 0.05; gate at 15-25% no action, S-D started)
+STATUS: CONTINUING S-D (running since 18 Nov 00:16; log brain/results/sd_full.log; watchdog brain/results/sd_watch.out)
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 00:20: S-D running
+- Pre-tests with the S-D setting (dt 0.025): basal_ganglia region PASS, basal_ganglia-thalamus PASS, motor-loops PASS.
+- Smoke (2 trials) ran to its summary (D1 20/0 -> action 1 correct; 2/20 -> no action); the script read its exit code 1
+  (2-trial learning tests always fail) as a crash: fixed (summary line, no traceback), S-D started directly.
+- S-D: full one-sided brain, 120 trials, naive, dt 0.05, 10 threads, live feed, pass-at-80, checkpoint per trial
+  (brain/results/ckpt/sd_full.npz), early warning at 20 / 40, watchdog. ~3-4 min per trial expected.
 
 ## 17 Nov 2026, 23:55: go x0.3 probes; S-D started
 - Lateral x3, go x0.3: no action 4/16 (25%), premature 0, rest 1.72 / 1.81, winner D1 19.1, motor follows 11/12, actions 5/7.
