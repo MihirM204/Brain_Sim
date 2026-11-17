@@ -119,6 +119,9 @@ def run(args):
             zg = np.load(args.homeo_g0 if os.path.isabs(args.homeo_g0) else os.path.join(os.path.dirname(HERE), args.homeo_g0))
             g0 = {"msn_d1": zg["msn_d1"], "msn_d2": zg["msn_d2"]}
         homeo = HomeostaticScaling(b.region("L", "basal_ganglia"), learner, g_init=g0)
+        if args.settle_only:          # settling in the brain: fast rates, cycle target, no reward, no learning
+            from brain import plasticity as _pl
+            homeo.params = dict(_pl.HOMEO_SETTLE)
     if ck is not None:
         if homeo is not None and "g_d1" in ck:
             homeo._apply("msn_d1", np.asarray(ck["g_d1"], float))
@@ -180,13 +183,19 @@ def run(args):
         b.run(tr.t_resp_end, show=False, t_start=None if first else True, callbacks=callbacks)
         first = False
         action = task.read_action(b, tr)
-        amp = task.reward(b, tr, action)
+        amp = 0.0 if args.settle_only else task.reward(b, tr, action)
         r0, r1, b0, b1 = tr.rates
         d10, d12, g0, g2, m0, m1 = task.choice_trace(b, tr)
         n1w, n1g, n1r = task.nonmotor_trace(b, tr)
         winners.append(max(d10, d12))
         if homeo is not None:
-            homeo.update(max(prev_end, tr.t_resp_end - (tr.t_end - tr.t0)), tr.t_resp_end)
+            h_ = homeo.update(max(prev_end, tr.t_resp_end - (tr.t_end - tr.t0)), tr.t_resp_end)
+            say(f"homeostasis: D1 {h_['msn_d1'][0]:.2f} Hz (avg {h_['msn_d1'][1]:.2f}) g {h_['msn_d1'][2]:.3f}, "
+                f"D2 {h_['msn_d2'][0]:.2f} Hz (avg {h_['msn_d2'][1]:.2f}) g {h_['msn_d2'][2]:.3f}")
+            if args.settle_only:
+                gp = os.path.join(HERE, "results", "ckpt", f"{args.name or 'settle'}_gains.npz")
+                os.makedirs(os.path.dirname(gp), exist_ok=True)
+                np.savez(gp, msn_d1=homeo.g["msn_d1"], msn_d2=homeo.g["msn_d2"])     # after every trial
         prev_end = tr.t_resp_end
         verdict = "no action" if action == 0 else ("correct" if action == tr.correct else "wrong")
         line = (f"trial {tr.index + 1:2d}  stimulus {tr.stimulus} (wants {tr.correct})  action {action}  {verdict:<9}  "
@@ -263,6 +272,13 @@ def main():
                     "MSNs' cortical input (plasticity.HomeostaticScaling)")
     ap.add_argument("--homeo-g0", default=None, help="starting gains (.npz msn_d1, msn_d2), from a settled bench session")
     ap.add_argument("--allow-dirty", action="store_true", help="run with uncommitted model changes (smoke tests only)")
+    ap.add_argument("--settle-only", action="store_true", help="homeostatic settling in the brain: --trials N trials, "
+                    "no reward, no learning, cycle target, fast rates; gains saved after every trial to "
+                    "results/ckpt/<name>_gains.npz (then use --homeo-g0)")
+    ap.add_argument("--parallel-loops", action="store_true", help="basal_ganglia.PARALLEL_LOOPS (motor and non-motor "
+                    "loops as separate circuits)")
+    ap.add_argument("--tc", type=float, default=None, help="motor relay -> motor cortex pathway scale (model 2.0)")
+    ap.add_argument("--go-scale", type=float, default=None, help="basal_ganglia.TS_SCALE (model 0.2)")
     ap.add_argument("--trials", type=int, default=20)
     ap.add_argument("--delay", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=1)
@@ -272,6 +288,17 @@ def main():
     ap.add_argument("--no-figure", action="store_true")
     ap.add_argument("--name", default=None)
     a = ap.parse_args()
+    if a.settle_only:
+        a.homeo, a.no_learning = "on", True
+    from brain.regions import basal_ganglia as _bgm
+    from brain import connectome as _cn
+    if a.parallel_loops:
+        _bgm.PARALLEL_LOOPS = True
+    if a.go_scale is not None:
+        _bgm.TS_SCALE = a.go_scale
+    if a.tc is not None:
+        _cn.PATHWAYS = [p._replace(scale=a.tc) if (p.src_pop == "motor_relay" and p.dst_region == "motor_cortex") else p
+                        for p in _cn.PATHWAYS]
     name = a.name or (f"world_check" if a.no_learning else f"learn_delay{a.delay:.0f}")
     if a.checkpoint == "none" or a.no_learning:
         a.checkpoint = None
