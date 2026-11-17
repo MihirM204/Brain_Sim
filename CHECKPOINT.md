@@ -1,6 +1,19 @@
-STATUS: CONTINUING S-D prep (review 16:00): D1->D1 lateral sweep on the tc-1.0 replay (x1.5 / x2 / x3 with window homeostasis; x2 at 0.75/0.4)
+STATUS: CONTINUING (review 18:20 RETHINK): full-brain probes P1 (parallel loops) and P2 (+ go x0.25), 16 trials each; dt 0.05 test in a worktree
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 18:45: RETHINK applied (review 18:20)
+- Stopped: lateral sweep, window/cycle homeostasis bench sessions, the lateral-x2 brain probe (logs kept).
+- Every decision readout now prints the non-motor channel (channel 1): world.nonmotor_trace; run_task and probe_decision
+  trial lines (D1 and GPi of action 1 / action 2 / non-motor, non-motor rest rate); probe table of D1 -> D1 inhibition
+  onto each action channel by source channel.
+- basal_ganglia.PARALLEL_LOOPS (off by default): D1 -> D1 inhibition only between channels 0 and 2; prefrontal L5 ->
+  channel 1 only (connectome.motor_loop_excluded, filtered in assembly.Brain). probe_decision --parallel-loops, --go-scale.
+- Smoke (2 trials, full brain, tc 1.0, parallel loops): inhibition onto the action channels from the non-motor channel
+  0.000 (it fires 17-19 Hz at the cue), from the other action channel 0.073-0.075 per Hz (review's reading: 0.079):
+  the reading holds. Both trials acted, motor followed 2/2, rest D1 / D2 2.96 / 3.33 (2 trials only).
+- Running: P1 = parallel loops, P2 = parallel loops + go x0.25 (16 trials, no learning, tc 1.0, 4 threads each);
+  dt 0.05 test: run_all at scale 1.0 in the worktree ../brain-sim-dt05 (config dt 0.05, 2 threads, results there).
 
 ## 17 Nov 2026, 16:20: window-target homeostasis: the window is met, rest is not; review 16:00
 - Window target (D1 9.77 / D2 5.74), 20 mini-trials: D1 window 8-14 Hz in the last 10 (avg 8.8-11), gains D1 1.39 /
