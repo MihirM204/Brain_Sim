@@ -253,7 +253,7 @@ class Shim:
 
 
 KNOBS = ("ctx_w", "go_w", "nmda", "lateral", "stim_hz", "iti", "wrong_r", "elig", "a_cov", "sens_from", "none_feedback",
-         "replay", "surrogate", "fs_w", "fs_msn", "sens_share", "cortex_gain")
+         "replay", "surrogate", "fs_w", "fs_msn", "sens_share", "cortex_gain", "homeo", "homeo_settle", "homeo_g0")
 
 
 def knob_args(a):
@@ -282,7 +282,10 @@ def knob_text(a):
             + (f"; cortex->FS {a.fs_w:g} uS" if getattr(a, "fs_w", None) is not None else "")
             + (f"; FS->MSN {a.fs_msn:g} uS" if getattr(a, "fs_msn", None) is not None else "")
             + (f"; sensory share {a.sens_share:g}" if getattr(a, "sens_share", None) is not None else "")
-            + (f"; cortical input x{a.cortex_gain:g} (robustness)" if getattr(a, "cortex_gain", None) is not None else ""))
+            + (f"; cortical input x{a.cortex_gain:g} (robustness)" if getattr(a, "cortex_gain", None) is not None else "")
+            + (f"; HOMEOSTASIS on (settle <= {a.homeo_settle or 40}"
+               + (f", gains from {a.homeo_g0}" if getattr(a, "homeo_g0", None) else "") + ")"
+               if getattr(a, "homeo", None) == "on" else ""))
 
 
 def resp(col):
@@ -501,7 +504,8 @@ def session(a):
     apply_knobs(a)
     scale = CONFIG.get("scale", 1.0)
     nn = lambda module, pop: int(round(CONFIG[module][pop] * scale))
-    task = Task(n_trials=a.trials, delay=0.0, seed=a.seed)
+    n_settle = (40 if a.homeo_settle is None else a.homeo_settle) if a.homeo == "on" else 0
+    task = Task(n_trials=a.trials + n_settle, delay=0.0, seed=a.seed)
     tstop = task.tstop
     bg = build_bg(a, tstop)
     rng = np.random.default_rng(a.seed + 5000)
@@ -591,6 +595,16 @@ def session(a):
     if a.learn:
         from brain.plasticity import CorticostriatalLearning
         learner = CorticostriatalLearning(shim, side="L", rule=a.elig)
+    from brain import plasticity
+    homeo, eta_learn = None, (learner.eta if learner else None)
+    if a.homeo == "on":             # homeostatic scaling of the MSNs' cortical input (review 17 Nov 2026, 00:55)
+        g0 = None
+        if a.homeo_g0:
+            z = np.load(a.homeo_g0 if os.path.isabs(a.homeo_g0) else os.path.join(ROOT, a.homeo_g0))
+            g0 = {"msn_d1": z["msn_d1"], "msn_d2": z["msn_d2"]}
+        homeo = plasticity.HomeostaticScaling(bg, learner, g_init=g0)
+        if learner and n_settle:
+            learner.eta = 0.0       # no dopamine-driven learning while settling
     set_da = _throttled(bg.set_dopamine)
     da_state = {"t": 0.0, "rate": 1.0, "inst": [(0.0, 1.0)]}     # piecewise dopamine-cell rate factor
 
@@ -640,13 +654,38 @@ def session(a):
         d2_mask = [is_d2 & np.isin(learner.post_idx, ch_[ "msn_d2"]) for ch_ in (bg.channels[0], bg.channels[2])]
     t_wall = time.time()
     first = True
-    stopped, certain, verdict = None, None, None      # early stop (PLAN, operating rules 15 Nov / 16 Nov 2026)
-    n_plan = len(task.trials)
+    stopped, certain, run_verdict = None, None, None      # early stop (PLAN, operating rules 15 Nov / 16 Nov 2026)
+    n_plan = a.trials                # scored trials (the settling trials of homeostasis come first and are not scored)
+    settle_end = 0 if homeo is None else None
+    prev_end = 0.0
     for tr in task.trials:
         cur["tr"] = tr
         simulate([bg], tr.t_resp_end, show=False, threads=a.threads, name="bench_striatum",
                  callbacks=callbacks, t_start=None if first else True)
         first = False
+        span = (max(prev_end, tr.t_resp_end - (tr.t_end - tr.t0)), tr.t_resp_end)   # one trial's length
+        prev_end = tr.t_resp_end
+        if settle_end is None:            # homeostatic settling: go cue, no reward, no learning, not scored
+            homeo.params = dict(plasticity.HOMEO_SETTLE)
+            h_ = homeo.update(*span)
+            hl = (f"settle {tr.index + 1:3d}  D1 {h_['msn_d1'][0]:5.2f} Hz (avg {h_['msn_d1'][1]:5.2f}) g {h_['msn_d1'][2]:.3f}"
+                  f"  D2 {h_['msn_d2'][0]:5.2f} Hz (avg {h_['msn_d2'][1]:5.2f}) g {h_['msn_d2'][2]:.3f}"
+                  f"  rest D1 {d1.rates(tr.t0 - 300.0, tr.t0).mean():.2f} D2 {d2.rates(tr.t0 - 300.0, tr.t0).mean():.2f}"
+                  f"  [{time.time() - t_wall:4.0f} s]")
+            out.append(hl)
+            print(hl, flush=True)
+            if homeo.settled() or tr.index + 1 >= n_settle:
+                settle_end = tr.index + 1
+                homeo.params = dict(eta=plasticity.HOMEO_ETA, tau=plasticity.HOMEO_TAU, max_step=plasticity.HOMEO_MAX_STEP)
+                if learner:
+                    learner.eta = eta_learn
+                msg = (f"settled after {settle_end} trials ({'gains steady' if homeo.settled() else 'limit reached'}): "
+                       f"mean g D1 {homeo.g['msn_d1'].mean():.3f}, D2 {homeo.g['msn_d2'].mean():.3f}")
+                out.append(msg)
+                print(msg, flush=True)
+            continue
+        if homeo is not None:
+            homeo.update(*span)
         w0, w1 = tr.t_go, tr.t_resp_end
         g_base = gpi.rates(tr.t_go - 300.0, tr.t_go)
         g_win = gpi.rates(w0, w1)
@@ -692,10 +731,11 @@ def session(a):
                       d1_map() if learner else None, len(task.trials), shim.da.level)
         if a.learn and a.early_stop and certain is None:
             # the exact two-window rule (world.Task.run_verdict: pass at 80, else the 120-trial criterion)
-            n_done = tr.index + 1
-            st, note = Task.run_verdict([t.action == t.correct for t in task.trials[:n_done]], n_plan)
+            scored_ = task.trials[settle_end:tr.index + 1]
+            n_done = len(scored_)
+            st, note = Task.run_verdict([t.action == t.correct for t in scored_], n_plan)
             if st:
-                verdict, certain = st, note
+                run_verdict, certain = st, note
                 if st == "fail" and a.stop_file:
                     open(a.stop_file, "a").write(f"{a.name} {certain}\n")
                 if n_done < n_plan:
@@ -705,6 +745,8 @@ def session(a):
             stopped = f"stopped at trial {tr.index + 1}: another seed of this condition failed ({open(a.stop_file).read().strip()})"
         if stopped:
             print(stopped, flush=True)
+            break
+        if score["n"] >= a.trials:
             break
     task.trials = [t for t in task.trials if t.action is not None]     # the trials run (all, unless stopped early)
     if a.learn:          # let the last outcome be learned
@@ -716,7 +758,7 @@ def session(a):
                right=score["right"], wrong=score["wrong"], none=score["none"],
                rest_d1=float(rest[:, 0].mean()), rest_d2=float(rest[:, 1].mean()), rest_gpi=float(rest[:, 2].mean()),
                wall=wall, s_per_trial=wall / len(task.trials),
-               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, premature=premature, stopped=stopped, certain=certain, verdict=verdict,
+               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, premature=premature, stopped=stopped, certain=certain, verdict=run_verdict,
                verdicts=["none" if t.action == 0 else ("right" if t.action == t.correct else "wrong") for t in task.trials],
                stimuli="".join(t.stimulus for t in task.trials))
     if learner:
@@ -730,9 +772,22 @@ def session(a):
     head = [f"bench_striatum  {time.strftime('%Y-%m-%d %H:%M')}  scale {scale:g}  seed {a.seed}  contrast {a.contrast:g}  "
             f"learning {'on' if a.learn else 'off'}  gpi_frac {a.gpi_frac:g}  {len(task.trials)} trials",
             f"inputs (Hz): {json.dumps(RATES)}", "wiring:"] + wiring
+    if homeo is not None:
+        gname = a.name or "session"
+        np.savez(os.path.join(RES, "bench", f"{gname}_gains.npz"), msn_d1=homeo.g["msn_d1"], msn_d2=homeo.g["msn_d2"])
+        res["homeo"] = dict(settle_trials=settle_end, g_d1=float(homeo.g["msn_d1"].mean()), g_d2=float(homeo.g["msn_d2"].mean()),
+                            g_d1_range=[float(homeo.g["msn_d1"].min()), float(homeo.g["msn_d1"].max())],
+                            g_d2_range=[float(homeo.g["msn_d2"].min()), float(homeo.g["msn_d2"].max())],
+                            ravg_d1=float(homeo.ravg["msn_d1"].mean()), ravg_d2=float(homeo.ravg["msn_d2"].mean()))
     tail = ([stopped] if stopped else []) + [f"right {pct(score['right'], score['n'])}   wrong {pct(score['wrong'], score['n'])}   none {pct(score['none'], score['n'])}",
             f"rest (300 ms before each stimulus): D1 {res['rest_d1']:.2f} Hz, D2 {res['rest_d2']:.2f} Hz, GPi {res['rest_gpi']:.0f} Hz",
             f"wall {wall:.0f} s, {res['s_per_trial']:.1f} s per trial"]
+    if homeo is not None:
+        hh = res["homeo"]
+        tail.append(f"homeostasis: settled after {hh['settle_trials']} trials; gains D1 {hh['g_d1']:.3f} "
+                    f"[{hh['g_d1_range'][0]:.2f}-{hh['g_d1_range'][1]:.2f}], D2 {hh['g_d2']:.3f} "
+                    f"[{hh['g_d2_range'][0]:.2f}-{hh['g_d2_range'][1]:.2f}]; running rate D1 {hh['ravg_d1']:.2f} / "
+                    f"D2 {hh['ravg_d2']:.2f} Hz (targets {plasticity.HOMEO_TARGET['msn_d1']} / {plasticity.HOMEO_TARGET['msn_d2']})")
     if learner:
         tail.append("weights w/w0 from sensory column -> channel (D1, D2): " +
                     ", ".join(f"{k} {v:.2f}" for k, v in res["weights"].items()))
@@ -1019,6 +1074,13 @@ def main():
     ap.add_argument("--cortex-gain", type=float, default=None, help="with --replay: robustness test (review 23:35): "
                     "every cortical source thinned to this fraction of its spikes (< 1), or given extra spikes as "
                     "copies of its own, jittered by up to 2 ms (> 1); the go-cue relay is left as recorded")
+    ap.add_argument("--allow-dirty", action="store_true", help="drivers: run with uncommitted model changes (smoke only)")
+    ap.add_argument("--homeo", default=None, choices=["on", "off"], help="homeostatic scaling of the action-channel "
+                    "MSNs' cortical input (plasticity.HomeostaticScaling)")
+    ap.add_argument("--homeo-settle", type=int, default=None, help="with --homeo on: up to this many settling trials first "
+                    "(go cue, no reward, no learning, not scored; ends early once the gains are steady). Default 40")
+    ap.add_argument("--homeo-g0", default=None, help="with --homeo on: starting gains (.npz with msn_d1, msn_d2), e.g. a "
+                    "settled session's <name>_gains.npz")
     ap.add_argument("--fs-w", type=float, default=None, help="cortex -> striatal FS weight (model 0.001 uS)")
     ap.add_argument("--fs-msn", type=float, default=None, help="FS -> D1/D2 weight (model 0.002 uS)")
     ap.add_argument("--sens-from", default=None, help="probe_sensory.py json: measured sensory L5 rates per epoch")
@@ -1048,6 +1110,10 @@ def main():
     scale = CONFIG.get("scale", 1.0)
     cores = os.cpu_count() or 10
 
+    if a.psychometric or a.learning or a.gate_map:      # drivers: manifest and guard (PLAN, failure mitigation)
+        from brain import runguard
+        runguard.check(a, outputs=[os.path.join(RES, "bench", "x")], allow_dirty=a.allow_dirty,
+                       log_path=os.path.join(RES, "manifests.log"))
     if a.psychometric:
         n = a.trials or 40
         cs = [float(x) for x in a.contrasts.split(",")]

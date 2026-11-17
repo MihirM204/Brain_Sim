@@ -747,6 +747,30 @@ are slightly more lenient than the single 120-trial criterion; the 75%
 bar is unchanged. (As before, a run that is perfect from trial 1 cannot
 pass: "more than the first window" is part of both criteria.)
 
+(22) Homeostatic scaling of the MSNs' cortical input (17 Nov 2026, review
+00:55; `plasticity.HomeostaticScaling`). Each action-channel D1 and D2 cell
+keeps a slow running average of its own whole-trial rate and scales all
+its cortical synapses by one gain g, multiplicatively, toward a target
+rate (D1 3.5, D2 3.0 Hz: the whole-trial means of the S-A bench run that
+passed, P1 with rule (ii), 3 seeds; not tuned). g moves at most 3% per
+trial (eta 0.05, running average over 20 trials), bounded [0.5, 3]; a
+settling phase (go cue, no reward, no learning) uses faster rates and ends
+when the gains are steady. The go-cue synapses are not scaled. With
+learning, the learner's per-cell normalisation holds each cell's total at
+(starting total x g), so learning redistributes within a cell and
+homeostasis sets the total; learned w/w0 is read with g divided out.
+Switching: off by default everywhere (region tests and their calibrated
+input never use it); bench `--homeo on [--homeo-settle N] [--homeo-g0
+gains.npz]`, run_task `--homeo on --homeo-g0 gains.npz` (settled gains
+from the bench written in as starting values).
+Failure mitigation (PLAN, 17 Nov): run_task saves a checkpoint after
+every trial (`brain/results/ckpt/<name>.npz`; `--resume`), checks the
+leading signs at trials 20 and 40 (two together stop the run), and with
+the bench drivers prints a manifest and refuses to start on uncommitted
+model changes (`runguard.py`, log in `results/manifests.log`);
+`smoke_then_run.sh` runs any command with 2 trials first; `watch_run.sh`
+kills a run whose log is quiet for 10 minutes and resumes it once.
+
 ## The nine modules and what each test checks
 
 | module | signature test |

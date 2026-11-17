@@ -70,6 +70,7 @@ class CorticostriatalLearning:
         self.ncs = ncs
         self.n = len(ncs)
         self.w0 = np.array([nc.weight[0] for nc in ncs])
+        self.base = self.w0.copy()     # w0 x the cell's homeostatic gain (HomeostaticScaling); = w0 without it
         self.sign = np.array([1.0 if m[2].name == "msn_d1" else -1.0 for m in meta])
         self.pops = {}
         for m in meta:
@@ -173,10 +174,10 @@ class CorticostriatalLearning:
         if abs(dev) > DEAD_BAND:
             idx = np.where(np.abs(self.e) > 1e-3)[0]
             if len(idx):
-                dw = self.eta * self.e[idx] * dev * self.sign[idx] * (dt / 100.0) * self.w0[idx]
+                dw = self.eta * self.e[idx] * dev * self.sign[idx] * (dt / 100.0) * self.base[idx]
                 for j, i in enumerate(idx):
                     nc = self.ncs[i]
-                    nc.weight[0] = float(np.clip(nc.weight[0] + dw[j], W_MIN * self.w0[i], W_MAX * self.w0[i]))
+                    nc.weight[0] = float(np.clip(nc.weight[0] + dw[j], W_MIN * self.base[i], W_MAX * self.base[i]))
         if t - self._last_norm >= NORM_EVERY:
             self._last_norm = t
             self._normalise()
@@ -185,15 +186,17 @@ class CorticostriatalLearning:
             self.log.append((t, float(self.e.mean()), float(w[d1].mean()), float(w[~d1].mean()), self.da.level))
 
     def weights(self):
-        return np.array([nc.weight[0] for nc in self.ncs]) / self.w0
+        """w / baseline: what learning has done (the homeostatic gain, if any, divided out)."""
+        return np.array([nc.weight[0] for nc in self.ncs]) / self.base
 
     def _normalise(self):
-        """Keep each striatal cell's total cortical input near its starting value."""
+        """Keep each striatal cell's total cortical input near its baseline (the starting total, times the
+        cell's homeostatic gain when HomeostaticScaling runs: learning redistributes, homeostasis sets the total)."""
         w = np.array([nc.weight[0] for nc in self.ncs])
         key = self.post_key * 100000 + self.post_idx
         for kk in np.unique(key):
             m = key == kk
-            tot0, tot = self.w0[m].sum(), w[m].sum()
+            tot0, tot = self.base[m].sum(), w[m].sum()
             if tot > 0:
                 f = 1.0 + 0.1 * (tot0 / tot - 1.0)
                 for i in np.where(m)[0]:
@@ -217,3 +220,75 @@ class CorticostriatalLearning:
         w = self.weights()
         d1 = self.sign > 0
         return dict(n=self.n, d1=float(w[d1].mean()), d2=float(w[~d1].mean()), spread=float(w.std()))
+
+
+# ---------------------------------------------------------------- homeostatic synaptic scaling
+# (review 17 Nov 2026, 00:55) Each action-channel MSN slowly scales all its cortical synapses, multiplicatively,
+# toward a target rate: up when it has been too quiet, down when too active (Turrigiano 1998). Learned differences
+# between a cell's synapses are kept; the gate's operating point becomes a set point the circuit steers to, whatever
+# the cortex delivers. Independent of dopamine. The go-cue (thalamostriatal) synapses are not scaled.
+# Targets: the whole-trial mean rate of action-channel D1 and D2 cells in the S-A bench run that passed (P1, rule
+# (ii), 3 seeds: D1 3.42-3.63, D2 2.97-3.14 Hz, from window and rest rates over a 1300 ms trial); not tuned.
+HOMEO_TARGET = {"msn_d1": 3.5, "msn_d2": 3.0}   # Hz, whole-trial mean per cell
+HOMEO_ETA = 0.05          # gain change per trial per unit relative rate error
+HOMEO_TAU = 20.0          # trials, the running average of each cell's rate
+HOMEO_MAX_STEP = 0.03     # at most 3% gain change per trial
+HOMEO_G = (0.5, 3.0)      # gain bounds
+HOMEO_SETTLE = dict(tau=5.0, max_step=0.10, eta=0.15)   # faster, for the settling ("maturation") phase only
+
+
+class HomeostaticScaling:
+    def __init__(self, bg, learner=None, channels=(0, 2), target=None, g_init=None):
+        """bg: the basal-ganglia region; learner: a CorticostriatalLearning on the same synapses (its baselines
+        follow the gains). g_init: {"msn_d1": array, "msn_d2": array} starting gains per action-channel cell
+        (settled values written into the model), applied at once."""
+        self.bg, self.learner = bg, learner
+        self.target = dict(target or HOMEO_TARGET)
+        self.cells = {nm: np.concatenate([np.asarray(bg.channels[c][nm]) for c in channels]) for nm in ("msn_d1", "msn_d2")}
+        self.g = {nm: np.ones(len(v)) for nm, v in self.cells.items()}
+        self.ravg = {nm: None for nm in self.cells}
+        pos = {nm: {int(j): k for k, j in enumerate(v)} for nm, v in self.cells.items()}
+        self.syn = {nm: [] for nm in self.cells}       # (NetCon, cell position, learner index or -1)
+        lidx = {id(nc): i for i, nc in enumerate(learner.ncs)} if learner is not None else {}
+        for label, lst in bg.ncs.items():
+            if not label.endswith("basal_ganglia:cortex"):
+                continue
+            for nc, m in zip(lst, bg.nc_meta[label]):
+                nm = m[2].name
+                if nm in pos and int(m[3]) in pos[nm]:
+                    self.syn[nm].append((nc, pos[nm][int(m[3])], lidx.get(id(nc), -1)))
+        self.params = dict(eta=HOMEO_ETA, tau=HOMEO_TAU, max_step=HOMEO_MAX_STEP)
+        self.history = []
+        if g_init is not None:
+            for nm in self.cells:
+                self._apply(nm, np.clip(np.asarray(g_init[nm], float), *HOMEO_G))
+
+    def _apply(self, nm, g_new):
+        f = g_new / self.g[nm]
+        for nc, k, li in self.syn[nm]:
+            nc.weight[0] *= f[k]
+            if li >= 0:
+                self.learner.base[li] *= f[k]
+        self.g[nm] = g_new
+
+    def update(self, t0, t1):
+        """Once per trial: each cell's mean rate over [t0, t1) feeds its running average; the gain moves toward
+        the target by at most max_step."""
+        p = self.params
+        out = {}
+        for nm, idx in self.cells.items():
+            r = np.asarray(self.bg.pops[nm].rates(t0, t1))[idx]
+            self.ravg[nm] = r.copy() if self.ravg[nm] is None else self.ravg[nm] + (r - self.ravg[nm]) / p["tau"]
+            f = 1.0 + p["eta"] * (self.target[nm] - self.ravg[nm]) / self.target[nm]
+            f = np.clip(f, 1.0 - p["max_step"], 1.0 + p["max_step"])
+            self._apply(nm, np.clip(self.g[nm] * f, *HOMEO_G))
+            out[nm] = (float(r.mean()), float(self.ravg[nm].mean()), float(self.g[nm].mean()))
+        self.history.append(out)
+        return out
+
+    def settled(self, n=5, tol=0.01):
+        """True when the mean gains moved less than tol (relative) over each of the last n trials."""
+        if len(self.history) <= n:
+            return False
+        h = self.history[-(n + 1):]
+        return all(abs(h[i + 1][nm][2] / h[i][nm][2] - 1.0) < tol for i in range(n) for nm in self.cells)

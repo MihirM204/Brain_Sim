@@ -58,8 +58,46 @@ def decode(pop, trials, t_len=300.0, columns=3):
     return 100.0 * hits / len(trials)
 
 
+class _Done:
+    """A trial already run before a resume (only what scoring needs)."""
+    def __init__(self, index, stimulus, correct, action):
+        self.index, self.stimulus, self.correct, self.action = index, stimulus, correct, action
+
+
+def _save_checkpoint(path, task, learner, homeo, prior):
+    """After every trial (PLAN, failure mitigation): the trial outcomes so far, the learned weights and their
+    baselines, the value table and the homeostatic gains. Written atomically (temp file, then rename)."""
+    done = prior + [x for x in task.trials if x.action is not None]
+    z = dict(k=len(done), stimuli=np.array([x.stimulus for x in done]), actions=np.array([x.action for x in done]),
+             value_keys=np.array(list(task.value.keys())), value_vals=np.array(list(task.value.values()), float))
+    if learner is not None:
+        z["w"] = np.array([nc.weight[0] for nc in learner.ncs])
+        z["base"] = learner.base
+        z["tonic"] = learner.tonic
+    if homeo is not None:
+        z["g_d1"], z["g_d2"] = homeo.g["msn_d1"], homeo.g["msn_d2"]
+    tmp = path + ".tmp.npz"
+    np.savez(tmp, **z)
+    os.replace(tmp, path)
+
+
 def run(args):
-    task = Task(n_trials=args.trials, delay=args.delay, seed=args.seed)
+    full = Task(n_trials=args.trials, delay=args.delay, seed=args.seed)     # the planned sequence
+    ck = None
+    if args.resume and args.checkpoint and os.path.exists(args.checkpoint):
+        ck = np.load(args.checkpoint, allow_pickle=False)
+    k0 = int(ck["k"]) if ck is not None else 0
+    seq = "".join(t.stimulus for t in full.trials)
+    if ck is not None and "".join(str(x) for x in ck["stimuli"]) != seq[:k0]:
+        raise SystemExit("resume: the checkpoint's stimulus sequence does not match this run's (seed / trials?)")
+    task = Task(n_trials=args.trials - k0, delay=args.delay, seed=args.seed, stimuli=seq[k0:]) if k0 else full
+    prior = [_Done(i, str(st), 1 if str(st) == "A" else 2, int(ac)) for i, (st, ac) in
+             enumerate(zip(ck["stimuli"], ck["actions"]))] if ck is not None else []
+    if k0:
+        for x in task.trials:
+            x.index += k0
+        task.value = {str(kk): float(v) for kk, v in zip(ck["value_keys"], ck["value_vals"])}
+        print(f"resuming after trial {k0} from {args.checkpoint}", flush=True)
     sides = ("L", "R") if args.both else ("L",)
     print(f"world: {args.trials} trials, delay {args.delay:.0f} ms, {task.tstop / 1000:.1f} s of simulated time", flush=True)
     print("building the brain ... (about a minute)", flush=True)
@@ -73,6 +111,23 @@ def run(args):
     if not args.no_learning:
         from brain.plasticity import CorticostriatalLearning
         learner = CorticostriatalLearning(b, side="L")
+    homeo = None
+    if args.homeo == "on":
+        from brain.plasticity import HomeostaticScaling
+        g0 = None
+        if args.homeo_g0:
+            zg = np.load(args.homeo_g0 if os.path.isabs(args.homeo_g0) else os.path.join(os.path.dirname(HERE), args.homeo_g0))
+            g0 = {"msn_d1": zg["msn_d1"], "msn_d2": zg["msn_d2"]}
+        homeo = HomeostaticScaling(b.region("L", "basal_ganglia"), learner, g_init=g0)
+    if ck is not None:
+        if homeo is not None and "g_d1" in ck:
+            homeo._apply("msn_d1", np.asarray(ck["g_d1"], float))
+            homeo._apply("msn_d2", np.asarray(ck["g_d2"], float))
+        if learner is not None and "w" in ck:
+            for nc, w_ in zip(learner.ncs, ck["w"]):
+                nc.weight[0] = float(w_)
+            learner.base = np.asarray(ck["base"], float).copy()
+            learner.tonic = float(ck["tonic"])
     print(b.describe().split("\n")[0], flush=True)
     bs = b.region("M", "brainstem")
     da = bs.mods["dopamine"]
@@ -118,7 +173,9 @@ def run(args):
         return {"A1": m[(0, 0, "d1")], "A2": m[(0, 1, "d1")], "B1": m[(1, 0, "d1")], "B2": m[(1, 1, "d1")]}
     # settle, then trial by trial: run to the end of the response window, read the action, reward
     first = True
-    n_plan, task.stopped, task.certain, task.verdict = len(task.trials), None, None, None
+    n_plan, task.stopped, task.certain, task.verdict = args.trials, None, None, None
+    task.prior = prior
+    winners, prev_end = [], 0.0
     for tr in task.trials:
         b.run(tr.t_resp_end, show=False, t_start=None if first else True, callbacks=callbacks)
         first = False
@@ -126,20 +183,53 @@ def run(args):
         amp = task.reward(b, tr, action)
         r0, r1, b0, b1 = tr.rates
         d10, d12, g0, g2, m0, m1 = task.choice_trace(b, tr)
+        winners.append(max(d10, d12))
+        if homeo is not None:
+            homeo.update(max(prev_end, tr.t_resp_end - (tr.t_end - tr.t0)), tr.t_resp_end)
+        prev_end = tr.t_resp_end
         verdict = "no action" if action == 0 else ("correct" if action == tr.correct else "wrong")
         line = (f"trial {tr.index + 1:2d}  stimulus {tr.stimulus} (wants {tr.correct})  action {action}  {verdict:<9}  "
                 f"D1 {d10:.0f}/{d12:.0f} GPi {g0:.0f}/{g2:.0f} relay {m0:.1f}/{m1:.1f} motor {r0:.1f}/{r1:.1f} Hz  "
                 f"outcome {amp:+.2f} nA  dopamine {da.level:.2f}  [{(time.time() - t_wall) / 60:.0f} min]")
         lines.append(line)
         say(line)
-        live.learning(["none" if x.action == 0 else "good" if x.action == x.correct else "bad"
-                       for x in task.trials[:tr.index + 1]],
-                      d1_map() if learner else None, len(task.trials), da.level)
+        done = prior + [x for x in task.trials if x.action is not None]
+        live.learning(["none" if x.action == 0 else "good" if x.action == x.correct else "bad" for x in done],
+                      d1_map() if learner else None, n_plan, da.level)
+        if args.checkpoint and learner is not None:
+            _save_checkpoint(args.checkpoint, task, learner, homeo, prior)
+        n_done = len(done)
+        # early warning (PLAN, failure mitigation): at trials 20 and 40, two leading signs together -> stop
+        if learner and not args.no_early_warning and n_done in (20, 40):
+            signs = []
+            none_frac = sum(1 for x in done if x.action == 0) / n_done
+            if none_frac > 0.4:
+                signs.append(f"no action {100 * none_frac:.0f}% (> 40%)")
+            if np.mean(winners) < 12.0:
+                signs.append(f"winner D1 {np.mean(winners):.1f} Hz (< 12)")
+            da_rate = float(np.mean(bs.pops["dopamine"].rates(max(0.0, tr.t_resp_end - 2000.0), tr.t_resp_end)))
+            if da_rate < 1.5:
+                signs.append(f"dopamine cells {da_rate:.1f} Hz (< 1.5)")
+            hok, hlines = b.health_lines(max(500.0, tr.t_resp_end - 20000.0), tr.t_resp_end)
+            if not hok:
+                signs.append("out of range: " + ", ".join(ln.split()[1] for ln in hlines if ln.strip().startswith("OUT")))
+            if n_done == 40:
+                m_ = d1_map()
+                if m_["A1"] - m_["A2"] < 0.1 and m_["B2"] - m_["B1"] < 0.1:
+                    signs.append(f"no channel contrast (A1-A2 {m_['A1'] - m_['A2']:+.2f}, B2-B1 {m_['B2'] - m_['B1']:+.2f})")
+            note = f"early warning at trial {n_done}: " + ("; ".join(signs) if signs else "none")
+            say(note)
+            lines.append(note)
+            if len(signs) >= 2:
+                task.verdict, task.certain = "fail", note + " -> stopped (two signs)"
+                task.stopped = f"stopped at trial {n_done}: {task.certain}"
+                say(task.stopped)
+                lines.append(task.stopped)
+                break
         # early stop: the exact rule of PLAN (operating rules 15 Nov; "Learning-run length" 16 Nov 2026): pass at 80
         # (trials 41-80 >= 30 correct and more than 1-40) or the original 120-trial criterion (world.Task.run_verdict)
-        n_done = tr.index + 1
         if learner and not args.no_early_stop and task.verdict is None:
-            st, note = Task.run_verdict([x.action == x.correct for x in task.trials[:n_done]], n_plan)
+            st, note = Task.run_verdict([x.action == x.correct for x in done], n_plan)
             if st:
                 task.verdict, task.certain = st, note
                 if n_done < n_plan:
@@ -151,8 +241,9 @@ def run(args):
         task.trials = [x for x in task.trials if x.action is not None]
         task.tstop = task.trials[-1].t_end + 200.0
     b.run(task.tstop, show=False, t_start=True, callbacks=callbacks)
-    sc = task.score()
-    bar.close(f"{len(task.trials)} trials, {sc['correct']} correct, {task.tstop / 1000:.1f} s simulated")
+    task.all_trials = prior + task.trials
+    sc = task.score(task.all_trials)
+    bar.close(f"{len(task.all_trials)} trials, {sc['correct']} correct, {task.tstop / 1000:.1f} s simulated")
     return task, b, lines, learner
 
 
@@ -162,6 +253,14 @@ def main():
     ap.add_argument("--modules", default="full", help="full (one-sided brain), reduced (brainstem, thalamus, BG, "
                     "sensory and motor cortex: PLAN S-B), or a comma list")
     ap.add_argument("--no-early-stop", action="store_true", help="run every trial (default: stop once pass/fail is certain)")
+    ap.add_argument("--no-early-warning", action="store_true", help="no check of the leading signs at trials 20 and 40")
+    ap.add_argument("--checkpoint", default=None, help="checkpoint file, saved after every trial (default for learning "
+                    "runs: brain/results/ckpt/<name>.npz); 'none' to switch off")
+    ap.add_argument("--resume", action="store_true", help="continue from the checkpoint (crash or kill: lose one trial)")
+    ap.add_argument("--homeo", default="off", choices=["on", "off"], help="homeostatic scaling of the action-channel "
+                    "MSNs' cortical input (plasticity.HomeostaticScaling)")
+    ap.add_argument("--homeo-g0", default=None, help="starting gains (.npz msn_d1, msn_d2), from a settled bench session")
+    ap.add_argument("--allow-dirty", action="store_true", help="run with uncommitted model changes (smoke tests only)")
     ap.add_argument("--trials", type=int, default=20)
     ap.add_argument("--delay", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=1)
@@ -172,10 +271,20 @@ def main():
     ap.add_argument("--name", default=None)
     a = ap.parse_args()
     name = a.name or (f"world_check" if a.no_learning else f"learn_delay{a.delay:.0f}")
+    if a.checkpoint == "none" or a.no_learning:
+        a.checkpoint = None
+    elif a.checkpoint is None:
+        a.checkpoint = os.path.join(HERE, "results", "ckpt", f"{name}.npz")
+    elif not os.path.isabs(a.checkpoint):
+        a.checkpoint = os.path.join(os.path.dirname(HERE), a.checkpoint)
+    from brain import runguard
+    runguard.check(a, outputs=[os.path.join(HERE, "results", f"task_{name}.txt")] + ([a.checkpoint] if a.checkpoint else []),
+                   allow_dirty=a.allow_dirty, log_path=os.path.join(HERE, "results", "manifests.log"))
     task, b, lines, learner = run(a)
-    sc = task.score()
-    half = (a.trials if task.stopped else len(task.trials)) // 2
-    sc1, sc2 = task.score(task.trials[:half]), task.score(task.trials[half:])
+    allt = task.all_trials
+    sc = task.score(allt)
+    half = a.trials // 2 if task.stopped else len(allt) // 2
+    sc1, sc2 = task.score(allt[:half]), task.score(allt[half:])
     sens = b.region("L", "sensory_cortex").pops["l23"]
     dec = decode(sens, task.trials)
     results = []
@@ -189,7 +298,7 @@ def main():
         if task.verdict:          # judged by the two-window rule (an early-stopped run is shorter than 120)
             ok = task.verdict.startswith("pass")
         if task.verdict == "pass80":
-            sc1, sc2 = task.score(task.trials[:40]), task.score(task.trials[40:80])
+            sc1, sc2 = task.score(allt[:40]), task.score(allt[40:80])
         res = Result(ok, (f"[{task.certain}] " if task.certain else "") + f"first half {sc1['pct']:.0f}% correct, second half {sc2['pct']:.0f}% ({sc2['correct']}/{sc2['n']}); "
                          f"stimulus decodable from sensory L2/3 in {dec:.0f}%", [])
         results.append((Test("learns the mapping from reward", lambda m: res,
