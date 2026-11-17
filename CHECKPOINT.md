@@ -1,6 +1,17 @@
-STATUS: CONTINUING S-D prep: tc-1.0 replay sweep (8 sessions, ~14:40) + homeostasis smoke; then homeostasis acceptance batch
+STATUS: CONTINUING S-D prep: fast-settle smoke; then the nominal homeostasis case (c = 0 / 0.4 / 0.8) on the tc-1.0 replay
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 14:20: tc-1.0 replay sweep (c = 0, 40 trials; none / rest D1 / D2): no point passes
+- (0.75, 0.4) 80% 1.36/1.41; (0.75, 0.5) 68% 1.43/1.46; (1.0, 0.2) 100% 2.58/3.57; (1.0, 0.3) 92% 2.66/3.70;
+  (1.25, 0.2) 98% 3.84/6.83; (1.25, 0.3) 88% 3.93/7.00; (1.5, 0.2) 92% 5.03/10.66; (1.5, 0.3) 92% 5.12/10.86.
+  More cortex raises rest steeply and does not bring actions; more go helps slowly. Sweeping is done (time box).
+- Homeostasis smoke (full trials) ran end to end: gains 1.00 -> 1.22, files saved. run_task kill-and-resume test:
+  killed after trial 1, resumed from the checkpoint at trial 2 (works).
+- Review 13:55: settle fast in mini-trials, nominal case first. Built: Task(itis=...), replay of mini-trials (start of
+  a recorded trial), short-cycle targets D1 4.37 / D2 3.40 Hz (same S-A logs, 1000 ms cycle), steps <= 15%, average
+  over 4 trials, switch to slow at < 2% per trial. Stopped the 7-case batch (seconds old).
+- Running: mini-settle smoke; full-trial settle comparison (settle_full_cmp, gains only) for the 5% check.
 
 ## 17 Nov 2026, 13:15: homeostasis and failure mitigation built (reviews 00:55, 01:00)
 - Tagged the S-A pass: pass-SA-16nov (fe98935).
