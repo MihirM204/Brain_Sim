@@ -46,7 +46,7 @@ CELLS = {"l23": l23_pyramidal.Cell, "l4": l4_stellate.Cell, "l5": l5_pyramidal.C
 
 def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
           thalamic_rate_fn=None, cortical_rate_fn=None, nmda=False, g_exc=0.25, g_inh=2.0, noise_rate=40.0, noise_w=0.004,
-          generated=True, g_bb=1.0, g_pb=0.5, inh_tau=(8.0, 8.0), basket_noise=3.0, k_pb=12, g_mt=1.0, g_compete=2.0, g_col=None,
+          generated=True, g_bb=1.0, g_pb=0.5, inh_tau=(8.0, 8.0), basket_noise=3.0, k_pb=12, g_mt=1.0, g_compete=2.0, g_col=None, g_callosal=None,
           g_surround=None, surround_from=("l23",), surround_mode="add"):
     """Asynchronous resting state: recurrent excitation (g_exc) and the
     pyramid->basket coupling (g_pb) are kept weak relative to a dense,
@@ -93,8 +93,11 @@ def build(name="sensory_cortex", threads=None, seed=None, tstop=3000.0,
     r.port("feedforward", pops["l5"], w=wb, k=kb, delay=3.0, target="basal", label="cortex->l5 basal")
     r.port("feedforward", bk, w=0.0004, k=6, delay=3.0, label="cortex->basket")
     # corpus callosum: the matching area of the other side onto layer 2/3
-    r.port("callosal", pops["l23"], w=0.0006, k=6, delay=(6.0, 10.0), target="basal", label="callosal->l23")
-    r.port("callosal", bk, w=0.0003, k=3, delay=(6.0, 10.0), label="callosal->basket")
+    # callosal input; g_callosal (area option, default 1) scales it: prepared for PLAN S-E, where the powered test
+    # found no coupling (0.7 SE) with sensory L2/3 at 3.2 Hz, a third of the rate the weights were set for
+    gc_ = area.get("g_callosal", 1.0) if g_callosal is None else g_callosal
+    r.port("callosal", pops["l23"], w=0.0006 * gc_, k=6, delay=(6.0, 10.0), target="basal", label="callosal->l23")
+    r.port("callosal", bk, w=0.0003 * gc_, k=3, delay=(6.0, 10.0), label="callosal->basket")
     # hippocampal (CA1) return to association and prefrontal cortex
     r.port("hippocampal", pops["l23"], w=0.001, k=10, delay=(4.0, 8.0), target="basal", label="ca1->l23")
     r.port("hippocampal", pops["l5"], w=0.001, k=6, delay=(4.0, 8.0), target="basal", label="ca1->l5")
