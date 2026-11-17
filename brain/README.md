@@ -771,6 +771,27 @@ model changes (`runguard.py`, log in `results/manifests.log`);
 `smoke_then_run.sh` runs any command with 2 trials first; `watch_run.sh`
 kills a run whose log is quiet for 10 minutes and resumes it once.
 
+(23) The full brain's third channel, and the S-D setting (17 Nov 2026,
+review 18:20 RETHINK and after). The non-motor channel (channel 1:
+prefrontal / association loop) fired 7-8 Hz in the response window and,
+through D1 -> D1 inhibition, held both action channels down; it was never
+printed. Every bench / replay sweep since 16 Nov measured this, not the
+gate (they were open loop and judged against the wrong picture). Fix:
+`basal_ganglia.PARALLEL_LOOPS` (the motor and non-motor loops as separate
+circuits: D1 -> D1 inhibition only between the two action channels;
+prefrontal L5 reaches channel 1 only). In-brain probes (full one-sided
+brain, 16 trials, naive weights, motor thalamocortical scale 1.0, dt 0.05):
+inhibition from the non-motor channel 0.000; between the action channels
+0.075 per Hz (LAT_W 0.006). The channels still tied (loop gain ~0.6):
+x3 / x4 (0.226 / 0.300 per Hz) separate them (16/1, 2/15 ...); go cue x0.3
+lifts the winner to 18.5-19 Hz. Lateral x4, go x0.3: no action 3/16
+(19%), premature 0, rest D1 / D2 1.80 / 1.89 Hz, winner D1 18.5 Hz, motor
+follows 13/13, actions 7 / 6. Not a full pass of the gate (no action
+< 15%); started S-D under the review's rule "15-25% no action with all else
+in range: S-D anyway, judged on S-D". Written into the model:
+PARALLEL_LOOPS on, LAT_W 0.024, TS_SCALE 0.3, motor relay -> motor cortex
+1.0. dt 0.05 (BRAIN_DT) passed every cell, region and loop test that ran.
+
 ## The nine modules and what each test checks
 
 | module | signature test |

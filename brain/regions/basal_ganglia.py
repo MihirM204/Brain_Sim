@@ -36,8 +36,10 @@ TS_W = (0.006, 0.0015, 0.0)      # thalamostriatal weight onto D1, D2, FS cells 
 D1_GAIN = lambda da: 0.5 + 0.5 * da          # dopamine boosts cortex->D1 ...
 D2_GAIN = lambda da: 1.6 - 0.6 * da          # ... and damps cortex->D2
 D2_BIAS = lambda da: 0.25 * max(0.0, 1.0 - da)   # nA; D2 cells are more excitable without dopamine
-LAT_W, LAT_K = 0.006, 12      # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
-PARALLEL_LOOPS = False         # True: the motor loop (channels 0 and 2) and the non-motor loop (channel 1) are separate
+LAT_W, LAT_K = 0.024, 12      # (0.006 until 17 Nov 2026: with the loops parallel, x4 gives the competition a loop gain
+                               # above 1, so the two action channels separate: in-brain probes, README item 23)
+                               # D1 -> D1 collateral inhibition between channels: competing actions suppress each other
+PARALLEL_LOOPS = True          # (on from 17 Nov 2026, README item 23) True: the motor loop (channels 0 and 2) and the non-motor loop (channel 1) are separate
                                # parallel circuits (review 17 Nov 2026, 18:20): D1 -> D1 inhibition only between the two
                                # action channels, and prefrontal L5 reaches channel 1 only (connectome filter in
                                # assembly.Brain). False = one competition among all three channels (until accepted)
@@ -49,7 +51,8 @@ PARALLEL_LOOPS = False         # True: the motor loop (channels 0 and 2) and the
 # (psychometric, ITI 600): ctx 0.875 / go 0.2 gives no premature actions, c=0 35/52%, none 12%, c=0.4 88%,
 # c=0.8 100%, rest D1/D2 0.66/0.76 Hz, and bench learning 87/79/96% (3 seeds) with no-action feedback off
 CTX_MSN_SCALE = 0.875  # (0.75 until 16 Nov 2026) factor on the wired cortex -> D1/D2 weights (the region's own generated test input keeps its calibration)
-TS_SCALE = 0.2        # factor on the thalamostriatal (go-cue) weights
+TS_SCALE = 0.3        # factor on the thalamostriatal (go-cue) weights (0.2 until 17 Nov 2026; 0.3 lifts the clean
+                      # winner from 14 to 18.5 Hz in the full brain, rest stays < 2 Hz)
 NMDA_RATIO = 0.3      # NMDA:AMPA on cortex -> D1/D2 synapses (AmpaNmdaSTDP, STDP off); 0 = AMPA only
 
 

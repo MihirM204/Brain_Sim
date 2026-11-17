@@ -41,8 +41,10 @@ PATHWAYS = [
     # map to its own patch. No t2 -> t2: the go-cue patch (t2) reaches the striatum (thalamostriatal, below) but not a
     # sensory column; with it the go-driven third column's surround inhibition collapsed the stimulus column at cue
     # onset (README item 18; response-window L5 ratio 2.43 without it, accepted 15 Nov 2026)
-    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=2.0, delay=2.0, pre="h0", post="h0"),   # two motor channels:
-    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=2.0, delay=2.0, pre="h1", post="h1"),   # relay half -> cortex half
+    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=1.0, delay=2.0, pre="h0", post="h0"),   # two motor channels:
+    P("cortex-thalamus", "thalamus", "motor_relay", "motor_cortex", "thalamus", scale=1.0, delay=2.0, pre="h1", post="h1"),   # relay half -> cortex half
+    # motor relay -> motor cortex scale 1.0 (2.0 from 7 Nov to 17 Nov 2026: with 2.0 the thalamocortical loop made motor
+    # L5 fire in volleys, population Fano 9 vs 1.8 for the cortex alone, which drove the striatum between trials)
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "prefrontal_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "thalamus", "mediodorsal_relay", "association_cortex", "thalamus", scale=0.35, delay=2.0),
     P("cortex-thalamus", "sensory_cortex", "l6", "thalamus", "l6_sensory", scale=0.6, delay=3.0),

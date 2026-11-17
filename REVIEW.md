@@ -1,5 +1,26 @@
 # Reviews from the strategy chat (newest first)
 
+## 17 Nov 2026, 23:30 (IST): P4/P5 read: the loop-gain reading is confirmed. What is left is downstream of the striatum.
+
+Read P4_lat3.log trial lines. The striatum now decides on 15 of 16 trials (16/1, 2/15, 15/1, 1/14; GPi 25/64, 62/28),
+rest is 0.87 / 0.92, no lock-in. Good work on the dt option and the S-D batch script.
+
+The 7 no-action trials are not striatal failures: D1 15/1 -> GPi 31/65 -> relay 10.3/9.2 -> motor 8.5/7.8;
+D1 15/2 -> relay 1.8/0.5 -> motor 4.5/4.0; D1 1/14 -> motor 4.4/4.5. The relay or motor cortex does not carry a clean
+striatal decision past the 1.15 ratio. Go x0.3 (running) raises the winner and deepens the GPi dip, so it may fix it;
+keep it running.
+
+When the two go x0.3 probes end (no waiting for me):
+- Either passes: as before (write setting, 3 tests, S-D at dt 0.05; x3 preferred).
+- Clean striatal winners (ratio >= 3) on >= 13/16 but no action still >= 15%: the remaining lever is the
+  thalamocortical gain, which we lowered to 1.0 for synchrony. Run two probes side by side with the better lateral
+  (fewer no-action; x3 on a tie), go as in the better probe: --tc 1.5 and --tc 2.0. Pass -> S-D at once. If tc 2.0
+  brings premature actions back, take 1.5.
+- If no action is between 15% and 25% with everything else in range in any probe: start S-D with that setting
+  anyway (no-action trials give no feedback and cost only time; learning strengthens the winning channel's drive,
+  which is what closes this gap). Record it as "gate at 15-25% no action, S-D started" so the pass is judged on S-D.
+- Rest > 2 Hz at go x0.3: prefer the go x0.25 setting with the tc change.
+
 ## 17 Nov 2026, 21:10 (IST): P1/P2 read. Third channel is out; the tie is a loop-gain problem. Stop P3; run lateral x3 / x4 under parallel loops at dt 0.05.
 
 Read P1_parallel.log and P2_parallel_go025.log (trial lines and tables), not the summary.

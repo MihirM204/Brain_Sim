@@ -1,6 +1,19 @@
-STATUS: CONTINUING: go x0.3 at lateral x3 and x4 (clean winners at 14 Hz; review 21:10 rule), then S-D
+STATUS: CONTINUING S-D (full one-sided brain, 120 trials, dt 0.05; gate at 15-25% no action, S-D started)
 
 # Checkpoint log (newest first)
+
+## 17 Nov 2026, 23:55: go x0.3 probes; S-D started
+- Lateral x3, go x0.3: no action 4/16 (25%), premature 0, rest 1.72 / 1.81, winner D1 19.1, motor follows 11/12, actions 5/7.
+- Lateral x4, go x0.3: no action 3/16 (19%), premature 0, rest 1.80 / 1.89, winner D1 18.5, motor follows 13/13, actions 7/6.
+- Review 23:30 rule: 15-25% no action with all else in range -> S-D anyway with that setting ("gate at 15-25% no action,
+  S-D started"; the pass is judged on S-D). Chosen: lateral x4 (fewer no-action trials). Written into the model:
+  PARALLEL_LOOPS True, LAT_W 0.024, TS_SCALE 0.3, motor relay -> motor cortex 1.0 (README 23).
+- S-D: brain/batches/start_sd.sh: basal_ganglia + basal_ganglia-thalamus + motor-loops tests (dt 0.025), 2-trial smoke,
+  then run_task full brain, 120 trials, naive, dt 0.05, 10 threads, live feed, pass-at-80, checkpoints, early warning,
+  under watch_run.sh. Log: brain/results/sd_full.log.
+- Fallback if S-D fails (written before it starts, PLAN): early warning on no action / weak winner -> thalamocortical
+  gain probes (tc 1.5 and 2.0 side by side, 16 trials) as in review 23:30; channel bias > 75% -> cycle-target homeostasis
+  settled in the brain (run_task --settle-only, then --homeo-g0); a test failing before S-D -> stop and report.
 
 ## 17 Nov 2026, 23:00: P4 / P5 (parallel loops, go x0.25, dt 0.05, 16 trials, naive): the channels separate
 - Lateral x3 (LAT_W 0.018): clean winners on nearly every trial (16/1, 2/15, 15/1, 1/14 ...); no action 7/16, premature 0,
