@@ -653,6 +653,7 @@ def session(a):
     ch = bg.channels
     out, rest = [], []
     premature = []
+    per_trial = []
     d2_win, d2_w = [], []          # per trial: D2 rate in the response window (both action channels), mean D2 w/w0 per channel
     if learner:
         is_d2 = learner.sign < 0
@@ -691,6 +692,8 @@ def session(a):
                                   for k_, v_ in homeo.ravg.items()}     # carry the average over to the full cycle
                 if learner:
                     learner.eta = eta_learn
+                np.savez(os.path.join(RES, "bench", f"{a.name or 'session'}_settled_gains.npz"),
+                         msn_d1=homeo.g["msn_d1"], msn_d2=homeo.g["msn_d2"])     # usable at once by --homeo-g0
                 msg = (f"settled after {settle_end} {'mini-' if a.homeo_mini == 'on' else 'full '}trials ({'gains steady' if steady else 'limit reached'}): "
                        f"mean g D1 {homeo.g['msn_d1'].mean():.3f}, D2 {homeo.g['msn_d2'].mean():.3f}")
                 out.append(msg)
@@ -724,6 +727,9 @@ def session(a):
             d2_w.append([float(wr[m].mean()) for m in d2_mask])
         rest.append((d1.rates(tr.t0 - 300.0, tr.t0).mean(), d2.rates(tr.t0 - 300.0, tr.t0).mean(),
                      gpi.rates(tr.t0 - 300.0, tr.t0).mean()))
+        per_trial.append(dict(action=action, d1=[float(r1[ch[c]["msn_d1"]].mean()) for c in (0, 2)],
+                              gpi_ratio=[float(gw[k_] / max(gb[k_], 1e-6)) for k_ in (0, 1)],
+                              rest_d1=float(rest[-1][0]), rest_d2=float(rest[-1][1])))
         amp = 0.0
         if a.learn:
             amp = task.reward(shim, tr, action)
@@ -732,7 +738,7 @@ def session(a):
         line = (f"trial {tr.index + 1:3d}  {tr.stimulus} (wants {tr.correct})  action {action}  {verdict:<5}  "
                 f"D1 {r1[ch[0]['msn_d1']].mean():4.1f}/{r1[ch[2]['msn_d1']].mean():4.1f}  "
                 f"D2 {r2[ch[0]['msn_d2']].mean():4.1f}/{r2[ch[2]['msn_d2']].mean():4.1f}  FS {rf:4.1f}  "
-                f"GPi {gb[0]:3.0f}->{gw[0]:3.0f} / {gb[1]:3.0f}->{gw[1]:3.0f} Hz"
+                f"GPi {gb[0]:3.0f}->{gw[0]:3.0f} / {gb[1]:3.0f}->{gw[1]:3.0f} Hz  rest D1 {rest[-1][0]:.2f} D2 {rest[-1][1]:.2f}"
                 + (f"  outcome {amp:+.2f} nA  da {shim.da.level:.2f}" if a.learn else "")
                 + f"  [{time.time() - t_wall:4.0f} s]")
         out.append(line)
@@ -770,7 +776,7 @@ def session(a):
                right=score["right"], wrong=score["wrong"], none=score["none"],
                rest_d1=float(rest[:, 0].mean()), rest_d2=float(rest[:, 1].mean()), rest_gpi=float(rest[:, 2].mean()),
                wall=wall, s_per_trial=wall / len(task.trials),
-               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, premature=premature, stopped=stopped, certain=certain, verdict=run_verdict,
+               d2_win=d2_win, d2_w=d2_w, n_plan=n_plan, premature=premature, stopped=stopped, certain=certain, verdict=run_verdict, per_trial=per_trial,
                verdicts=["none" if t.action == 0 else ("right" if t.action == t.correct else "wrong") for t in task.trials],
                stimuli="".join(t.stimulus for t in task.trials))
     if learner:

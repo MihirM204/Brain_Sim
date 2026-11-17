@@ -1,5 +1,112 @@
 # Reviews from the strategy chat (newest first)
 
+## 17 Nov 2026, 16:00 (IST): read the trial lines: the drive is there, the channels tie. Test the competition.
+
+I read the replay logs (psy_rt_*, psy_hn_c0). Three things stand out, and they change what to test next.
+
+1. **The total D1 drive is already adequate; the two channels are not separating.** Typical no-action trials on
+   the brain's input: D1 8.3/7.6, 11.8/10.7, 10.7/10.4, 8.4/8.3 Hz, with GPi falling to 0.63-0.70 of its pre-cue
+   rate (the action needs < 0.6). The sum is 16-22 Hz, the same total as a clean bench decision (2/19.7), but
+   split evenly. When one channel does get ahead (17.7/4.4, 22.2/5.8) the action follows.
+2. **So a rate target cannot fix it.** The window target (mean 9.77 Hz over the action-channel D1 cells) is met
+   equally by a win (18/1.5) and by a tie (9.8/9.8); psy_hn_c0 after settling shows exactly that (8.4/8.3,
+   7.7/10.4, none). Homeostasis sets the total; something else has to split it. Keep the window-target
+   homeostasis as built (it is still the right guard against the 7 vs 11 Hz gap), but it is not the missing piece.
+3. **The missing piece is the between-channel competition at this operating point.** The D1 -> D1 inhibition
+   was chosen when the winner fired 40-50 Hz; at ~10 Hz per channel each channel inhibits the other a quarter as
+   much, and the brain's inputs are partly common to both channels (prefrontal and sensory reach both), so the
+   two rise and fall together.
+
+Test now (replay bench, tc-1.0 recording, c = 0, 40 trials, this is the main line):
+- D1 -> D1 lateral x1.5, x2, x3 at the nominal point (cortex 0.875, go 0.2) with the settled window-target
+  gains loaded (--homeo-g0, no new settling), and x2 at (0.75, 0.4) without homeostasis.
+- Report per session: no action, ties (both channels > 5 Hz and within 5 Hz of each other), winner D1, GPi ratio
+  of the winner, rest D1 / D2, action 1 / 2 split, premature.
+- Take the best to c = 0.4 / 0.8; then the in-brain 16-trial acceptance; then S-D, as before.
+- If stronger inhibition suppresses both channels instead of separating them, try the other side of the same
+  mechanism: within-channel support (the closed loop: motor L5 half -> its own channel is cut in the open-loop
+  replay, so test this one in the brain, 16 trials) and say so.
+
+From the logs you already have (no computing): the rest state swings a lot from trial to trial (rest D1 0.9 to
+3.8 Hz, D2 0.5 to 6.3 in consecutive settle trials). Tabulate, for the c = 0 sessions, the pre-cue rest D1 / D2
+of acted against no-action trials. If the no-action trials are the high-rest ones, the slow swings of the
+cortical input are a second cause and the place to fix them is their source (which area's rate swings; prefrontal
+is the most synchronous).
+
+The 3 x 3 robustness table waits until a setting acts; do not spend cores on it now.
+
+Note on the numbers: Step 2c chose LAT_W 0.006 (half the original 0.012) because, on Poisson input with a
+40-50 Hz winner, weaker competition gave the steepest curve and LAT_W 0.024 locked onto one action. That choice
+was right for that input and is the likely reason the channels now tie on the brain's input. So test LAT_W
+0.009, 0.012 and 0.018 (x1.5 / x2 / x3 of today's 0.006), and watch the c = 0 action split for the lock-in that
+0.024 showed.
+
+## 17 Nov 2026, 13:55 (IST): homeostasis built: good; make the settling fast
+
+Accepted as built (targets from the S-A pass, settled gains saved, mitigation pieces in). Two steers on time:
+
+1. **Settle fast, then hold slow.** During the settling period use a large step (10-15% per trial at most, with
+   the 20-trial average replaced by a short one, 4-5 trials) and shortened trials (stimulus + go cue, a 300 ms
+   gap, no outcome period); switch to the slow rate only once the gains move less than 2% per trial. The target
+   is a rate over the trial cycle, so compute it for the shortened cycle from the same S-A logs. Aim: settled in
+   10-15 short trials. Yes to cue-only mini-trials if they give the same settled gains as full trials within 5%
+   (check once at the nominal setting).
+2. **Do not run the whole 3 x 3 acceptance before learning anything.** First the nominal case only (cortex 0.875,
+   input 100%): settle, then the gate list at c = 0 / 0.4 / 0.8. If that passes, start the in-brain 16-trial
+   acceptance with the settled gains at once, and run the other eight acceptance cases beside it. S-D starts
+   when the nominal replay case and the in-brain check both pass; the robustness table can finish beside S-D
+   only if it does not take cores S-D can use (otherwise right after).
+
+If the nominal case settles but fails the gate (for example it meets its rate target by firing at rest), report
+the rest / window split of the D1 rate after settling: the fix is then a target on the response-window rate
+rather than the whole-cycle mean.
+
+## 17 Nov 2026, 01:00 (IST): owner's request: failure mitigation
+
+PLAN.md has a new last section, "Failure mitigation". Read it at your next pause and apply it from the next run
+on. The pieces that need code, in order of value: (1) per-trial checkpoint + `--resume` in run_task.py and the
+bench learning mode; (2) the 2-trial smoke test wrapper and the run manifest/guard; (3) the early-warning check
+at trials 20 and 40; (4) the watchdog around run_task.py. Do (1)-(3) before S-D starts; they are small next to
+an 8-hour run. Tag the current passing bench state now (`git tag pass-SA-16nov`).
+
+## 17 Nov 2026, 00:55 (IST): start now, beside the sweeps: a gate that holds its own operating point
+
+The owner asked for a setting that is robust by construction rather than found by sweeping. Authorised, and
+start it now in parallel with the running sweeps (do not wait for them to fail): **homeostatic synaptic scaling
+of the MSNs' cortical input.** The brain's neurons do this: each cell slowly scales all its excitatory synapses
+up when it has been too quiet and down when too active, multiplicatively, so learned differences between
+synapses are kept. It turns the knife-edge point into a set point the circuit steers to, whatever the cortex
+delivers (7 or 11 Hz, reduced or full brain, before or after learning).
+
+Design (plasticity.py, its own class, independent of dopamine; develop and test in the replay bench):
+- Each action-channel MSN keeps a slow running average of its own rate (time constant about 20 trials).
+- One gain g per cell on its cortical synapses only (not the thalamostriatal go cue): g moves by at most a few
+  percent per trial toward the target, g <- g * (1 + eta * (r_target - r_avg) / r_target), bounded [0.5, 3].
+- The existing per-cell normalisation then holds each cell's total cortical weight at (starting total x g)
+  instead of the starting total: learning redistributes within a cell, homeostasis sets the total.
+- Targets: take them from the runs that worked, the S-A bench at P1 with rule (ii): the whole-run mean rate of
+  action-channel D1 cells and of D2 cells there (one number each). Do not tune them to pass.
+- A settling period before learning (the circuit's "maturation"): trials with the go cue but no reward and no
+  dopamine-driven learning, until the gains stop moving. Find the settled gains in the replay bench and write
+  them into the model as starting values, so the brain run does not spend hours settling; keep the slow
+  homeostasis running during learning.
+- Guard against the wrong solution: the target must be met by firing at the cue, not at rest. Report rest
+  D1 / D2 after settling (< 2 Hz) and premature actions (0). With tc 1.0 the rest volleys are already down;
+  keep tc 1.0 unless the motor-follow check says otherwise once the winner is strong.
+
+Acceptance, replay bench (this is the robustness test, by construction):
+- Start from three wrong settings (cortex -> MSN 0.6, 0.875, 1.25) and from cortical input at 85%, 100%, 115%
+  (--cortex-gain): after settling, every one of them meets the gate acceptance list at c = 0, and the nominal one
+  at c = 0.4 (>= 75%) and c = 0.8 (>= 90%). Shorten the settling protocol if it helps (cue-only mini-trials).
+- Then one learning check with homeostasis on, 1 seed, pass-at-80 rule, to see it does not fight the
+  three-factor rule (it must not erase the A/B contrast; multiplicative scaling should not).
+Then: in-brain 16-trial acceptance (now also: motor follows the winner >= 75%, L5 ratio >= 1.15; a strong
+winner should fix the weak GPi dip you saw) -> S-D.
+
+If a swept point passes everything first (including the 85% / 115% check), use it and keep this as S-D's
+fallback. Otherwise this is the main line. Also keep the four basal-ganglia region tests passing with
+homeostasis off (their generated input is calibrated) and say in the README how it is switched.
+
 ## 16 Nov 2026, 23:35 (IST): the gate is on a knife edge; add the sensory share to the sweep
 
 What the numbers say: at P1 the bench acts (12% none) with motor L5 at 11.1 Hz and does not (90% none, even with
