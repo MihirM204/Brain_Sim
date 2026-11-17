@@ -806,6 +806,16 @@ thalamocortical gain (lowered to 1.0 for synchrony) with the learned
 weights loaded, tc 1.5 and 2.0; the lower passing one gets a fresh S-D.
 Log and checkpoint kept as sd_full_tc1.
 
+(25) Motor thalamocortical gain back to 2.0 (18 Nov 2026, review 02:55).
+Probes with S-D attempt 1's learned weights loaded (full brain, 16 trials,
+no learning, dt 0.05): tc 1.5 no action 3/16, premature 0, 13/13 acted
+correct, L5 ratio 1.37; tc 2.0 no action 0/16, premature 0, 16/16 correct,
+motor follows 16/16, L5 ratio 1.55. Rest D1 / D2 in the learned state 3.4-3.6
+/ 4.8-5.2 Hz at both (the rest criterion belongs to the naive gate; watched
+in S-D). The lower tc with no action < 15% and premature 0 is 2.0: written
+in; the official S-D is a fresh naive run at this setting (sd_full_tc2),
+after motor-loops, cortex-thalamus and the basal-ganglia tests.
+
 ## The nine modules and what each test checks
 
 | module | signature test |

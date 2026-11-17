@@ -12,9 +12,9 @@ REPO="$HOME/Documents/GitHub/brain-sim"
 PY="$HOME/neuro-env/bin/python"
 dry=0; [[ "${1:-}" == "--dry-run" ]] && dry=1
 cd "$REPO"
-tests=("$PY" brain/run_all.py --scale 1.0 --only basal_ganglia basal_ganglia-thalamus motor-loops)
-sd=("$PY" brain/run_task.py --scale 1.0 --dt 0.05 --modules full --trials 120 --threads 10 --no-figure --name sd_full)
-smoke=("$PY" brain/run_task.py --scale 1.0 --dt 0.05 --modules full --trials 2 --threads 10 --no-figure --name sd_full_smoke --checkpoint none)
+tests=("$PY" brain/run_all.py --scale 1.0 --only basal_ganglia basal_ganglia-thalamus motor-loops cortex-thalamus)
+sd=("$PY" brain/run_task.py --scale 1.0 --dt 0.05 --modules full --trials 120 --threads 10 --no-figure --name sd_full_tc2)
+smoke=("$PY" brain/run_task.py --scale 1.0 --dt 0.05 --modules full --trials 2 --threads 10 --no-figure --name sd_full_tc2_smoke --checkpoint none)
 if ((dry)); then
   printf '%s\n' "${tests[*]}" "${smoke[*]}" "brain/watch_run.sh brain/results/sd_full.log ${sd[*]}"
   exit 0
@@ -31,8 +31,8 @@ fi
 echo "== smoke $(date)"
 caffeinate -i "${smoke[@]}" > brain/results/sd_smoke.log 2>&1 || true
 # a 2-trial learning run always fails its learning tests (exit 1): the smoke test is that it ran to its summary line
-if grep -q "Traceback" brain/results/sd_smoke.log || ! grep -q "sd_full_smoke: " brain/results/sd_smoke.log; then
+if grep -q "Traceback" brain/results/sd_smoke.log || ! grep -q "sd_full_tc2_smoke: " brain/results/sd_smoke.log; then
   echo "smoke failed (brain/results/sd_smoke.log)" >&2; exit 1
 fi
 echo "== S-D $(date)"
-exec brain/watch_run.sh brain/results/sd_full.log "${sd[@]}"
+exec brain/watch_run.sh brain/results/sd_full_tc2.log "${sd[@]}"

@@ -1,6 +1,14 @@
-STATUS: CONTINUING: S-D attempt 1 FAIL (read-out); tc 1.5 / 2.0 probes with the learned weights (review 02:55)
+STATUS: CONTINUING S-D attempt 2 (fresh, naive, tc 2.0): pre-tests, smoke, then 120 trials (sd_full_tc2)
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 04:35: tc probes with the learned weights -> tc 2.0; fresh S-D
+- tc 1.5: no action 3/16 (19%), premature 0, acted 13/13 correct, L5 ratio >= 1.15 13/16, rest 3.42 / 5.15.
+- tc 2.0: no action 0/16, premature 0, 16/16 correct, motor follows 16/16, L5 ratio 1.55, rest 3.55 / 4.78.
+- Rule (review 02:55): lower tc with no action < 15% and premature 0 = 2.0. Written into the connectome (README 25).
+  Rest in the learned state is > 2 Hz at both (not in this rule; watched in S-D).
+- start_sd.sh: tests basal_ganglia, basal_ganglia-thalamus, motor-loops, cortex-thalamus; smoke; S-D sd_full_tc2 (fresh name,
+  no checkpoint to resume from). Fallback if it fails: WAITING with the last 40 trial lines (review 02:55).
 
 ## 18 Nov 2026, 03:45: S-D attempt 1 FAIL at trial 111 (fail certain); the striatum learned, the read-out drops trials
 - trials 1-40: 23 correct / 8 wrong / 9 none; 41-80: 27 / 1 / 12 (pass-at-80 needs 30); 81-111: 23 / 0 / 8.
