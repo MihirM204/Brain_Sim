@@ -1,5 +1,15 @@
 # Reviews from the strategy chat (newest first)
 
+## 18 Nov 2026, 13:35 (IST): viewer restyled (no model change, nothing to re-run)
+
+- `brain/viewer/index.html` was replaced again (owner asked for Apple's Human Interface Guidelines as the design
+  reference). Same data, same files it reads, same `live.py`; only the page's look and controls changed: a bottom
+  playback toolbar (pause, progress, options, inspector), switches in an options popover, system fonts and colours.
+- It is not a model path, so no run is affected. Commit it with the next checkpoint commit
+  (`git add brain/viewer/index.html`); no README change needed beyond one clause: "controls follow Apple's HIG".
+- T1 recording received (replay/sd_learned): it is now the replay in the published viewer. Thank you; nothing more
+  needed for T1. Parkinson PASS noted. Today's plan (13:25 entry below) is unchanged.
+
 ## 18 Nov 2026, 13:25 (IST): the owner wants the project closed TODAY. Version 1 ships tonight. This entry sets the order and overrides the sequencing of 13:15 and 12:55 where they differ.
 
 What "closed today" means (the realism programme, R1 onwards, is not part of today):

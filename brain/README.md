@@ -102,7 +102,8 @@ prefrontal, motor (precentral gyrus), sensory (postcentral gyrus), association; 
 approximate places. Cells are placed by their index, so a cortical column, a basal-ganglia channel and each half of
 motor cortex are separate patches; point at a cell to see what it is. Drag to turn, scroll or pinch to zoom,
 shift-drag to move; buttons for connections, names, surface, colour by region, slow turning, pause and three
-fixed views. To keep a whole run for a replay: `BRAIN_LIVE_RECORD=replay/<name>`.
+fixed views; the controls follow Apple's Human Interface Guidelines. To keep a whole run for a replay:
+`BRAIN_LIVE_RECORD=replay/<name>`.
 
 ## Layout
 

@@ -1,6 +1,15 @@
-STATUS: CONTINUING v1 close: T2 ACh + sleep reruns (dt 0.05, since 13:20); then T3 callosum, T4 dt 0.025 check, T5 seeds 2-3 by 18:30
+STATUS: CONTINUING v1 close: T3 callosum calibration + T4 dt 0.025 learned check; T5 seeds 2-3 by 18:30
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 13:50: T2 acetylcholine and sleep reruns (dt 0.05, re-calibrated stimuli): both FAIL -> open items
+- acetylcholine (+0.12 nA): level 1.35 (= the verified level), CA1 theta ratio 4.5 -> 4.3 (needs x1.3), cortex L2/3 9.1 -> 9.5.
+  At the verified level the theta response is absent: a real loss of the hippocampal response (review 10:55), not a stimulus
+  matter. Open item; no second attempt today (review 13:25). Earlier (dt 0.025, 0.08 nA): level 1.28, theta 4.0 -> 4.5.
+- sleep (-0.20 nA): level 0.04 (<= 0.06 verified), cortex synchrony 1.30 -> 1.32, relay spindle-band power 1.18 -> 1.74 (x1.47,
+  needs x1.5), relay bursts 0.01 -> 0.48. Narrow miss on the spindle criterion. Open item. 7 Nov PASS: 0.78 -> 1.57 (x2.0),
+  synchrony 0.75 -> 0.66; the waking relay now carries more spindle-band power (1.18 vs 0.78).
+- Viewer index.html restyled (Apple HIG controls), committed with the README clause.
 
 ## 18 Nov 2026, 13:25: T1 recording done (replay/sd_learned)
 - run_task --load-ckpt sd_full_tc2_pass.npz (trial 77 weights) --no-learning, full brain, seed 1, dt 0.05, 4 trials,
