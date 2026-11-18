@@ -1,6 +1,12 @@
-STATUS: CONTINUING S-D attempt 2 (fresh, naive, tc 2.0): pre-tests, smoke, then 120 trials (sd_full_tc2)
+STATUS: CONTINUING S-D attempt 2 (fresh, tc 2.0; running since 18 Nov 05:02; log brain/results/sd_full_tc2.log)
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 05:45: S-D attempt 2 at trial 20
+- Pre-tests at tc 2.0 (dt 0.025): basal_ganglia, basal_ganglia-thalamus, cortex-thalamus, motor-loops: 4/4 PASS. Smoke ran.
+- Trials 1-20: 16 correct, 1 wrong, 3 no action (attempt 1: 11 / 5 / 4). Clean striatal winners on every trial.
+- Early warning at 20: one sign, "out of range: L.basal_ganglia.msn_d1" (the D1 population's mean over the last 20 s, with
+  the non-motor channel at ~25 Hz in each window and rest 1-11 Hz). One sign: the run goes on (two stop it). Report at 40.
 
 ## 18 Nov 2026, 04:35: tc probes with the learned weights -> tc 2.0; fresh S-D
 - tc 1.5: no action 3/16 (19%), premature 0, acted 13/13 correct, L5 ratio >= 1.15 13/16, rest 3.42 / 5.15.
