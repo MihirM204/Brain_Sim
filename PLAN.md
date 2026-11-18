@@ -266,8 +266,286 @@ Run at least 80 trials before any stop, so the weight table is meaningful.
 - Measure once which split is fastest for the same total work (for
   example 5 processes x 2 threads against 3 x 3 and 2 x 5) and use it;
   never let processes x threads exceed the 10 cores.
-- Sweeps and probes by day; single runs longer than 3 hours start in the
-  evening, alone, under `caffeinate -i`. Do not start a sweep beside a
-  long run.
+- A single run longer than 3 hours starts as soon as the cores are free,
+  alone, under `caffeinate -i` (do not hold it for the evening). Do not
+  start a sweep beside a long run; order the day so the Mac is never idle.
 - Live feed on for long runs (the owner watches them), off for sweeps
   (`BRAIN_LIVE=0`).
+
+## Pace (16 Nov 2026): the owner is short of time
+
+- **Never wait when the cores are free.** Start the next run the moment the previous one ends, day or night.
+  No run is held for a clock time, and nothing waits for a review unless the stop conditions above apply.
+- **Keep the Mac full.** When a long run does not use all 10 cores efficiently, or while one is being prepared,
+  run the next independent job in the remaining cores (probes and diagnostics for a later step, S-E items that
+  do not depend on stage 5). The only pairing to avoid is two jobs whose timing results are being compared.
+- **Prepare ahead.** While a run computes, write the code, probes and README text for the step after it, so
+  nothing but computing sits between two runs.
+- **Read REVIEW.md whenever a run finishes and before starting a step**, not only when waiting; a newer entry
+  there overrides the order of work.
+- **If a wait is unavoidable** (stop conditions), say in CHECKPOINT.md what you are doing meanwhile; there is
+  almost always an S-E item that can run.
+- Quality rules do not change: the trial counts, seeds, ITI, one change per experiment, and no loosened criteria.
+
+## Learning-run length (owner's decision, 16 Nov 2026)
+
+To save time, a learning run (bench, S-B, S-D) can pass at trial 80:
+- **Pass at 80**: trials 41-80 hold at least 30 correct (75%) and more than trials 1-40, the weight test passes,
+  dopamine cells alive. Stop there. Exact early stop inside this window: pass is certain once 30 correct are
+  reached in trials 41-t (not before trial 60, so the weight table means something).
+- **Otherwise the run continues to 120** under the original criterion (trials 61-120 at least 45 correct and
+  better than the first half), with its exact early-stop rule.
+- Record which of the two a run passed by. This gives a run two chances to pass, which is slightly more lenient
+  than the original single criterion; say so in the README and the final table. The 75% bar itself is unchanged.
+- Bench learning checks: 3 seeds, same rule.
+
+## Failure mitigation (owner's request, 17 Nov 2026): lose minutes, not hours
+
+Every item answers a loss we have already had (wrong-scale sweep 4.3 h, NEURON deadlock 3.6 h, two results lost
+at the save, a crash in the final readout after 85 min, a queue script that ran nothing, a run held for the
+evening, a long run on a gate that could not pass).
+
+Before a run
+- **Smoke test first.** Any run longer than 20 minutes is preceded by the same command with 2 trials (or 2 grid
+  points), run through to the end: final readout, every file saved, the summary line. Only then the real run.
+- **Manifest and guard.** Every run prints and logs: commit, scale, seed, threads, every knob, the output paths
+  (absolute). Drivers refuse to start if the tree has uncommitted changes to model files, if an output path is
+  not writable, or if the scale differs from the one asked for.
+- **Gate before length.** No run longer than 1 hour starts unless its short acceptance check has passed.
+- **Fallback written down.** Before a long run starts, CHECKPOINT.md says what will be tried if it fails, and
+  that code or probe is prepared while the run computes.
+- Batch scripts are bash with `set -euo pipefail`, absolute paths, and are dry-run once (echo the commands).
+
+During a run
+- **Checkpoint every trial.** Long runs append each trial to the log and save their state (weights, value
+  table, trial index, random state) after every trial; `--resume` continues from the last one. A crash or a
+  kill costs one trial, never the run.
+- **Watchdog on every long run**, not only bench batches: no new log line for 10 minutes -> kill, resume from
+  the checkpoint, note it. Also check free disk space and that `caffeinate` is holding.
+- **Early warning.** At trials 20 and 40 of a learning run, check the leading signs: no action > 40%, winner D1
+  < 12 Hz, dopamine cells < 1.5 Hz, any population out of range, and by trial 40 no channel contrast in the
+  weights (A1 - A2 and B2 - B1 both < 0.1). Two of these together -> stop, keep the log, diagnose. Do not wait
+  for the exact fail rule when the cause is already visible.
+
+After a failure
+- **Time box.** Three experiments or four hours on one problem without a pass -> STATUS: WAITING with the table
+  of what was tried. Do not keep sweeping.
+- **Hedge.** While the main line is tested, the spare cores develop the next-best fix in the bench, so a failure
+  finds its replacement already half tested.
+- **Roll back fast.** Commit before every run; tag every passing state (`git tag pass-<step>-<date>`), so a
+  broken change is undone by a checkout, not by memory.
+- One worker session only; a second session must not start runs.
+
+## Rethink (17 Nov 2026): what changed in the method
+
+Asked by the owner after three days without a passing gate. Read with REVIEW.md, 17 Nov 18:20.
+
+- **Judge only in the closed loop.** The stand-alone striatal bench and the replay bench are open loop and
+  disagreed with the brain itself. They stay as unit tests of the learning rule. Decisions about the gate, the
+  competition and the readout are made on 16-trial probes in the running brain (probe_decision) and on S-D.
+- **Print the whole decision path.** Every channel (both action channels and the non-motor one) and every stage
+  (striatum, GPi, thalamus, motor cortex) appears in every trial line. The cause found on 17 Nov, the non-motor
+  striatal channel suppressing both action channels, was invisible for a week because it was never printed.
+- **Follow the brain's wiring before adding mechanisms.** The motor and associative cortico-basal ganglia loops
+  are parallel and do not compete (`parallel_loops`). No new mechanism is added unless a closed-loop probe
+  shows a specific need for it.
+- **The strategy chat reads the raw logs** (trial lines and drive tables) at every review, not only the
+  checkpoint summaries.
+- S-B (the reduced loop) is a diagnostic again, not a gate: after `parallel_loops` the full brain's action
+  channels are wired like the reduced loop's.
+
+# Realism programme (owner's goal, 18 Nov 2026)
+
+Owner, 18 Nov: "My aim is to make a hyper-realistic model of the brain. Do whatever is necessary to achieve that goal."
+Stages 1-5 at scale 1.0 (the finish line above) stay as milestone v1. This section is what comes after it. It starts
+when S-E passes; until then S-E has priority over everything here.
+
+## What the goal can mean (so that nobody is misled)
+
+- No complete, validated simulation of a human brain exists. The largest biophysically detailed simulation published
+  so far is a whole mouse cortex: about 10 million neurons and 26 billion synapses, on the Fugaku supercomputer (Allen
+  Institute and partners, November 2025). A human brain has about 86 billion neurons. This model has 11,460 cells on
+  a laptop and runs several hundred times slower than real time.
+- So realism here is not a cell count. It is a measured property: every part of the model is constrained by, and
+  scored against, published measurements, and the model is as realistic as its scorecard says and no more.
+- Four axes: (1) the parts (cells, synapses); (2) the wiring (who connects to whom, how strongly, how fast);
+  (3) dynamics and function (states, rhythms, learning, behaviour, lesions); (4) coverage and scale. On this Mac the
+  gains are in 1 to 3. Axis 4 is reached by a hybrid (R7), not by adding cells.
+
+## Rules of the programme
+
+1. `main` always passes the ladder (run_all, run_brain --test all, S-D). Tag the S-E pass `v1-stages-1-5`. Every
+   realism change is made on a branch and merged only after its gate.
+2. Nothing counts as "more realistic" without a number: a change is justified by scorecard rows moving into range.
+3. Sources: a target counts only if its source was opened and the number found there (paper with table or figure,
+   or a database entry). No value from memory, by anyone, the strategy chat included. Rows without a checked source
+   are listed as unverified and do not count in the score.
+4. Never loosen a criterion. A target range is what the source reports. If the model cannot reach it, the row stays OUT
+   and the README says so.
+5. One change per experiment, cheapest level first (cell: seconds; region: minutes; loop; brain: hours). The full
+   ladder is paid once per merged batch, not per change.
+6. The README keeps two things current: the list of simplifications still in the model, and the scorecard percentages.
+
+## R0. Freeze and measure (no model file changes)
+
+- `brain/realism/targets.py`: one row per measurable quantity: id, level (cell / synapse / circuit / brain /
+  behaviour), subject, quantity, unit, lo, hi, species, preparation (slice / anaesthetised / awake; temperature),
+  source (authors, year, journal, DOI or PMID, where in the paper), verified (by whom, date), notes.
+- `brain/realism/measure_cell.py`: the standard protocols on one cell, seconds each: resting potential; input
+  resistance and membrane time constant (small hyperpolarising step); sag ratio; rheobase; f-I curve (slope, maximum
+  sustained rate); adaptation index; spike half-width, amplitude and after-hyperpolarisation; spontaneous rate;
+  rebound after a hyperpolarising step (spikes per burst, rate within the burst); latency to the first spike at rheobase.
+- `python brain/realism/score.py [--level cell]` prints per row: model value, target range, IN or OUT, source; per
+  level: "n of m verified targets in range"; and writes `brain/results/realism_scorecard.txt`.
+- Circuit, brain and behaviour rows reuse what the tests already measure (rates, CV, synchrony, spindle power, theta,
+  the learning curve) and add: the distribution of rates across cells, pairwise spike-count correlation, the ratio of
+  excitation to inhibition per cell, the order of layer latencies after a thalamic volley.
+- The first scorecard is the baseline. Its worst rows set the order inside R1 to R3.
+
+Which features to score per cell type (the features are given here; every range comes from a checked source):
+
+    l23_pyramidal, l6_pyramidal   regular spiking: rest, input resistance, time constant, rheobase, half-width, adaptation, f-I slope
+    l5_pyramidal                  the same, plus sag (h-current), a doublet or burst at onset, lower input resistance than layer 2/3
+    l4_stellate                   compact cell: high input resistance, regular spiking
+    basket, striatal_fs           narrow spike, high maximum rate, no adaptation, fast time constant, steep f-I
+    martinotti                    adapting, higher input resistance, rebound, sag
+    relay                         two modes: tonic firing, and a rebound burst (spikes per burst, rate within it); sag
+    reticular                     long rebound bursts; rhythmic bursting in the spindle band
+    msn                           very negative rest, inward rectification, long ramp to the first spike, high rheobase
+    pallidal (gpe, gpi), stn      autonomous firing rate, f-I; rebound burst (stn)
+    dopamine, noradrenaline,      autonomous rate, spike width, sag, after-hyperpolarisation, response to steps
+      serotonin, acetylcholine      (depolarisation block, pause after drive)
+    purkinje                      autonomous simple spikes, maximum rate, complex spike (spikelets) and the pause after it
+    granule                       very high input resistance, fast regular firing, no adaptation
+    golgi                         pacemaking, sag, rebound
+    deep_nuclear                  autonomous firing, rebound after inhibition
+    olive                         subthreshold oscillation, low rate, coupling between cells
+    dentate                       very negative rest, sparse firing
+    ca3 / ca1                     intrinsic bursts (ca3); adaptation, sag, theta resonance (ca1)
+    pontine                       regular relay firing
+
+Where to take targets from (open and check each one): the Allen Cell Types Database (human and mouse cortical
+cells), NeuroElectro (follow each value to the paper behind it), Hippocampome.org (hippocampal types), and the
+original papers for the subcortical types. The strategy chat reviews the sources at each checkpoint.
+
+## R1. Cells (cheap: seconds per test)
+
+a. Four neuromodulator cell types (dopamine, noradrenaline, serotonin, acetylcholine) in place of one shared cell.
+   First because the S-E failures of 18 Nov (acetylcholine, sleep) come from the shared cell having been changed for
+   dopamine's sake. Each type gets its own channels and scorecard rows; brainstem region and the three whole-brain
+   modulator tests re-run.
+b. The cell types with the worst baseline scores.
+c. Layer 5 in two types: intratelencephalic (to striatum and cortex) and pyramidal-tract (to thalamus and brainstem).
+   In a real cortex the corticostriatal learning pathway and the motor output are different cells.
+d. Interneurons that change function: the striatal cholinergic interneuron (its pause at reward cues gates
+   corticostriatal plasticity) and the cortical VIP cell (disinhibition).
+Gate: cell tests, cell scorecard, and every region that contains a changed cell.
+
+## R2. Synapses
+
+a. Short-term plasticity per pathway class (depressing or facilitating), from paired-recording data.
+b. Receptor kinetics and NMDA:AMPA ratios per pathway class; slow GABA-B inhibition where it matters (thalamus, cortex).
+c. One anatomical frame: every cell gets a position in the brain, in standard MNI space. Start from the viewer's
+   atlas (brain/viewer/anatomy.js and the "anatomy" block of index.html: the fsaverage cortex with the model's four
+   areas on its gyri, the cerebellum and brainstem surface, the deep nuclei at approximate places); conduction delays
+   become path length / velocity by fibre class. The live feed then sends x, y, z, and the viewer shows the model's
+   own coordinates (it already accepts `meta.z`).
+Gate: synapse rows; loops re-run.
+
+## R3. Wiring from data
+
+Proportions of cell types per area; connection probabilities and in-degrees between layers from published tables;
+long-range strengths in the rank order of tracer data. Gate: circuit rows.
+
+## R4. Learning the way the brain does it (removes the three simplifications listed in CLAUDE.md)
+
+a. The prediction error is computed by the circuit, not in Python. Reward arrives as an input that excites the
+   dopamine cells; the striatum learns to inhibit them at the expected time of reward; an omitted reward gives a pause
+   through an inhibitory relay. Test: the three classic signatures. Unexpected reward: burst. Predicted reward: the
+   burst moves to the cue and the response to the reward shrinks. Omitted reward: a pause at the expected time.
+b. More synapses learn. Cerebellum: parallel fibre to Purkinje depression driven by climbing fibres (test: a timed
+   conditioned response). Hippocampus: one-shot association (test: recall from a partial cue). Cortex: STDP held stable
+   by homeostasis and inhibitory plasticity (test: every population in range for 100 s while learning).
+c. Tasks: delay (working memory), reversal, extinction.
+
+## R5. States and rhythms against targets
+
+Waking (asynchronous, irregular), NREM sleep (spindles, slow oscillation), hippocampal theta and sharp-wave ripples,
+the beta rhythm of the basal ganglia without dopamine, gamma under drive.
+
+## R6. Senses and a body
+
+Real input (image patches through a retina and LGN stage) and a two-joint arm driven by motor cortex with feedback
+through the cerebellum; the task becomes reaching to a target.
+
+## R7. Coverage and scale
+
+- Profile first (where the time goes). Measure CoreNEURON on the Mac's CPU. Its GPU mode needs the NVIDIA HPC SDK and
+  NVIDIA hardware (NEURON documentation, "Getting CoreNEURON"), so it cannot use this Mac's GPU.
+- 50k cells on the Mac (config scale 4.363) with the ladder.
+- The whole brain by a hybrid: every region of a human connectome as a population model (weights and tract lengths
+  from diffusion-MRI data), with this model's detailed circuits embedded in their places; checked against
+  resting-state functional connectivity.
+- More cells than that needs rented hardware: the owner's decision.
+
+## Owner's decisions (asked 18 Nov; the default holds until answered)
+
+Hardware: this Mac only. Species of the target data: human where data exist, otherwise rodent, stated in each row.
+Deadline: none given.
+
+## Expected pace
+
+R0 about two days after S-E. R1 about a week. R2 and R3 about a week each. R4 about two weeks. R5 a week. R6 and R7
+open. Each merged batch pays the full ladder (about 8 hours of computing), so batches are planned around nights.
+
+## Pace: as quick as possible, on this Mac only (owner's answer, 18 Nov 2026, 12:53)
+
+This replaces "Owner's decisions" and "Expected pace" above, and one earlier rule: "nothing in the model changes
+before the tag" becomes "nothing changes on `main` before the tag".
+
+1. **Two lanes, both always busy.**
+   - Heavy lane (the cores): verification runs on `main`, whose working tree stays clean so the run guard never
+     blocks it.
+   - Development lane (one or two cores): the next batch, on branch `realism` in its own worktree
+     (`../brain-sim-realism`). It starts now with R0 and R1; it does not wait for the tag. Cell protocols take
+     seconds, so this lane never needs the heavy lane's cores.
+2. **Working time step 0.05 ms for the whole ladder** during the programme (all cell, region and six loop tests pass
+   at 0.05; every heavy run halves). 0.025 is kept for one confirmation run of each tag. Say which step a result
+   was run at wherever it is reported.
+3. **Three speed measurements**, each time-boxed, in the heavy lane's gaps. Adopt what gives at least 1.3x with
+   the same test verdicts; otherwise write one line on why not and drop it.
+   a. Threads (20 min). The Mac reports 10 cores and some are efficiency cores; NEURON's threads wait for the
+      slowest at every step. Whole brain, 500 ms, alone on the machine, at 4 / 6 / 8 / 10 threads; then two jobs at
+      once at 4 and at 5 threads each. Use the fastest layout for the big runs (the S-D seeds stay at 10 threads so
+      that the three seeds are comparable).
+   b. Profile (30 min). One whole-brain 200 ms: the share of wall time outside NEURON's own integration (callbacks
+      per chunk, recording, the feed). Above 15%: fix the largest item.
+   c. CoreNEURON on the CPU (2 h at most, only if (b) shows more than 85% inside NEURON): one region. Every .mod
+      file must build for it and the per-chunk Python callbacks must still work. Its GPU mode needs NVIDIA hardware,
+      so it is not an option here.
+4. **Batches by level, one full ladder per batch** (not per change):
+   - Batch 1, cells: the cell scorecard (R0) and R1a-d. Gate, bottom-up: cell tests and scorecard -> the regions
+     that contain a changed cell (re-tuned inside the region, by its own tests) -> loops -> whole brain -> S-D.
+   - Batch 2, synapses, positions and delays, wiring: R2 and R3 together, same gate.
+   - Batch 3, learning circuitry: R4. Then R5 to R7.
+   Inside a batch every change is still made and tested alone at the cheap levels. Only the hours-long levels are batched.
+5. **Targets fast and traceable** (first pass; replaces going paper by paper):
+   - Cortical cell types: the Allen Cell Types Database through `allensdk`
+     (`CellTypesCache.get_ephys_features()`: 2,333 cells, 413 of them human, 56 features per cell). Target range of
+     a feature = 10th to 90th percentile of the matching class: human spiny cells by layer for the pyramidal and
+     stellate types; the mouse Pvalb, Sst and Vip lines for basket, Martinotti and VIP cells. The script that
+     downloads and computes the ranges is the source check (`brain/realism/build_targets_allen.py`; keep the
+     download cache out of git).
+   - Subcortical cell types: NeuroElectro, release 5.0, the curated table `article_ephys_metadata_curated.csv`
+     (linked from neuroelectro.org/api/docs): mean +/- SD across articles where at least three articles report the
+     value, marked "database-level". A row that decides a change to the model gets its papers opened first.
+   - Hippocampal types: Hippocampome.org.
+   - Compare like with like: record species, preparation and temperature in every row, and measure the model
+     under the same protocol (step lengths, the temperature the kinetics assume).
+6. **No waiting on the strategy chat.** The decision rules in REVIEW.md cover the expected cases. WAITING is for
+   a contradiction, or for anything that would move a pass line.
+7. **Scope discipline.** A target that cannot be reached within half a day of work at the cell level is recorded
+   as OUT with the reason, and the work moves on. The scorecard reports it; nothing is hidden and nothing stalls.
+
+Expected pace on these terms: version 1 tagged within a day (the reruns today, the two seeds and the 0.025
+confirmations tonight); batch 1 ready for its ladder in two to three days; batches 2 and 3 about a week each.

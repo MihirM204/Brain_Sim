@@ -16,6 +16,12 @@ every chunk. Two small JSON files are kept up to date:
 
 The feed never stops a run: any error in it is printed once and the feed
 switches itself off. `BRAIN_LIVE=0` turns it off altogether.
+
+To keep a whole run for a replay, name a folder: `BRAIN_LIVE_RECORD=replay/my_run`
+(inside brain/results/ unless the path is absolute) gets meta.json, every frame
+of the run in frames.jsonl (one frame per line, appended as the run goes) and,
+at the end, learn.json. `BRAIN_LIVE_KEEP_MS` changes how much simulated time
+frames.json itself keeps (600 ms).
 """
 import json
 import os
@@ -27,7 +33,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results", "live")
 MAX_CELLS = int(os.environ.get("BRAIN_LIVE_CELLS", 5000))    # cells drawn (sampled evenly from every population)
 MAX_EDGES = int(os.environ.get("BRAIN_LIVE_EDGES", 6000))    # synaptic connections drawn
-KEEP_MS = 600.0          # simulated time kept in frames.json
+try:
+    KEEP_MS = float(os.environ.get("BRAIN_LIVE_KEEP_MS", 600.0))   # simulated time kept in frames.json
+except ValueError:
+    KEEP_MS = 600.0
+RECORD = os.environ.get("BRAIN_LIVE_RECORD", "")     # a folder: keep every frame of the run there (see above)
 WRITE_EVERY = 0.2        # s of wall time between writes
 
 MODULATORS = ("dopamine", "noradrenaline", "serotonin", "acetylcholine")
@@ -162,6 +172,18 @@ class Feed:
                 "pop": pop_of, "edges": edges}
         self._write("meta.json", meta)
         self.created = meta["created"]
+        self.rec, self.rec_dir = None, None
+        if RECORD:
+            try:
+                self.rec_dir = RECORD if os.path.isabs(RECORD) else os.path.join(HERE, "results", RECORD)
+                os.makedirs(self.rec_dir, exist_ok=True)
+                with open(os.path.join(self.rec_dir, "meta.json"), "w") as f:
+                    json.dump(meta, f, separators=(",", ":"))
+                self.rec = open(os.path.join(self.rec_dir, "frames.jsonl"), "w")
+                print(f"[live feed: recording every frame to {self.rec_dir}]")
+            except Exception as e:
+                self.rec = None
+                print(f"[live recording not started: {type(e).__name__}: {e}]")
 
     def _write(self, fname, obj):
         tmp = os.path.join(OUT, fname + ".tmp")
@@ -198,6 +220,8 @@ class Feed:
                                 "n": nodes.tolist(), "t": np.round(times, 1).tolist(), "rates": rates,
                                 "note": _note["text"]})
             self.t_last = float(t)
+            if self.rec is not None:
+                self._record(final)
             while len(self.frames) > 1 and self.frames[-1]["t1"] - self.frames[0]["t0"] > KEEP_MS:
                 self.frames.pop(0)
             now = time.time()
@@ -209,6 +233,18 @@ class Feed:
         except Exception as e:                       # never stop a run for the viewer
             self.ok = False
             print(f"[live feed switched off: {type(e).__name__}: {e}]")
+
+    def _record(self, final):
+        """Append the newest frame to the recording; a failure here ends the recording, not the feed."""
+        try:
+            self.rec.write(json.dumps(self.frames[-1], separators=(",", ":")) + "\n")
+            self.rec.flush()
+            if final:
+                with open(os.path.join(self.rec_dir, "learn.json"), "w") as f:
+                    json.dump({"name": self.name, "tstop": self.tstop, "learn": _learn or None}, f, separators=(",", ":"))
+        except Exception as e:
+            self.rec = None
+            print(f"[live recording stopped: {type(e).__name__}: {e}]")
 
     def close(self):
         self(self.t_last, final=True)

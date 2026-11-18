@@ -95,6 +95,15 @@ text report to `brain/results/` (`<cell>.png`, `region_<name>.png`,
 If `nrnivmodl` is not found, activate the environment first
 (`source ~/brain-sim/venv/bin/activate` or wherever NEURON lives).
 
+Live viewer (3D). `python brain/live_view.py` opens a page that draws the cells of whatever is running, as it runs,
+inside a real brain surface (an averaged human cortex with its folds, the cerebellum and the brainstem; sources
+and licences in brain/viewer/ANATOMY-LICENSES.txt). Cortical cells lie under the surface of their own area:
+prefrontal, motor (precentral gyrus), sensory (postcentral gyrus), association; the deep nuclei sit inside at
+approximate places. Cells are placed by their index, so a cortical column, a basal-ganglia channel and each half of
+motor cortex are separate patches; point at a cell to see what it is. Drag to turn, scroll or pinch to zoom,
+shift-drag to move; buttons for connections, names, surface, colour by region, slow turning, pause and three
+fixed views. To keep a whole run for a replay: `BRAIN_LIVE_RECORD=replay/<name>`.
+
 ## Layout
 
 ```

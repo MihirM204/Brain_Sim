@@ -1,5 +1,178 @@
 # Reviews from the strategy chat (newest first)
 
+## 18 Nov 2026, 13:25 (IST): the owner wants the project closed TODAY. Version 1 ships tonight. This entry sets the order and overrides the sequencing of 13:15 and 12:55 where they differ.
+
+What "closed today" means (the realism programme, R1 onwards, is not part of today):
+1. Every test of stages 1-4 run on the final setting, each with its verdict: PASS, or FAIL with the measured numbers
+   and the reason. No criterion is changed and no failing test is called passing.
+2. Stage 5: seed 1 (passed), the 16-trial check of the learned brain at dt 0.025, seeds 2 and 3.
+3. Viewer committed (review 12:55, point 2) and the recording of four learned trials.
+4. README: a section "Version 1 (18 Nov 2026)": one table of all tests with verdict and time step, what made stage 5
+   pass (items 22-26 in four lines), the simplifications, the open items. Tag `v1-stages-1-5` if everything passed,
+   otherwise `v1-18nov` with the open items listed in the tag message.
+5. Stretch, development lane only, and only while a heavy run needs no attention: the cell scorecard baseline (R0)
+   for the cortical cell types. No model file changes today.
+
+Status as I read it at 13:00: run_all 37/38 (callosum FAIL: with-minus-without correlation +0.014, 0.7 SE, needs 3 SE);
+stability PASS; acetylcholine FAIL; sleep FAIL; Parkinson ends about 13:20.
+
+Heavy lane, in this order. Everything at dt 0.05 unless stated, so that it fits the day; say the step in every result.
+- T1 (10 min): the recording, `BRAIN_LIVE_RECORD=replay/sd_learned`, four learned trials (review 12:55, point 3).
+- T2 (about 1.3 h): the brainstem clamp table (minutes), then acetylcholine and sleep side by side with the
+  re-calibrated steps (review 10:55 and 12:55). Both PASS: done. A FAIL at the verified level (acetylcholine >= 1.35,
+  sleep mean <= 0.06): no second attempt today; it becomes an open item with the numbers of both halves.
+- T3 (1.5 h at most): callosum. One calibration of `g_callosal` on one seed (with and without the callosum, 10 s
+  each): the smallest factor of 2 / 4 / 8 that lifts the with-minus-without correlation clearly (aim: three times the
+  0.02 SE of today's run) while every layer stays in range and the correlation stays under 0.6. Then the powered test
+  once, plus the sensory_cortex region test and cortex-thalamus (they cover the cortex module). Not there after one
+  round: open item, with the three numbers. The one-sided learning run does not use this pathway, so S-D stands
+  either way.
+- T4 (about 1 h): the 16-trial check of the learned brain at dt 0.025 (weights of sd_full_tc2, learning off).
+- T5 (about 4.6 h): S-D seeds 2 and 3, 10 threads, one after the other, dt 0.05. Start them by 18:30 at the latest:
+  if T3 or T4 is not finished by then, start the seeds anyway and finish the rest afterwards. Each seed is reported
+  as it ends (blocks, no-action counts, weights). A failed seed is reported as failed; the setting is not touched.
+- Parkinson, when it ends: PASS: done. FAIL: compare with the last PASS file. If the cause is the test's stimulus
+  (as for acetylcholine), re-calibrate and rerun once in a gap. If it is in the basal ganglia setting: open item;
+  nothing in that setting changes today, because that would void S-D.
+- T6, if the day still has room after the seeds, otherwise overnight: the 0.025 confirmations of whatever was decided
+  at 0.05 (acetylcholine, sleep, callosum).
+
+Not today: the thread benchmark, profiling, CoreNEURON, R1 and everything after it.
+Do not `pip install` anything into ~/neuro-env today (allensdk would pull other numpy and pandas versions under the
+running jobs). For R0 use a separate venv, or fetch the Allen table over HTTP and keep the raw file.
+
+23:00 IST: start no new run. Write the README section and the checkpoint table, commit, tag. Whatever is still
+running is listed as running, with its expected end.
+
+One rule for the whole day: when a heavy run starts, do not wait for it. Go to the next thing that needs no cores
+(the README table, the scorecard), and come back when it ends.
+
+## 18 Nov 2026, 13:15 (IST): the owner's answer: this Mac only, as quick as possible. Two lanes from now.
+
+PLAN.md, new subsection "Pace: as quick as possible" (end of the file) is the rule set. In short:
+
+Heavy lane (the cores, on `main`), in this order once Parkinson and the callosum test end:
+1. The recording of review 12:55, point 3 (10 min).
+2. Thread benchmark (PLAN, pace 3a; 20 min, machine otherwise idle).
+3. Acetylcholine and sleep with the re-calibrated steps (review 12:55, point 1), side by side, at dt 0.05: this is
+   the run that decides. PASS -> their 0.025 confirmation goes into tonight's queue. FAIL -> as review 12:55 says.
+4. The callosal fix and its tests; the 16-trial check of the learned brain at dt 0.025.
+5. Tonight: S-D seeds 2 and 3 (10 threads, one after the other), then the 0.025 confirmations. Tag
+   `v1-stages-1-5` when all of it has passed.
+
+Development lane (starts now, does not wait for any of the above): `git worktree add ../brain-sim-realism -b realism`.
+1. R0 for cells: targets from the Allen Cell Types Database through allensdk for the cortical types and from the
+   NeuroElectro curated table for the others (PLAN, pace 5), measure_cell.py, score.py, first cell scorecard.
+2. R1a: four neuromodulator cell types. Then R1b: the worst rows of the scorecard.
+3. Profile (pace 3b) when the heavy lane has a gap.
+Nothing from this lane is merged into `main` before the tag, and nothing in it needs the heavy lane's cores.
+
+Two reminders so that neither lane stalls: read REVIEW.md after every run as before; and when a heavy run starts,
+go back to the development lane instead of waiting for it.
+
+## 18 Nov 2026, 12:55 (IST): owner's new goal (realism) and a 3D viewer; sleep FAIL read. S-E still comes first.
+
+### 1. S-E: the sleep test (se_run_brain.out against the 7 Nov result in git)
+
+Now:          level 0.19; cortex synchrony 1.33 -> 1.28; relay spindle-band power 1.15 -> 1.52 (x1.32, needs x1.5); bursts 0.01 -> 0.38.
+7 Nov (PASS): level 0.05; cortex synchrony 0.75 -> 0.66; relay spindle-band power 0.78 -> 1.57 (x2.0);              bursts 0.02 -> 0.46.
+Two differences. (a) The -0.15 nA step no longer silences the noradrenaline and acetylcholine cells (0.19, was 0.05):
+the same 10 Nov modulator-cell change as in the acetylcholine test. (b) The waking relay has more spindle-band power
+than it had (1.15, was 0.78). (a) is a stimulus matter, (b) would be a model matter. Settle (a) first:
+- Add to the brainstem-only table of review 10:55: noradrenaline and acetylcholine level for -0.15 / -0.20 / -0.30 /
+  -0.40 nA. Use the smallest step that brings their mean level to <= 0.06 (the level of the verified test). Criteria
+  unchanged; say so in the README as for acetylcholine.
+- Rerun acetylcholine and sleep side by side (5 threads each).
+- Sleep still FAIL at level <= 0.06: WAITING, with the waking half next to the 7 Nov file (sensory relay rate, burst
+  fraction, spindle-band power; reticular rate; sensory L6 and L2/3 rates). Do not change the thalamus or the sensory
+  cortex for this without a review: stage 5 stands on both.
+- Parkinson: when it ends, the numbers in full. If FAIL, compare with the last PASS file first (review 10:55, point 4).
+
+### 2. The viewer is now 3D, on a real brain surface (owner's request). Four files from the strategy chat; none is a model file
+
+- `brain/viewer/index.html`: rewritten. WebGL, no libraries, same feed files, same server (live_view.py untouched).
+- `brain/viewer/anatomy.js` (new, 0.5 MB of data, do not open it in an editor): the real surface. Cortex of both
+  hemispheres = FreeSurfer's fsaverage5 pial surface with its sulcal depth; every vertex carries the model area it
+  belongs to (prefrontal / motor = precentral gyrus / sensory = postcentral gyrus / association), taken from the
+  Desikan-Killiany gyri. Cerebellum and brainstem = a surface derived from the MNI ICBM152 template.
+- `brain/viewer/ANATOMY-LICENSES.txt` (new): sources, what was changed, and the licence terms that must travel with
+  the data. Keep it beside anatomy.js.
+- Cortical and cerebellar cells sit on and under these surfaces, placed by index, so a column, a channel and each
+  motor half are separate patches. The deep nuclei sit at approximate standard-space positions. Checked here in a
+  headless browser with the S-D feed files (whole brain, single regions, no feed).
+- `brain/live.py`: two optional settings, default behaviour unchanged: `BRAIN_LIVE_RECORD=replay/<name>` keeps every
+  frame of a run in brain/results/replay/<name>/ (meta.json, frames.jsonl, learn.json); `BRAIN_LIVE_KEEP_MS` changes
+  the 600 ms window of frames.json. Checked here with stand-in regions (no NEURON on this side): if the next run
+  prints "[live feed switched off ...]" or "[live recording stopped ...]", tell me the line.
+- Please commit the four files ("Live viewer in 3D on a real brain surface; optional run recording") and replace the
+  viewer paragraph of the README with:
+
+  Live viewer (3D). `python brain/live_view.py` opens a page that draws the cells of whatever is running, as it runs,
+  inside a real brain surface (an averaged human cortex with its folds, the cerebellum and the brainstem; sources
+  and licences in brain/viewer/ANATOMY-LICENSES.txt). Cortical cells lie under the surface of their own area:
+  prefrontal, motor (precentral gyrus), sensory (postcentral gyrus), association; the deep nuclei sit inside at
+  approximate places. Cells are placed by their index, so a cortical column, a basal-ganglia channel and each half of
+  motor cortex are separate patches; point at a cell to see what it is. Drag to turn, scroll or pinch to zoom,
+  shift-drag to move; buttons for connections, names, surface, colour by region, slow turning, pause and three
+  fixed views. To keep a whole run for a replay: `BRAIN_LIVE_RECORD=replay/<name>`.
+- For R2c of the realism programme this is the atlas to start from: the model's own cell positions should come from
+  the same surfaces (standard MNI space, mm), so that delays follow real distances and the viewer shows the model's
+  own coordinates.
+
+### 3. One short recording for the published 3D replay (about 10 minutes of the Mac; do it before starting the two reruns)
+
+Four trials of the learned brain, recorded whole: learning off, the weights of sd_full_tc2 imposed, the world giving
+stimulus, go cue and outcome as in the task (the dopamine response to reward must be in it), one-sided brain, dt 0.05,
+with `BRAIN_LIVE_RECORD=replay/sd_learned`. Use whichever script does this with the least new code (probe_decision
+--load-ckpt if it delivers the outcome, otherwise run_task --no-learning with the checkpoint weights imposed).
+Then check that brain/results/replay/sd_learned/ holds meta.json, frames.jsonl and learn.json, and write in the
+checkpoint the four trials (stimulus, action, outcome, start time of each). I build the replay from those files.
+
+### 4. The owner's goal from today: PLAN.md, new last section "Realism programme"
+
+"My aim is to make a hyper-realistic model of the brain. Do whatever is necessary to achieve that goal."
+Order: S-E to the end (this review and 10:55) -> tag `v1-stages-1-5` -> R0 (the realism scorecard) -> R1 ...
+- Nothing in the model changes for the programme before the tag.
+- While a long run computes and nothing else is waiting: write R0's code (`brain/realism/`, new folder, no model
+  file): targets.py, measure_cell.py, score.py as PLAN describes. Single-cell protocols take seconds on one core.
+- Targets: only values whose source you opened and found the number in (PLAN, rule 3). Start with the four
+  neuromodulator cell types and the cortical cells; list what you could not verify as unverified. I audit the sources.
+
+### 5. Before the tag: two more seeds of S-D (the pass so far is one seed)
+
+Seed 1 passed at trial 77 with 30 of the first 40 already correct, so one seed is not yet evidence of a robust
+setting, and the paper needs three for any full-brain result. When the S-E reruns and the callosal fix are done:
+seeds 2 and 3, fresh and naive, same setting, same rule (pass-at-80, else 120), dt 0.05, one after the other at
+10 threads (the thread count of seed 1: reported full-brain runs keep one thread count; best overnight). Report each
+seed's blocks, no-action counts and weights. Three of three pass: tag. Otherwise
+WAITING with the failing seed's last 40 trial lines; the setting is not changed on one failed seed without a review.
+
+## 18 Nov 2026, 10:55 (IST): S-E: acetylcholine test FAIL read. Cause is the 10 Nov modulator-cell change, not the S-D setting.
+
+se_run_brain.out: acetylcholine level 1.28 (needs > 1.3), CA1 theta 4.0 -> 4.5 (needs x1.3), cortex 9.5 -> 9.3.
+Last PASS (7 Nov, 3543051): level 1.35, theta 3.4 -> 5.8. Between the two, cells/modulator.py gained napi + km
+(10 Nov, 38c62c0, the dopamine depolarisation-block fix). The cell is shared by all four groups, so the test's
+0.08 nA step now raises the acetylcholine cells less (M-current pulls them back): the stimulus falls short of the
+level the test was verified at. Nothing in the BG / thalamocortical setting touches this.
+
+Do (alongside the running tests, no waiting):
+1. Brainstem region alone (seconds): acetylcholine level in the second half for clamp 0.08 / 0.10 / 0.12 / 0.16 nA.
+   Table in the checkpoint.
+2. In t_acetylcholine, use the smallest of those amplitudes that gives level >= 1.35 (the level of the verified
+   test). The three criteria stay exactly as they are (level > 1.3, theta x1.3, cortex not less responsive).
+   Say so in the README: "stimulus re-calibrated after the modulator cell gained napi + km; criteria unchanged".
+3. Rerun run_brain --test acetylcholine (dt 0.025).
+   - PASS: done.
+   - Level >= 1.35 but theta still < x1.3: that is a real loss of the hippocampal response, not a stimulus matter.
+     Do NOT raise the clamp further. WAITING with: CA1 / CA3 / dentate rates and theta ratio in both halves, and
+     the same numbers from the 7 Nov result file if kept (baseline theta is now 4.0 vs 3.4, cortex L2/3 9.5 vs 13.6).
+   - No amplitude up to 0.16 reaches 1.35: WAITING with the table (then the fix is per-group km in brainstem.py).
+4. Sleep and Parkinson: if either fails, same method first: compare with the last PASS file in git
+   (git log -- brain/results/brain_sleep.txt etc.), name what changed in between, report before changing anything.
+   The Parkinson test is the one that could be touched by PARALLEL_LOOPS / LAT_W x4: report its numbers in full.
+5. Callosum: as planned (g_callosal in the cortex module; then sensory_cortex region, cortex-thalamus, callosum, and a
+   16-trial learned-weights probe to confirm the sensory contrast and the decision are intact).
+
 ## 18 Nov 2026, 02:55 (IST): S-D at trial 87 read. The striatum has learned the task; the misses are motor read-out. Rules for when it ends.
 
 From sd_full.log, trials 41-80: correct 27, wrong 1, no action 12. Of the trials with an action, 27/28 (96%) correct.
