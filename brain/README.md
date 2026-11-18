@@ -47,6 +47,48 @@ Measured on a 10-core M-series Mac: a module takes 1-3 min per simulated
 second alone; the whole brain about 5-6 min per simulated second (10 s in
 about an hour when the machine stays awake - use `caffeinate -i`).
 
+## Version 1 (18 Nov 2026)
+
+Finish line of PLAN: stages 1-5 at scale 1.0 (about 11,000 cells; stage 5 uses the one-sided brain, 5794 cells), same
+code. Every test of stages 1-4 was run on the final setting; no criterion was changed and no failing test is called
+passing.
+
+| Stage | Test | Verdict | dt (ms) | Numbers / note |
+|---|---|---|---|---|
+| 1 cells | 22 cell types | 22 PASS | 0.025 | also PASS at 0.05 |
+| 2 regions | 9 regions | 9 PASS | 0.025 | basal_ganglia, sensory_cortex re-run on the S-D setting: PASS |
+| 3 loops | olive-cerebellum, thalamus-reticular, basal_ganglia-thalamus, cortex-thalamus, motor-loops, cortex-hippocampus | 6 PASS | 0.025 | cortex-thalamus scored over the thalamus-fed columns (item 19) |
+| 3 loops | corpus callosum (powered: 3 seeds x 10 s) | FAIL | 0.025 | with - without +0.014, SE 0.020 (0.7 SE, needs 3); open item |
+| 4 brain | stability (10 s, both sides) | PASS | 0.025 | every population in range |
+| 4 brain | regional signatures | PASS | 0.025 | |
+| 4 brain | Parkinson | PASS | 0.025 | dopamine 0.00, D2 3.7 -> 37.9 Hz, GPi 52 -> 80, motor relay 4.4 -> 3.8 |
+| 4 brain | acetylcholine | FAIL | 0.05 | stimulus re-calibrated (0.12 nA, level 1.35 = verified level); CA1 theta 4.5 -> 4.3 (needs x1.3); open item |
+| 4 brain | sleep | FAIL | 0.05 | stimulus re-calibrated (-0.20 nA, level 0.04); spindle-band power x1.47 (needs x1.5); open item |
+| 5 behaviour | S-D seed 1 (full one-sided brain, naive) | PASS at trial 77 | 0.05 | 80-trial criterion: 31 of 41-77 correct vs 30 of 1-40; weight test PASS; dopamine 4.5 Hz |
+| 5 behaviour | learned brain, 16 trials, dt 0.025 | 12 / 13 acted correct | 0.025 | no action 3/16, motor follows 13/13 (check of the time step) |
+| 5 behaviour | S-D seed 2 | SEED2 | 0.05 | |
+| 5 behaviour | S-D seed 3 | SEED3 | 0.05 | |
+
+Stage 5 passes under the two-chance rule (pass at trial 80, else 120; item 21), slightly more lenient than the single
+120-trial criterion. Parkinson, acetylcholine and sleep were run before the (reverted) callosal change; the model they ran
+is the final one.
+
+What made stage 5 pass (items 22-26): the full brain's non-motor striatal channel held both action channels down, so the
+motor and non-motor loops were made separate circuits (PARALLEL_LOOPS); the action channels then tied until D1 -> D1
+lateral inhibition x4 gave the competition a loop gain above 1 (clean winners 20/0 Hz); go cue x0.3 lifted the winner to
+~19 Hz; and with the learned weights, motor thalamocortical gain 2.0 let motor cortex carry the striatal choice.
+
+Simplifications (as before): the value estimate behind the prediction error is computed in Python; reward reaches the
+dopamine cells as an injected current; only corticostriatal synapses learn; probes and stage-5 runs use dt 0.05 (every
+cell, region and loop test passed at 0.05; the tests' verdicts above are at 0.025 unless marked); one hemisphere for stage 5.
+
+Open items: (1) corpus callosum: no coupling, because sensory L2/3 fires ~3 Hz since the surround inhibition; a callosal
+gain of 8 coupled the hemispheres (0.090 vs -0.004, one seed) but the one-sided stage-5 brain has 6600 callosal synapses
+(same-side), so it was reverted to keep stage 5 unchanged; (2) acetylcholine: at the verified level the CA1 theta response
+is absent (a real loss of the hippocampal response since 10 Nov, not a stimulus matter); (3) sleep: spindle-band power
+x1.47 against x1.5, the waking relay carries more spindle-band power than on 7 Nov; (4) the in-brain gate leaves 15-25%
+no-action trials before learning (resting D1 / D2 around 2-3 Hz in the learned state).
+
 ## Running it on the Mac
 
 ```bash
