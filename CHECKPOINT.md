@@ -1,6 +1,24 @@
-STATUS: CONTINUING phase 2: N3a (baseline) + N3b (D1->GPi x2), seed-3 end weights, 32 trials, since 03:15; then N6a, N6b, N4
+STATUS: CONTINUING phase 2: N6a put-back runs (since ~04:50); then N6b, N4; dev lane re-score queued after N6a
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 05:00: N3a / N3b (seed-3 end weights, learning off, 32 trials, dt 0.05, brain seed 3)
+- N3a baseline: correct 27, wrong 3, no action 2 (6%), premature 0; motor follows 30/30, L5 ratio mean 1.44; winner D1 24.6 Hz;
+  rest D1 / D2 2.67 / 1.55 (D1 OUT); GPi winner / other median 22 / 70 Hz; relay winner / other median 5.5 / 1.9 (ratio 3.2).
+  (In its learning run seed 3 had ~15% no action; with the end weights, here 2 of 32.)
+- Drive onto the motor relay halves (uS*Hz per cell, winner / other; acted trials): GPi -0.139 / -0.433; cerebellar deep nuclei
+  +0.316 / +0.315; motor L6 +0.070 / +0.070; reticular GABA-A -0.146 / -0.143, GABA-B -0.011 / -0.011. No-action trials: GPi
+  -0.204 / -0.421 (the winner's pause shallower), deep nuclei +0.311 / +0.319, L6 and reticular unchanged. Bursts <= 0.04.
+- Drive onto the motor L5 halves (acted): relay +0.145 / +0.051, L2/3 +0.112 / +0.093, prefrontal +0.032, own-channel basket
+  -1.345 / -1.586, basket -> pyramids -1.26 / -1.26, Martinotti -0.32. No-action: relay +0.104 / +0.069, own-channel basket
+  -1.315 / -1.457.
+- ANSWER (one line): on no-action trials the non-selected relay half is driven by the cerebellar deep nuclei (+0.32, the same on
+  both halves, the largest excitation onto the motor relay), not by rebound bursts (<= 0.02) nor cortical feedback (L6 +0.07);
+  the non-selected motor half stays up because the relay's input to L5 is small (0.07-0.15) next to the basket inhibition
+  (-1.3 to -1.6), so the halves split by their own competition, which is nearly even on those trials (-1.32 vs -1.46).
+- N3b (D1 -> GPi x2, probe option): correct 27, wrong 2, no action 3; GPi winner / other median 14 / 69 Hz (expected < 10:
+  not reached); relay ratio 4.5 (expected > 5: not reached); rest D1 / D2 2.55 / 1.29 (D1 OUT, as baseline); motor follows 29/29,
+  L5 ratio 1.57. A deeper pause; no fewer no-action trials. Logs diag/N3a_baseline.log, diag/N3b_d1gpi2.log.
 
 ## 19 Nov 2026, 03:15: sleep validation; N3 started (review 03:05)
 - Sleep at -0.30 nA (level 0.02, valid): ee5fb2c PASS (spindle 0.99 -> 1.61, x1.63; synchrony 1.30 -> 1.26), 7ca1d11 FAIL
