@@ -1,6 +1,12 @@
-STATUS: CONTINUING S-D attempt 2 (fresh, tc 2.0; running since 18 Nov 05:02; log brain/results/sd_full_tc2.log)
+STATUS: CONTINUING S-E (S-D PASS at trial 77): run_all at scale 1.0, run_brain --test all, powered callosum, dt 0.025 check
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 07:20: S-D PASS (stage 5 at scale 1.0)
+- Passed at trial 77 by the 80-trial criterion: trials 41-77 31 correct / 1 wrong / 5 none; trials 1-40 30 / 1 / 9.
+- Weight test PASS (ch1 A-B +1.14, ch2 B-A +1.35); dopamine 4.5 Hz; stimulus decodable 100%. README 26, tag pass-SD-18nov.
+- Next, S-E on this code: run_all (cells, regions, loops incl. the powered callosum), run_brain --test all, the callosal
+  fix if the powered test fails (cortex module only), a 16-trial in-brain check at dt 0.025 with the learned weights.
 
 ## 18 Nov 2026, 05:45: S-D attempt 2 at trial 20
 - Pre-tests at tc 2.0 (dt 0.025): basal_ganglia, basal_ganglia-thalamus, cortex-thalamus, motor-loops: 4/4 PASS. Smoke ran.

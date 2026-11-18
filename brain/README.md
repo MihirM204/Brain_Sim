@@ -816,6 +816,17 @@ in S-D). The lower tc with no action < 15% and premature 0 is 2.0: written
 in; the official S-D is a fresh naive run at this setting (sd_full_tc2),
 after motor-loops, cortex-thalamus and the basal-ganglia tests.
 
+(26) **PLAN S-D PASS: stage 5 at scale 1.0** (18 Nov 2026). Full one-sided
+brain (5794 cells, 9 regions), learning from naive weights, dt 0.05, settings
+of items 19, 23 and 25 (P1 cortex 0.875, no feedback on no-action trials,
+covariance x2, parallel loops, LAT_W 0.024, go x0.3, motor thalamocortical
+2.0). Passed at trial 77 by the 80-trial criterion (trials 41-77: 31 correct,
+1 wrong, 5 no action; trials 1-40: 30 / 1 / 9). Weight test PASS (channel 1
+A-B +1.14, channel 2 B-A +1.35; A -> action 1 D1 1.44 vs action 2 0.50; B ->
+action 2 1.85 vs action 1 0.30). Dopamine cells 4.5 Hz at the end. Note:
+passed under the two-window rule (item 21), slightly more lenient than the
+single 120-trial criterion. Tag pass-SD-18nov. Log sd_full_tc2.log.
+
 ## The nine modules and what each test checks
 
 | module | signature test |
