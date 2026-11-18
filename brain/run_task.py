@@ -116,6 +116,15 @@ def run(args):
     if not args.no_learning:
         from brain.plasticity import CorticostriatalLearning
         learner = CorticostriatalLearning(b, side="L")
+    if args.load_ckpt:            # impose a run's learned weights (learning off unless asked); wiring checked
+        from brain.plasticity import CorticostriatalLearning
+        lw = learner or CorticostriatalLearning(b, side="L")
+        zc = np.load(args.load_ckpt if os.path.isabs(args.load_ckpt) else os.path.join(os.path.dirname(HERE), args.load_ckpt))
+        if len(zc["w"]) != lw.n or not np.allclose(zc["base"], lw.w0, rtol=1e-9, atol=0):
+            raise SystemExit("--load-ckpt: synapses or starting weights differ from this build (use the run's --seed)")
+        for nc_, w_ in zip(lw.ncs, zc["w"]):
+            nc_.weight[0] = float(w_)
+        print(f"learned weights loaded from {args.load_ckpt} (after trial {int(zc['k'])}) on {lw.n} synapses", flush=True)
     homeo = None
     if args.homeo == "on":
         from brain.plasticity import HomeostaticScaling
@@ -277,6 +286,8 @@ def main():
     ap.add_argument("--homeo", default="off", choices=["on", "off"], help="homeostatic scaling of the action-channel "
                     "MSNs' cortical input (plasticity.HomeostaticScaling)")
     ap.add_argument("--homeo-g0", default=None, help="starting gains (.npz msn_d1, msn_d2), from a settled bench session")
+    ap.add_argument("--load-ckpt", default=None, help="impose the learned weights of a checkpoint (with --no-learning: a "
+                    "learned brain doing the task, outcomes and dopamine included)")
     ap.add_argument("--allow-dirty", action="store_true", help="run with uncommitted model changes (smoke tests only)")
     ap.add_argument("--settle-only", action="store_true", help="homeostatic settling in the brain: --trials N trials, "
                     "no reward, no learning, cycle target, fast rates; gains saved after every trial to "
