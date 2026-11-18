@@ -2,6 +2,19 @@ STATUS: CONTINUING phase 2: N1 bisect running since 23:25 (point a = 3543051; th
 
 # Checkpoint log (newest first)
 
+## 19 Nov 2026, 00:00: N5 (dev lane, branch realism, worktree ../brain-sim-realism): R0 cell scorecard baseline
+- measure_cell.py: standard protocols (rest, input resistance, tau, sag, rebound, rheobase, f-I, adaptation, first-spike
+  latency / threshold / amplitude / half-width / AHP), Allen units. The model runs at h.celsius 6.3 (NEURON default);
+  the targets are acute slices at ~34 C: recorded in SCORE.md.
+- Targets: allensdk would not install (Python 3.14, no setuptools in a fresh venv; nothing went into ~/neuro-env). The two
+  tables allensdk reads (ApiCellTypesSpecimenDetail, 2333 specimens; EphysFeature, 2336 rows) fetched with curl into
+  ~/.allen_celltypes_cache (Python's urllib cannot verify certificates here), kept as downloaded. build_targets_allen.py
+  computes 10th-90th percentiles: 65 rows, 6 cortical types (human spiny by layer; mouse Pvalb / Sst aspiny).
+- Baseline: 34 of 65 verified targets in range (52%): basket 6/11, l23 4/11, l4 4/11, l5 5/11, l6 6/10, martinotti 9/11.
+  OUT most often: tau (6 of 6 types; the model's ~3 ms against 10-40 ms), AHP (5), threshold (4), sag (4), rheobase (3).
+  SCORE.md and brain/results/realism_scorecard.txt on branch realism (bc57e87). Subcortical (NeuroElectro) and
+  hippocampal (Hippocampome) targets not yet.
+
 ## 18 Nov 2026, 23:35: phase 2 started (reviews 22:10, 23:25)
 - N1: worktree ../brain-sim-bisect (throwaway; local config scale 1.0, dt 0.05; stimuli by the review's rule). Point (a)
   3543051 running (acetylcholine + sleep side by side, 5 threads each). brain/diag_scripts/bisect_point.sh runs one point
