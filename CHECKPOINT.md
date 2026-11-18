@@ -1,6 +1,12 @@
-STATUS: CONTINUING T5: S-D seeds 2 then 3 (fresh, naive, dt 0.05, 10 threads); callosum reverted (open item)
+STATUS: CONTINUING T5: S-D seed 2 PASS (trial 79); seed 3 running since 18:09
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 18:15: S-D seed 2 PASS
+- Passed at trial 79 by the 80-trial criterion (30 correct of trials 41-79; trials 1-40: 24). Blocks of 20: 10/4/6, 14/0/6,
+  15/3/2, 15/2/2 (correct / wrong / none). Early warning at 20 and 40: none. Weight test PASS (ch1 A-B +1.54, ch2 B-A +1.64;
+  A -> action 1 D1 1.82 vs 0.38; B -> action 2 2.01 vs 0.28). Dopamine 4.5 Hz. Log sd_full_tc2_s2.log, ckpt kept (_pass).
+- README per review 15:58: dt 0.025 row written in full ("holds, weaker"); same-side callosal loop under simplifications.
 
 ## 18 Nov 2026, 15:45: T4 learned check at dt 0.025; callosal synapse count; g_callosal reverted
 - T4 (S-D trial-77 weights, learning off, 16 trials, dt 0.025, started before fb96b50): acted 13, correct 12, wrong 1, no action

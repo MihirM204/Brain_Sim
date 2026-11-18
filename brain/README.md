@@ -65,8 +65,8 @@ passing.
 | 4 brain | acetylcholine | FAIL | 0.05 | stimulus re-calibrated (0.12 nA, level 1.35 = verified level); CA1 theta 4.5 -> 4.3 (needs x1.3); open item |
 | 4 brain | sleep | FAIL | 0.05 | stimulus re-calibrated (-0.20 nA, level 0.04); spindle-band power x1.47 (needs x1.5); open item |
 | 5 behaviour | S-D seed 1 (full one-sided brain, naive) | PASS at trial 77 | 0.05 | 80-trial criterion: 31 of 41-77 correct vs 30 of 1-40; weight test PASS; dopamine 4.5 Hz |
-| 5 behaviour | learned brain, 16 trials, dt 0.025 | 12 / 13 acted correct | 0.025 | no action 3/16, motor follows 13/13 (check of the time step) |
-| 5 behaviour | S-D seed 2 | SEED2 | 0.05 | |
+| 5 behaviour | learned brain, 16 trials, dt 0.025 | holds, weaker | 0.025 | 12 of 16 correct (acted 13: 12 correct, 1 wrong; no action 3); at dt 0.05 the same weights gave 16 of 16. The probe's own gate lines are out at 0.025 (no action 19% against < 15%; resting D1 2.88 Hz against < 2) |
+| 5 behaviour | S-D seed 2 (naive) | PASS at trial 79 | 0.05 | 80-trial criterion: trials 1-40 24 correct / 4 wrong / 12 none; 41-79 30 / 5 / 4; weight test PASS (ch1 A-B +1.54, ch2 B-A +1.64); dopamine 4.5 Hz |
 | 5 behaviour | S-D seed 3 | SEED3 | 0.05 | |
 
 Stage 5 passes under the two-chance rule (pass at trial 80, else 120; item 21), slightly more lenient than the single
@@ -79,7 +79,9 @@ lateral inhibition x4 gave the competition a loop gain above 1 (clean winners 20
 ~19 Hz; and with the learned weights, motor thalamocortical gain 2.0 let motor cortex carry the striatal choice.
 
 Simplifications (as before): the value estimate behind the prediction error is computed in Python; reward reaches the
-dopamine cells as an injected current; only corticostriatal synapses learn; probes and stage-5 runs use dt 0.05 (every
+dopamine cells as an injected current; only corticostriatal synapses learn; in the one-sided brain the cross-hemisphere
+(callosal) pathways connect each cortical area's layer 2/3 to itself (6600 synapses): an extra same-side loop that the
+two-sided brain does not have; probes and stage-5 runs use dt 0.05 (every
 cell, region and loop test passed at 0.05; the tests' verdicts above are at 0.025 unless marked); one hemisphere for stage 5.
 
 Open items: (1) corpus callosum: no coupling, because sensory L2/3 fires ~3 Hz since the surround inhibition; a callosal

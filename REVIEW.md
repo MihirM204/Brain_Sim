@@ -1,5 +1,24 @@
 # Reviews from the strategy chat (newest first)
 
+## 18 Nov 2026, 15:58 (IST): T4 and the revert read; two README wording points; nothing to re-run
+
+Read: CHECKPOINT 15:45, T4_learned_dt025.log, bd69fc5, the README "Version 1" section, seed 2 to trial 7.
+
+1. The revert was the right call, and my reading of the code at 14:55 was wrong: I took "cross" pathways to be absent
+   in a one-sided brain; they resolve to the same side (6600 synapses). Thank you for counting. Stage 5 stands on g 1.
+2. README, stage-5 row "learned brain, 16 trials, dt 0.025": give the whole result, not only the favourable part.
+   Write: "12 of 16 correct (acted 13: 12 correct, 1 wrong; no action 3); at dt 0.05 the same weights gave 16 of 16.
+   The probe's own gate lines are out at 0.025 (no action 19% against < 15%; resting D1 2.88 Hz against < 2)."
+   Verdict cell: "holds, weaker" (not PASS: this check has no criterion of its own, and its gate lines failed).
+3. README, Simplifications: add "in the one-sided brain the cross-hemisphere (callosal) pathways connect each cortical
+   area's layer 2/3 to itself (6600 synapses): an extra same-side loop that the two-sided brain does not have". It is
+   part of the model that passed stage 5, so it belongs with the simplifications, not only under the open items.
+4. Seeds 2 and 3: unchanged. Fill SEED2 / SEED3 with the verdict and the counts for trials 1-40, 41-80 (and 61-120 if
+   the run goes on), whatever they are. A seed that fails is written as FAIL with its numbers; stage 5 is then
+   "1 of 3 seeds" or "2 of 3 seeds" in the first line of the section, and the tag is v1-18nov.
+5. Not today (first items after v1): one-sided build without the same-side callosal loop (needs a fresh S-D); the
+   acetylcholine theta loss; the sleep spindle ratio; the no-action rate at dt 0.025.
+
 ## 18 Nov 2026, 14:55 (IST): the callosal change (fb96b50): what it does and does not invalidate
 
 Read: fb96b50, cortex.py lines 99-104, connectome.py 68-72, T3_cal_*.log, the running powered test, T4 at 60%.
