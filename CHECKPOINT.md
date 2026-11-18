@@ -1,6 +1,17 @@
-STATUS: CONTINUING v1 close: T3 callosum calibration + T4 dt 0.025 learned check; T5 seeds 2-3 by 18:30
+STATUS: CONTINUING T5: S-D seeds 2 then 3 (fresh, naive, dt 0.05, 10 threads); callosum reverted (open item)
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 15:45: T4 learned check at dt 0.025; callosal synapse count; g_callosal reverted
+- T4 (S-D trial-77 weights, learning off, 16 trials, dt 0.025, started before fb96b50): acted 13, correct 12, wrong 1, no action
+  3/16 (19%), premature 0, motor follows 13/13, L5 ratio mean 1.45, winner D1 22.8 Hz, rest D1 / D2 2.88 / 1.57. The learned
+  decision holds at dt 0.025 (at 0.05 the same weights gave 16/16 correct, 0 no action).
+- Review 14:55 count: the one-sided brain as run_task builds it (seed 1) has 6600 NetCons on callosal ports (labels
+  L.<area>.l23 -> L.<area>:callosal for all four cortical areas: with one side, the cross-hemisphere pathways resolve to the
+  same side). Not 0 -> stage 5 has priority: sensory g_callosal reverted to 1 (this commit); the powered test that was running
+  on g 8 was stopped. Callosum = open item (one seed, 10 s, dt 0.05: without -0.004, g 2 0.039, g 4 0.035, g 8 0.090).
+  S-D seed 1 and T4 ran at g 1 and stand. The model is again the S-D seed-1 model.
+- T5 now: S-D seed 2 (smoke, then 120 max), then seed 3; reported as each ends.
 
 ## 18 Nov 2026, 13:50: T2 acetylcholine and sleep reruns (dt 0.05, re-calibrated stimuli): both FAIL -> open items
 - acetylcholine (+0.12 nA): level 1.35 (= the verified level), CA1 theta ratio 4.5 -> 4.3 (needs x1.3), cortex L2/3 9.1 -> 9.5.

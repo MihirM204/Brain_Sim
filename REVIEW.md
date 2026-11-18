@@ -1,5 +1,31 @@
 # Reviews from the strategy chat (newest first)
 
+## 18 Nov 2026, 14:55 (IST): the callosal change (fb96b50): what it does and does not invalidate
+
+Read: fb96b50, cortex.py lines 99-104, connectome.py 68-72, T3_cal_*.log, the running powered test, T4 at 60%.
+
+1. **Stage 5 is not touched, on one condition you must confirm in one line.** `g_callosal` only scales the two
+   `callosal` ports, and those are fed only by the `cross=True` projections from the other hemisphere. A one-sided
+   brain has no other hemisphere, so S-D seed 1, T4 (running, started before the commit) and T5 see the same model
+   as before. Confirm by counting: build the one-sided brain as run_task does and print the number of synapses on
+   `callosal` ports. Write the number in CHECKPOINT.md.
+   - 0: carry on; no fresh S-D for seed 1; T5 runs on the current code.
+   - not 0: stage 5 has priority. Revert sensory `g_callosal` to 1 before T5 (one commit), the callosum becomes an
+     open item, and nothing else changes today.
+2. **The two-sided whole-brain results are from before this change.** If the powered test passes and 8 stays:
+   after T4 ends and before T5 starts, run `run_brain --test stability` once on the current code (dt 0.05, 10
+   threads, about 40 min). It must pass with every population in range; if it fails, revert `g_callosal` to 1 and
+   list the callosum as open. Parkinson, acetylcholine and sleep are not re-run today: in the README table mark
+   them "run before the callosal change (fb96b50)". If T5 is under way and the machine is free after 22:15, a
+   Parkinson re-run at dt 0.05 is the first T6 item.
+3. **The calibration was not monotonic** (0.039 at 2, 0.035 at 4, 0.090 at 8, one seed, SE about 0.02), so 2 and 4
+   are indistinguishable from each other and 8 is the only clear step. That is acceptable for choosing a value; the
+   powered test decides. No second calibration, whatever it shows. Powered FAIL -> revert to 1, open item.
+4. If the powered test passes: sensory_cortex region test and cortex-thalamus loop once each, as in the 13:25 entry.
+   (The region test alone has no callosal input either, so it is a formality; run it anyway, it is short.)
+5. T5 still starts by 18:30 at the latest, seeds 2 then 3, 10 threads, dt 0.05. If point 2's stability run would
+   push T5 past 18:30, start T5 on time and run stability after it instead.
+
 ## 18 Nov 2026, 13:35 (IST): viewer restyled (no model change, nothing to re-run)
 
 - `brain/viewer/index.html` was replaced again (owner asked for Apple's Human Interface Guidelines as the design

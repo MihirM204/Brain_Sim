@@ -40,11 +40,11 @@ N_COLUMNS = 3            # the vertical pathway L4 -> L2/3 -> L5 -> L6 stays wit
 # strong within-column L2/3 -> L5 gain (8), so the stimulus column stands out in the layer-5 output
 # that reaches the striatum (probe_sensory.py: L5 stimulus / other column 12.7 / 3.0 Hz, was 8.1 / 5.4
 # at g_col 1.6). Before: g_col 1.6, set in assembly.py only (the region test ran at 1.0)
-AREA_OPTS = {"sensory_cortex": {"g_col": 8.0, "g_surround": 4.0, "g_callosal": 8.0}}
-# g_callosal 8 for sensory cortex (18 Nov 2026, PLAN S-E): its L2/3 fires ~3.4 Hz since the surround inhibition (11.3
-# before), so the callosal drive was a third of what it was set for and the powered test found no coupling. One seed,
-# 10 s, dt 0.05: mean L/R L2/3 cross-correlation without -0.004, with g 2 0.039, g 4 0.035, g 8 0.090; every layer in
-# range; 8 is the smallest factor that lifts it by >= 3 x the powered test's SE (0.02). Other areas keep 1.
+AREA_OPTS = {"sensory_cortex": {"g_col": 8.0, "g_surround": 4.0}}
+# (g_callosal 8 for sensory cortex was tried on 18 Nov 2026 and reverted the same day: the one-sided brain of
+# stage 5 has 6600 synapses on callosal ports (cross-hemisphere pathways resolve to the same side when only one
+# is built), so the change would have altered the stage-5 brain. The callosum stays an open item: calibration
+# on one seed, 10 s, dt 0.05, cross-correlation without -0.004, g 2 0.039, g 4 0.035, g 8 0.090.)
 CELLS = {"l23": l23_pyramidal.Cell, "l4": l4_stellate.Cell, "l5": l5_pyramidal.Cell, "l6": l6_pyramidal.Cell}
 
 
