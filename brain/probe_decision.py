@@ -70,6 +70,8 @@ ap.add_argument("--bias", type=float, default=0.0,
 ap.add_argument("--relay-drive", action="store_true", help="N3 readout (review 18 Nov 23:25): per motor relay half and per "
                 "motor L5 half (winner / other): rate, burst fraction, drive by source, acted vs no-action trials")
 ap.add_argument("--d1gpi", type=float, default=None, help="N3b probe: factor on the D1 -> GPi (direct pathway) weights")
+ap.add_argument("--brain-seed", type=int, default=None, help="seed of the brain's build (wiring); default config.json's "
+                "(--seed only sets the task). Use the learning run's --seed with --load-ckpt")
 ap.add_argument("--load-ckpt", default=None, help="impose the learned cortex -> MSN weights of a run_task checkpoint "
                 "(e.g. brain/results/ckpt/sd_full_tc1.npz); use the run's --seed so the wiring matches (checked)")
 ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
@@ -119,7 +121,7 @@ stimuli = "".join("AB"[i % 2] for i in range(a.trials))
 task = Task(n_trials=a.trials, delay=0.0, seed=a.seed, stimuli=stimuli)
 modules = (["brainstem", "thalamus", "basal_ganglia", "motor_cortex"] if a.small else
            rt.MODULES_REDUCED if a.modules == "reduced" else rt.MODULES_ONE_SIDE)
-b = Brain(modules=modules, sides=("L",), tstop=task.tstop, threads=a.threads,
+b = Brain(modules=modules, sides=("L",), tstop=task.tstop, threads=a.threads, seed=a.brain_seed,
           sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), verbose=False, build_opts=opts)
 LEARNED = {   # (stimulus column, channel 0 = action 1 / 1 = action 2, d1|d2): w/w0 after the
               # 120-trial phasic-cue run (task_learn_delay0_phasic120, 11 Nov 2026)
