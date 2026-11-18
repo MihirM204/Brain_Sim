@@ -35,12 +35,10 @@ results so far; read it first.
     python brain/run_loop.py --test all          # phase 3: 7 loops
     python brain/run_brain.py --test all         # phase 4: whole brain + ACh, sleep, Parkinson
     python brain/run_task.py --trials 6 --no-learning   # phase 5: world check (PASS)
-    python brain/run_task.py --trials 60                # phase 5: learning (FAIL, being worked on)
+    python brain/run_task.py --dt 0.05 --modules full --trials 120   # phase 5: learning (v1: PASS on 2 of 3 seeds)
 
-Phases 3-4 were verified before the phase-5 wiring changes (columns,
-thalamus -> L5, thalamostriatal input, BG channel restructure, closed
-loops, D1 -> D1 lateral inhibition, motor-cortex competition, new
-dopamine cell channels). They need re-running once phase 5 settles.
+Phases 1-4 were re-run on the final (v1) setting on 18 Nov 2026: results in
+brain/README.md, section "Version 1".
 
 ## Where things stand: Version 1 (18 Nov 2026, tag v1-18nov)
 
