@@ -222,7 +222,38 @@ def main():
     ap.add_argument("--tstop", type=float, default=10000.0, help="ms for the stability run (default 10 s)")
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--no-figure", action="store_true")
+    # N6a (review 19 Nov 2026, 03:05): put ONE setting back at HEAD, as a run option (model defaults untouched)
+    ap.add_argument("--parallel-loops", choices=["on", "off"], default=None, help="basal_ganglia.PARALLEL_LOOPS")
+    ap.add_argument("--lat-w", type=float, default=None, help="basal_ganglia.LAT_W (D1 -> D1 between channels)")
+    ap.add_argument("--ts-scale", type=float, default=None, help="basal_ganglia.TS_SCALE (thalamostriatal / go-cue)")
+    ap.add_argument("--ctx-striatum-scale", type=float, default=None, help="scale of the cortex -> striatum pathways")
+    ap.add_argument("--no-shared-fanin", action="store_true", help="striatal cortex ports not shared: each pathway its own k")
     a = ap.parse_args()
+    from brain.regions import basal_ganglia as _bgm
+    from brain import connectome as _cn
+    put_back = []
+    if a.parallel_loops:
+        _bgm.PARALLEL_LOOPS = a.parallel_loops == "on"; put_back.append(f"PARALLEL_LOOPS {_bgm.PARALLEL_LOOPS}")
+    if a.lat_w is not None:
+        _bgm.LAT_W = a.lat_w; put_back.append(f"LAT_W {a.lat_w}")
+    if a.ts_scale is not None:
+        _bgm.TS_SCALE = a.ts_scale; put_back.append(f"TS_SCALE {a.ts_scale}")
+    if a.ctx_striatum_scale is not None:
+        _cn.PATHWAYS = [p_._replace(scale=a.ctx_striatum_scale) if (p_.dst_region == "basal_ganglia" and p_.dst_port == "cortex")
+                        else p_ for p_ in _cn.PATHWAYS]
+        put_back.append(f"cortex -> striatum scale {a.ctx_striatum_scale}")
+    if a.no_shared_fanin:
+        from brain.regions.base import Region as _R
+        _orig_port = _R.port
+
+        def _port(self, name, post, *args_, shared=False, **kw_):
+            if name == "cortex" and str(getattr(self, "name", "")).endswith("basal_ganglia"):
+                shared = False
+            return _orig_port(self, name, post, *args_, shared=shared, **kw_)
+        _R.port = _port
+        put_back.append("shared fan-in off")
+    if put_back:
+        print("N6a run option (put back): " + "; ".join(put_back), flush=True)
 
     def make(**kw):
         return Brain(threads=a.threads, **kw)
