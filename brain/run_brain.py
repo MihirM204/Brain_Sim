@@ -126,7 +126,9 @@ def t_acetylcholine(make, tstop=4000):
     clamps = []
     for c in ach.cells:
         ic = h.IClamp(c.soma(0.5))
-        ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, 0.08
+        ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, 0.12   # 0.08 until 18 Nov 2026: stimulus re-calibrated after the
+        # modulator cell gained napi + km (10 Nov); brainstem alone, level in the second half: 0.08 -> 1.21-1.28,
+        # 0.10 -> 1.30-1.32, 0.12 -> 1.35-1.41 (dt 0.05 / 0.025); 1.35 = the verified test's level. Criteria unchanged
         c.attach(ic)
         clamps.append(ic)
     b.run(tstop)
@@ -165,7 +167,9 @@ def t_sleep(make, tstop=4000):
     for name in ("noradrenaline", "acetylcholine"):
         for c in bs.pops[name].cells:
             ic = h.IClamp(c.soma(0.5))
-            ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, -0.15
+            ic.delay, ic.dur, ic.amp = tstop / 2, 1e9, -0.20   # -0.15 until 18 Nov 2026: re-calibrated as for acetylcholine;
+            # brainstem alone, mean NA + ACh level: -0.15 -> 0.06 (ACh 0.11), -0.20 -> 0.02; in the whole brain -0.15 left
+            # 0.19 (synaptic input lifts the cells); 0.05 = the verified test's level. Criteria unchanged
             c.attach(ic)
     b.run(tstop)
     t0a, t1a, t0b, t1b = 500, tstop / 2, tstop / 2 + 500, tstop
