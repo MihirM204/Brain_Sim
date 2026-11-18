@@ -1,6 +1,19 @@
-STATUS: CONTINUING S-E (S-D PASS at trial 77): run_all at scale 1.0, run_brain --test all, powered callosum, dt 0.025 check
+STATUS: CONTINUING S-E / v1 close (review 13:25): T1 recording, T2 ACh + sleep reruns (dt 0.05), then callosum, dt 0.025 check, seeds 2-3
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 13:40: S-E results so far, clamp table, viewer committed
+- run_all (dt 0.025, scale 1.0, final setting): 37/38 PASS; corpus_callosum FAIL (powered: with -0.007, without -0.021,
+  diff +0.014, SE 0.020, 0.7 SE; needs 3 SE).
+- run_brain (dt 0.025): stability PASS (10 s, every population in range), signatures PASS, parkinson PASS (dopamine 0.00,
+  D2 3.7 -> 37.9 Hz, GPi 52 -> 80, motor relay 4.4 -> 3.8), acetylcholine FAIL (level 1.28, theta 4.0 -> 4.5, cortex
+  9.5 -> 9.3), sleep FAIL (level 0.19, synchrony 1.33 -> 1.28, spindle 1.15 -> 1.52, bursts 0.01 -> 0.38).
+- Clamp table, brainstem alone, level in the second half (dt 0.05 / 0.025):
+  ACh clamp +0.08: 1.21 / 1.28; +0.10: 1.30 / 1.32; +0.12: 1.35 / 1.41; +0.16: 1.51 / 1.50.
+  NA + ACh clamp -0.15: mean 0.06 (NA 0.02, ACh 0.11); -0.20: 0.02; -0.30: 0.02; -0.40: 0.02 (dt 0.05; 0.025 the same at -0.15).
+  Chosen: ACh +0.12 (smallest >= 1.35), sleep -0.20 (-0.15 is at the 0.06 edge alone and gave 0.19 in the whole brain).
+  Criteria unchanged. Reruns at dt 0.05 next.
+- Viewer (3D, anatomy, recording option) committed with the README paragraph (d581b91).
 
 ## 18 Nov 2026, 07:20: S-D PASS (stage 5 at scale 1.0)
 - Passed at trial 77 by the 80-trial criterion: trials 41-77 31 correct / 1 wrong / 5 none; trials 1-40 30 / 1 / 9.
