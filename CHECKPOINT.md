@@ -1,6 +1,19 @@
-STATUS: DONE (Version 1, tag v1-18nov): stage 5 on 2 of 3 seeds; open items in README 'Version 1'. Nothing running.
+STATUS: CONTINUING phase 2: N1 bisect running since 23:25 (point a = 3543051; then 42f73ea, 38c62c0); N3 / N4 code ready
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 23:35: phase 2 started (reviews 22:10, 23:25)
+- N1: worktree ../brain-sim-bisect (throwaway; local config scale 1.0, dt 0.05; stimuli by the review's rule). Point (a)
+  3543051 running (acetylcholine + sleep side by side, 5 threads each). brain/diag_scripts/bisect_point.sh runs one point
+  (checkout, nrnivmodl, config, stimulus, both tests) and appends a line to brain/results/diag/N1_bisect.txt. Note: 3543051
+  has no BRAIN_SCALE / BRAIN_DT, so the worktree's config.json carries scale 1.0 and dt 0.05.
+- N2: done by the strategy chat (diag/N2_noaction.txt).
+- N3 code (main, probe only): probe_decision --relay-drive (per relay half and motor L5 half, winner / other, acted vs
+  no-action: rate, bursts = ISIs < 6 ms as thalamus._burst_fraction counts them for the sleep test, drive by source) and
+  --d1gpi X (scales the D1 -> GPi weights after the build; no model change).
+- N4 code (branch fix-onesided, worktree ../brain-sim-onesided, e384a7a): a one-sided brain builds no callosum-loop pathways;
+  the cerebellar cross pathways are KEPT (they are also cross=True; dropping them would cut the cerebellar loop out of the
+  stage-5 brain, a far bigger change than the same-side callosal loop); sensory g_callosal 8. Runs after N3.
 
 ## 18 Nov 2026, 21:55: S-D seed 3 FAIL; Version 1 closed (tag v1-18nov)
 - Seed 3 (naive, dt 0.05): fail certain at trial 120. Trials 41-80: 29 correct (needs 30, and > 28 of 1-40); 61-120: 44 (needs 45
