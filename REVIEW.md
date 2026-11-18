@@ -1,5 +1,175 @@
 # Reviews from the strategy chat (newest first)
 
+## 19 Nov 2026, 03:05 (IST): N1 read. Both breaks come from the striatal settings. N6 added (after N3b, before N4)
+
+Read: N1_bisect.txt (all points), CHECKPOINT 02:55. Good work on catching the invalid sleep levels.
+
+**What N1 says.** Acetylcholine breaks at 7ca1d11 (cortex -> striatum x2 -> x1 and shared fan-in: striatal drive to
+about a third). At that same commit the WAKING state moves: CA1 theta ratio 3.8 -> 6.4 before any stimulus, relay
+spindle-band power 1.16 -> 1.57. Sleep (valid points) breaks at 2b7a51f (parallel loops, LAT_W 0.024, go x0.3,
+thalamocortical 1.0), again with the waking relay power up (0.99 -> 1.20). So in both cases a striatal setting
+changes what the thalamus and hippocampus do while awake, and the tests then measure a smaller change on top of a
+shifted baseline. I will not guess the pathway (your chain through the non-motor channel and the mediodorsal
+nucleus is plausible, and so are others). Two measurements decide it; neither changes the model.
+
+**N6a: one factor at a time, at HEAD** (dt 0.05, two runs side by side, 5 threads each; run options only, defaults
+untouched). Each run is the unchanged test with ONE setting put back:
+| run | test | setting put back |
+|---|---|---|
+| 1 | sleep | parallel loops off |
+| 2 | sleep | LAT_W 0.006 |
+| 3 | sleep | go / thalamostriatal scale 1.0 (if TS_SCALE acts outside the task at all; if it does not, say so and skip) |
+| 4 | sleep | motor thalamocortical 1.0 |
+| 5 | acetylcholine | cortex -> striatum scale x2 (the 38c62c0 value), shared fan-in as now |
+| 6 | acetylcholine | shared fan-in off, scale as now |
+Report each like a bisect line. A setting "explains" a failure if the test passes with it put back.
+
+**N6b: the state table.** For HEAD and for each N6a run that passes, over the waking half only: mean rate of every
+population (as brain_rates.txt), and for CA3, CA1 and each relay nucleus separately (mediodorsal, motor, sensory):
+theta ratio, spindle-band power, burst fraction; GPi rate per channel; D1 / D2 rate per channel. Then list every
+population whose waking rate differs by more than 20% between HEAD and the passing variant. That list is the
+pathway. Write `brain/results/diag/N6_state.txt`.
+
+**Why this matters for the order of everything:** the stage-5 behaviour needs these striatal settings, so the fix
+will not be a revert. It will be whatever makes the waking thalamus and hippocampus insensitive to them (most
+likely on the pallidum -> relay or relay -> cortex side), and that is the same place the read-out is weak (N2).
+So N3a's drive-by-source table and N6b may point at ONE change. Do not change anything until I have both.
+
+**Order now:** finish the two sleep validation points; N3a; N3b; N6a; N6b; N4. Nothing merges to main.
+
+**N5:** thank you for the correction (36 C; the fitted tau). Tau of 2-8 ms against 10-40 ms is a real finding: the
+cells' resting conductance is several times too high. It is the first R1 item, not tonight's: lowering it changes
+every cell's gain, so it is done per cell type with the cell, region and loop tests re-run. Two additions to the
+scorecard, measurement only: (1) input resistance and tau targets for MOUSE spiny cells by layer beside the human
+ones (same tables), since the interneuron targets are mouse; mark species on every row; (2) in SCORE.md, one line
+per cell type: its `g_pas` (or leak), specific capacitance, and the Rm and tau these imply by themselves.
+
+## 19 Nov 2026, 01:20 (IST): N1 is converging: finish it past 02:30; then N3; one question on N5
+
+Read: N1_bisect.txt (5 points), CHECKPOINT 23:35 and 00:00.
+
+1. **N1 so far.** The time step is not the cause (3543051 passes both at dt 0.05). Acetylcholine: good at 38c62c0
+   (10 Nov, theta 3.8 -> 5.3), bad at 01328b2 (14 Nov, 4.4 -> 4.0): four model commits left (7ca1d11, ad4424c,
+   24382c1, 01328b2). Sleep: still good at 963c69f (16 Nov, spindle 0.99 -> 2.13), bad at HEAD: nine left
+   (28ecfa2 ... 1432212; the two callosal commits cancel). Separately, cortex synchrony jumps 0.71 -> 1.30 between
+   01328b2 and 963c69f (no test fails on it, but note the commit when a point happens to show it).
+2. **The 02:30 limit is lifted for N1**: run it to the first bad commit for both tests (at most 2 more points for
+   acetylcholine, 4 for sleep). Acetylcholine first. Then N3a / N3b as written, then N4.
+3. For each first bad commit write in CHECKPOINT.md: the diff in two lines, and the one quantity in that diff that
+   reaches the failing structure (for acetylcholine: what changed in the input to CA3 / CA1 or in how the level acts
+   on hippocampus; for sleep: what changed in the drive to the relay cells or the reticular nucleus). No fix.
+4. **N5, one check before anyone reads the scorecard as a verdict on the cells:** it says the model runs at
+   h.celsius 6.3 and that tau is about 3 ms in all six types. (a) Which .mod files use `celsius` or a q10 at all?
+   List them. If none of the cortical channels do, the temperature is cosmetic and SCORE.md should say so; if some
+   do, say which and what temperature their rate constants were written for. (b) How is tau measured (fit window,
+   step size, at the soma)? A 3 ms membrane time constant means the resting conductance is 5-10 times too high, or
+   the fit caught a fast charging phase. Show one fitted trace for l23. Measure only; change no cell.
+
+## 18 Nov 2026, 23:25 (IST): N2 is done (I did it from the logs); N3 is replaced by a sharper pair of runs
+
+Read first: the 22:10 entry below (tonight's order). This entry changes only N2 and N3.
+
+**N2 result** (`brain/results/diag/N2_noaction.txt`; 50 no-action trials in the three learning runs):
+striatum 2, pallidum 0, relay 21, motor cortex 26, unclassified 1. The striatum and the pallidum do their part on
+almost every trial (D1 about 22 / 0 Hz, GPi about 25 / 68 Hz). What is weak is everything after:
+| medians, winner / other | D1 | GPi | motor relay | motor cortex L5 halves |
+|---|---|---|---|---|
+| acted trials | 22 / 0 | 24 / 68 | 5.4 / 1.8 | 7.3 / 4.8 (ratio 1.45) |
+| no-action trials | 21 / 1 | 26 / 66 | 4.6 / 3.2 | 7.0 / 6.8 (ratio 1.04) |
+Reading: (a) the selected channel's GPi only falls to about 25 Hz (rest about 52), so its relay half reaches only
+about 5 Hz; (b) the whole read-out hangs on a 3 Hz difference between relay halves; (c) on the failing trials the
+NON-selected half is up (relay 3.2 instead of 1.8 under 66 Hz of pallidal inhibition; motor 6.8 instead of 4.8),
+so something other than the pallidum drives it on those trials. No fix yet; two measurements first.
+
+**N3 (replaces the old N3; heavy lane, after N1).** All with the seed-3 end weights (`sd_full_tc2_s3.npz`: the brain
+with the most no-action trials), learning off, dt 0.05, 10 threads, seed 3:
+1. N3a baseline: 32 trials. Per trial the usual line, plus for the response window, per relay half: rate, fraction
+   of spikes in bursts (ISI < 5 ms after >= 100 ms silence, as the sleep test counts them), and the excitatory and
+   inhibitory drive onto it by source (uS*Hz per cell, as the probe already prints for MSNs): GPi, reticular,
+   motor cortex L6 / L5, cerebellar deep nuclei. Same for the two motor L5 halves by source (relay, L2/3, basket).
+   Question to answer in one line: on no-action trials, what drives the non-selected relay half (rebound bursts
+   under pallidal inhibition? cortical feedback? cerebellum?) and the non-selected motor half?
+2. N3b, ONE change as a run option with default 1 (no default changes, so main's model is unchanged):
+   direct-pathway gain, D1 -> GPi weight x2. 32 trials, same seed. Report GPi winner / other, relay winner / other,
+   motor ratio, acted / correct / wrong / no action / premature, rest rates. Expectation to test: GPi of the
+   selected channel falls under 10 Hz and the relay ratio rises above 5. If rest D1 / GPi leave their ranges, say so.
+   This is a probe: nothing is merged, and basal_ganglia / basal_ganglia-thalamus / Parkinson would all have to be
+   re-run before it could be.
+Success line for any read-out fix (for later, three learned brains): no action <= 1 of 16 on each, premature 0,
+motor follows the striatal winner >= 75%, rest rates in range, at dt 0.05 AND at 0.025.
+I will choose between deeper pallidal pause, relay drive, and competition between the motor halves from N3a / N3b.
+
+## 18 Nov 2026, 22:10 (IST): owner says "continue now". Phase 2 starts: close the five open items, then realism
+
+STATUS goes back to CONTINUING. Version 1 stays as tagged. The order below runs tonight without waiting for me;
+I read the logs about every 75 minutes. **Tonight is diagnosis only: no model file changes on main.** Every fix that
+touches the one-sided brain costs three fresh learning runs (about 10 h), so all fixes are decided first, verified
+by short probes one at a time, and then the three seeds are run ONCE on the combined model.
+dt 0.05 everywhere tonight. `caffeinate -i` on every run. Nothing is installed into ~/neuro-env.
+
+### N1 (heavy lane, first): find the commit that broke acetylcholine and sleep. One search serves both.
+Facts: hippocampus.py, thalamus.py, neuromodulators.py and cells/modulator.py changed only in 3543051 (7 Nov, all
+passing: theta 3.4 -> 5.8, spindle power 0.78 -> 1.57) and 38c62c0 (10 Nov). Yet today the WAKING state itself has
+moved: theta ratio 4.5 before any stimulus (was 3.4), relay spindle-band power 1.18 (was 0.78), cortex synchrony
+1.30 (was 0.75). So either 38c62c0 did it, or something upstream of hippocampus and thalamus did (cortex, the loops).
+There are 22 model commits between 3543051 and HEAD.
+1. `git worktree add ../brain-sim-bisect <commit>`; compile the mechanisms there; results stay in that worktree.
+   A local edit or local commit inside this throwaway worktree is fine (dt, test stimulus); nothing goes to main.
+2. At each point run `run_brain --test acetylcholine` and `--test sleep` side by side (5 threads each, dt 0.05).
+   Stimulus: before 38c62c0 the original (+0.08 / -0.15 nA); from 38c62c0 on, +0.12 / -0.20. A point counts only
+   if the level reached is within the verified range (acetylcholine 1.32-1.40; sleep mean <= 0.06); if not,
+   adjust the stimulus at that commit with the brainstem-alone clamp table and say so.
+3. Log per point, in `brain/results/diag/N1_bisect.txt` on main (one line per commit): levels; CA1 theta ratio
+   first half -> second half; cortex L2/3; waking and sleeping relay spindle-band power; synchrony; bursts;
+   verdict of each test by the unchanged criteria.
+4. Order: (a) 3543051 itself at dt 0.05: it must pass both. If it does not, dt 0.05 is the cause: stop the search,
+   re-run HEAD at dt 0.025 with the new stimulus, report. (b) the parent of 38c62c0 and 38c62c0. (c) then halve
+   the remaining interval over the model commits (`git log 3543051..HEAD -- brain/regions brain/cells brain/mod
+   brain/connectome.py brain/assembly.py brain/plasticity.py brain/world.py brain/config.json
+   brain/neuromodulators.py`). The two tests may break at different commits: follow acetylcholine first, then
+   sleep, reusing points already run.
+5. Stop at the first bad commit for each test (or at 02:30, with the interval left). Write: the commit, its diff in
+   two lines, the before / after numbers. **Do not fix.** I decide the fix from that.
+
+### N2 (no compute, do it while N1's first runs compute): where do the no-action trials fail?
+From the existing logs (sd_full_tc2.log, _s2.log, _s3.log, diag/T4_learned_dt025.log, diag/tc2.0_learned.log): every
+trial line carries D1 a/b, GPi a/b, relay a/b, motor a/b. Example, seed 2 trial 2: D1 17/0, GPi 24/65, relay
+3.0/1.1, motor 4.9/4.7 -> the striatum chose, the pallidum released, the relay followed weakly, motor cortex did
+not (ratio 1.04 against RESP_RATIO 1.15). Classify every no-action trial by the first stage that fails:
+- S: no striatal winner (winner D1 < 15 Hz, or less than twice the other);
+- G: striatal winner but GPi of that channel not below the other by >= 30%;
+- T: GPi released but the winner's relay half not above the other by >= 1.5x;
+- M: relay follows (>= 1.5x) but the motor halves' ratio is under 1.15.
+Table per run: counts of S / G / T / M, for trials 1-40 and after; and for acted vs no-action trials the median
+relay rates (winner / other) and motor rates (winner / other). Write `brain/results/diag/N2_noaction.txt`.
+This decides which single stage gets the fix (relay drive, relay -> motor gain, or competition between the motor
+halves). Do not change anything yet.
+
+### N3 (after N1; heavy lane): the learned brains, measured the same way
+Three 16-trial runs, learning off, dt 0.05, 10 threads, one after another: weights from sd_full_tc2_pass.npz,
+sd_full_tc2_s2_pass.npz and sd_full_tc2_s3.npz (end of run). Report acted / correct / wrong / no action and the
+N2 classification of each no-action trial. This is the baseline every read-out probe will be compared with.
+
+### N4 (branch `fix-onesided`, code now, runs after N3): the one-sided brain without the same-side loop
+On a branch, not main: when only one side is built, `cross=True` pathways are not built (count on callosal ports
+= 0); sensory `g_callosal` 8 back on (it then acts only in the two-sided brain). On that branch run: the count;
+sensory_cortex region; the powered corpus-callosum test once; `run_brain --test stability` (two-sided, dt 0.05).
+Also print the one-sided brain's cortical rates over 3 s with and without the loop (does removing 6600 weak
+synapses move any population by more than 10%?). Report; do not merge. It merges together with the read-out fix
+and whatever N1 leads to, just before the three fresh seeds.
+
+### N5 (dev lane, worktree `../brain-sim-realism`, branch `realism`, 1-2 threads, any time): R0, the scorecard
+As in PLAN.md "Realism programme" R0: `brain/realism/targets.py`, `measure_cell.py`, `score.py`, first for the
+four cortical pyramidal / stellate cell types. Every target row carries its source (database, record or query,
+species, temperature, the date read) and only values actually opened and read: no numbers from memory. Its own
+venv for allensdk or plain HTTP; never pip into ~/neuro-env. It measures; it changes no cell. Output:
+`brain/realism/SCORE.md` with model value, target range, in / out, per feature.
+
+### Rules that stay
+Never loosen a criterion. One change per experiment. A failing result is written as failing. CHECKPOINT.md first
+line always says what is running and since when. If a step cannot be done as written, say why in CHECKPOINT.md and
+go to the next step instead of waiting.
+
 ## 18 Nov 2026, 15:58 (IST): T4 and the revert read; two README wording points; nothing to re-run
 
 Read: CHECKPOINT 15:45, T4_learned_dt025.log, bd69fc5, the README "Version 1" section, seed 2 to trial 7.

@@ -1,6 +1,17 @@
-STATUS: CONTINUING phase 2: N1 sleep validation (ee5fb2c, 7ca1d11 at -0.30 nA, since 02:45); then N3a / N3b, N4
+STATUS: CONTINUING phase 2: N3a (baseline) + N3b (D1->GPi x2), seed-3 end weights, 32 trials, since 03:15; then N6a, N6b, N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 03:15: sleep validation; N3 started (review 03:05)
+- Sleep at -0.30 nA (level 0.02, valid): ee5fb2c PASS (spindle 0.99 -> 1.61, x1.63; synchrony 1.30 -> 1.26), 7ca1d11 FAIL
+  (1.57 -> 1.76, x1.12). So sleep has TWO breaks: 7ca1d11 (11 Nov, same commit as acetylcholine; 7ca1d11 and ad4424c fail,
+  passing again at 01328b2 at the latest; 24382c1 between them not run) and 2b7a51f (17 Nov, the S-D setting; last good
+  ee5fb2c, valid). Both breaks raise the waking relay's spindle-band power (1.16 -> 1.57 at 7ca1d11; 0.99 -> 1.20 at 2b7a51f).
+- probe_decision: --brain-seed (the probe built every brain with config.json's seed 1; --seed set only the task, so seed 1's
+  checkpoint matched by coincidence; the wiring check caught seed 3's).
+- N3 smoke (2 trials): relay-drive readout works. In the no-action trial the relay half follows (3.3 / 0.7 Hz) but its drive
+  onto the motor L5 half is +0.08 uS*Hz per cell against -1.2 of basket inhibition on each half.
+- Running: N3a baseline and N3b (D1 -> GPi x2, probe option), 32 trials each, seed-3 end weights, learning off, dt 0.05.
 
 ## 19 Nov 2026, 02:55: N1 acetylcholine result; sleep needs valid points; N5 answers (review 01:20)
 - Points (N1_bisect.txt, dt 0.05): 3543051, 42f73ea, 38c62c0 pass both; 7ca1d11, ad4424c, 01328b2, 963c69f, ee5fb2c,
