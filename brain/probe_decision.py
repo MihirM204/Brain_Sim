@@ -67,6 +67,9 @@ ap.add_argument("--learned", type=float, default=0.0,
 ap.add_argument("--bias", type=float, default=0.0,
                 help="extra fraction on the go-cue (thalamostriatal) weight onto channel-1 D1 cells only: "
                      "how large a channel bias the striatal race needs before it follows it")
+ap.add_argument("--relay-drive", action="store_true", help="N3 readout (review 18 Nov 23:25): per motor relay half and per "
+                "motor L5 half (winner / other): rate, burst fraction, drive by source, acted vs no-action trials")
+ap.add_argument("--d1gpi", type=float, default=None, help="N3b probe: factor on the D1 -> GPi (direct pathway) weights")
 ap.add_argument("--load-ckpt", default=None, help="impose the learned cortex -> MSN weights of a run_task checkpoint "
                 "(e.g. brain/results/ckpt/sd_full_tc1.npz); use the run's --seed so the wiring matches (checked)")
 ap.add_argument("--small", action="store_true", help="brainstem+thalamus+basal ganglia+motor cortex only")
@@ -147,6 +150,13 @@ if a.load_ckpt:
     for nc_, w_ in zip(lr_.ncs, ck_["w"]):
         nc_.weight[0] = float(w_)
     print(f"learned weights loaded from {a.load_ckpt} (after trial {int(ck_['k'])}) on {lr_.n} synapses; no learning", flush=True)
+if a.d1gpi:
+    bgd = b.region("L", "basal_ganglia")
+    n_d = 0
+    for nc_ in bgd.ncs.get("d1->gpi (direct)", []):
+        nc_.weight[0] *= a.d1gpi
+        n_d += 1
+    print(f"D1 -> GPi (direct) weights x{a.d1gpi} on {n_d} synapses (probe option; model unchanged)", flush=True)
 if a.bias:
     bg0 = b.region("L", "basal_ganglia")
     ch1 = set(np.asarray(bg0.channels[0]["msn_d1"]).tolist())
@@ -374,3 +384,79 @@ print(f"\nmotor readout: acted trials on which motor cortex followed the striata
       f"response window: mean {np.mean(ratios):.2f}, >= 1.15 on {sum(r_ >= 1.15 for r_ in ratios)}/{len(ratios)} trials")
 print("\ngate acceptance in the brain: " + "; ".join(f"{n_} {v_} {'OK' if ok_ else 'OUT'}" for n_, ok_, v_ in crit)
       + ("  -> PASS" if all(c_[1] for c_ in crit) else "  -> FAIL"))
+
+
+# ---- N3 (review 18 Nov 2026, 23:25): what drives the motor relay halves and the motor L5 halves?
+if a.relay_drive:
+    th_ = b.region("L", "thalamus")
+    mc_ = b.region("L", "motor_cortex")
+    rel_ = th_.pops["motor_relay"]
+    l5_ = mc_.pops["l5"]
+    rh = np.array_split(np.arange(rel_.n), 2)
+    mh = np.array_split(np.arange(l5_.n), 2)
+
+    def burst_frac(pop, idx, t0, t1, isi_max=6.0):     # as thalamus._burst_fraction (the sleep test's count), per half
+        t, ids = pop.spikes(t0, t1)
+        t, ids = np.asarray(t), np.asarray(ids)
+        nb, n = 0, 0
+        for i in idx:
+            s_ = np.sort(t[ids == i])
+            if len(s_) >= 2:
+                d = np.diff(s_)
+                nb += int(np.sum(d < isi_max)); n += len(d)
+        return nb / n if n else float("nan")
+
+    def drive_by_source(region, post_pop, halves, win):
+        """{label: (drive onto half 0, half 1)} in uS*Hz per cell, sign by the source kind (I negative)."""
+        out = {}
+        rates_cache = {}
+        for label, lst in region.ncs.items():
+            meta = region.nc_meta.get(label)
+            if not meta or len(meta) != len(lst):
+                continue
+            acc = np.zeros(2)
+            hit = False
+            for nc_, m in zip(lst, meta):
+                if m[2] is not post_pop:
+                    continue
+                hit = True
+                pp = m[0]
+                if id(pp) not in rates_cache:
+                    rates_cache[id(pp)] = np.asarray(pp.rates(*win))
+                v = nc_.weight[0] * rates_cache[id(pp)][m[1]] * (-1.0 if getattr(pp, "kind", "E") == "I" else 1.0)
+                acc[0 if m[3] in hset[0] else 1] += v
+            if hit:
+                out[label] = acc / np.array([len(halves[0]), len(halves[1])])
+        return out
+
+    rows = {"acted": [], "none": []}
+    for tr in task.trials:
+        d10, d12, _, _, _, _ = task.choice_trace(b, tr)
+        wh = 0 if d10 >= d12 else 1                 # the striatal winner's half (channel 0 -> half 0, channel 2 -> half 1)
+        w_ = (tr.t_go, tr.t_resp_end)
+        hset = [set(rh[0].tolist()), set(rh[1].tolist())]
+        rd = drive_by_source(th_, rel_, rh, w_)
+        hset = [set(mh[0].tolist()), set(mh[1].tolist())]
+        md = drive_by_source(mc_, l5_, mh, w_)
+        rr = np.asarray(rel_.rates(*w_)); mr = np.asarray(l5_.rates(*w_))
+        rows["none" if tr.action == 0 else "acted"].append(dict(
+            rel=(rr[rh[wh]].mean(), rr[rh[1 - wh]].mean()), mot=(mr[mh[wh]].mean(), mr[mh[1 - wh]].mean()),
+            burst=(burst_frac(rel_, rh[wh], *w_), burst_frac(rel_, rh[1 - wh], *w_)),
+            rd={k: (v[wh], v[1 - wh]) for k, v in rd.items()}, md={k: (v[wh], v[1 - wh]) for k, v in md.items()}))
+    print("\nN3 readout, response window, winner half / other half (winner = the striatal winner's channel); "
+          "drive in uS*Hz per cell, inhibitory negative; bursts = fraction of ISIs < 6 ms:")
+    for kind, rs in rows.items():
+        if not rs:
+            continue
+        mean2 = lambda f: tuple(np.nanmean([f(r_)[j] for r_ in rs]) for j in (0, 1))
+        print(f"  {kind} trials ({len(rs)}): relay {mean2(lambda r_: r_['rel'])[0]:.2f} / {mean2(lambda r_: r_['rel'])[1]:.2f} Hz, "
+              f"bursts {mean2(lambda r_: r_['burst'])[0]:.2f} / {mean2(lambda r_: r_['burst'])[1]:.2f}; "
+              f"motor L5 {mean2(lambda r_: r_['mot'])[0]:.2f} / {mean2(lambda r_: r_['mot'])[1]:.2f} Hz")
+        for key, title in (("rd", "onto the motor relay halves"), ("md", "onto the motor L5 halves")):
+            labels = sorted({k for r_ in rs for k in r_[key]})
+            print(f"    drive {title}:")
+            for lb in labels:
+                v = mean2(lambda r_, lb=lb: r_[key].get(lb, (np.nan, np.nan)))
+                if max(abs(v[0]), abs(v[1])) < 1e-4:
+                    continue
+                print(f"      {lb:<62} {v[0]:+8.3f} / {v[1]:+8.3f}")
