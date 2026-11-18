@@ -1,6 +1,31 @@
-STATUS: CONTINUING phase 2: N1 bisect running since 23:25 (point a = 3543051; then 42f73ea, 38c62c0); N3 / N4 code ready
+STATUS: CONTINUING phase 2: N1 sleep validation (ee5fb2c, 7ca1d11 at -0.30 nA, since 02:45); then N3a / N3b, N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 02:55: N1 acetylcholine result; sleep needs valid points; N5 answers (review 01:20)
+- Points (N1_bisect.txt, dt 0.05): 3543051, 42f73ea, 38c62c0 pass both; 7ca1d11, ad4424c, 01328b2, 963c69f, ee5fb2c,
+  2b7a51f, d733a27 fail acetylcholine; sleep passes at 01328b2, 963c69f, ee5fb2c and fails at 7ca1d11, ad4424c, 2b7a51f, d733a27.
+- ACETYLCHOLINE, first bad commit 7ca1d11 (11 Nov, "Phase 5: fix the striatal decision; phasic go cue"); last good 38c62c0.
+  Every point at level 1.35 (valid). 38c62c0: CA1 theta 3.8 -> 5.3 (PASS); 7ca1d11: 6.4 -> 5.0 (FAIL), cortex L2/3 13.6 -> 14.1.
+  Diff in two lines: cortex -> striatum pathways scale 2.0 -> 1.0 and striatal cortical fan-in made "shared" (region.port
+  shared=, wire share=; each MSN's k split between the pathways reaching it: in the full brain about a third of the old
+  drive); world.py phasic go cue (not used by run_brain).
+  The quantity that reaches the hippocampus: the striatal non-motor channel's drive (channel 1: prefrontal + association L5 ->
+  D1 / D2 -> GPi channel 1 -> mediodorsal relay -> prefrontal and association cortex -> association L2/3 -> entorhinal
+  (CA3 / CA1)). Note the waking theta ratio itself rises at 7ca1d11 (first half 6.4 vs 3.8): the baseline moves, the
+  acetylcholine step then lowers it. Not measured further; no fix.
+- SLEEP: the driver reported first bad 2b7a51f (last good ee5fb2c), but four points ran at level 0.09 (> 0.06, outside the
+  verified range): 7ca1d11 and ad4424c (FAIL), 963c69f and ee5fb2c (PASS). Valid points: 38c62c0, 01328b2 good; 2b7a51f,
+  d733a27 bad. Re-running ee5fb2c and 7ca1d11 with -0.30 nA (brainstem table: <= 0.02) to make them count.
+- Cortex synchrony 0.71 -> 1.30 between 01328b2 (14 Nov) and 963c69f (16 Nov); the commits there: f7dbfa9 (sensory surround
+  inhibition x4, within-column gain 8), 553de16 (t2 -> t2 removed), fe98935 (S-A setting), 9d96f6b (bench). f7dbfa9 is the
+  likely one (it moved sensory L2/3 from 11 to 3 Hz); not run.
+- N5 (a) temperature: the "6.3" was my readout bug (read before the first cell was built; cells/base.py sets h.celsius 36):
+  all measurements were at 36 C. Temperature terms: na.mod, kdr.mod (23 C, Q10 2.3: the cortical spike channels), hh2.mod
+  (36 C, Q10 3), it.mod / it2.mod (24 C). (b) tau: was the 63% crossing toward the post-sag steady state (2.75 ms for l23);
+  now an exponential fit from onset to the voltage minimum (Allen method): l23 5.8, l4 7.8, l5 3.8, l6 5.6, basket 2.0,
+  martinotti 6.6 ms, still below every target range (10-40 ms). Trace: realism/figures/l23_tau_fit.png (V dips to -70.1 at
+  22 ms, then sags back). Scorecard unchanged: 34 of 65 (52%). Branch realism af51035.
 
 ## 19 Nov 2026, 00:00: N5 (dev lane, branch realism, worktree ../brain-sim-realism): R0 cell scorecard baseline
 - measure_cell.py: standard protocols (rest, input resistance, tau, sag, rebound, rheobase, f-I, adaptation, first-spike
