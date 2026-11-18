@@ -51,7 +51,8 @@ about an hour when the machine stays awake - use `caffeinate -i`).
 
 Finish line of PLAN: stages 1-5 at scale 1.0 (about 11,000 cells; stage 5 uses the one-sided brain, 5794 cells), same
 code. Every test of stages 1-4 was run on the final setting; no criterion was changed and no failing test is called
-passing.
+passing. **Result: stages 1-2 pass in full; stage 3 6 of 7 loops (corpus callosum fails); stage 4 3 of 5 (acetylcholine
+and sleep fail); stage 5 passes on 2 of 3 seeds (seed 3 fails by one trial in each window).** Tag `v1-18nov`.
 
 | Stage | Test | Verdict | dt (ms) | Numbers / note |
 |---|---|---|---|---|
@@ -67,7 +68,7 @@ passing.
 | 5 behaviour | S-D seed 1 (full one-sided brain, naive) | PASS at trial 77 | 0.05 | 80-trial criterion: 31 of 41-77 correct vs 30 of 1-40; weight test PASS; dopamine 4.5 Hz |
 | 5 behaviour | learned brain, 16 trials, dt 0.025 | holds, weaker | 0.025 | 12 of 16 correct (acted 13: 12 correct, 1 wrong; no action 3); at dt 0.05 the same weights gave 16 of 16. The probe's own gate lines are out at 0.025 (no action 19% against < 15%; resting D1 2.88 Hz against < 2) |
 | 5 behaviour | S-D seed 2 (naive) | PASS at trial 79 | 0.05 | 80-trial criterion: trials 1-40 24 correct / 4 wrong / 12 none; 41-79 30 / 5 / 4; weight test PASS (ch1 A-B +1.54, ch2 B-A +1.64); dopamine 4.5 Hz |
-| 5 behaviour | S-D seed 3 | SEED3 | 0.05 | |
+| 5 behaviour | S-D seed 3 (naive) | FAIL (by one trial in each window) | 0.05 | trials 1-40 28 correct / 7 wrong / 5 none; 41-80 29 / 3 / 8 (needs 30 and > 28); 61-120 44 of 60 (needs 45 and > 43); weight test PASS (ch1 A-B +2.18, ch2 B-A +1.91); dopamine 4.5 Hz. Accuracy flat at ~72-73% from the first block, held under 75% by ~15% no-action trials |
 
 Stage 5 passes under the two-chance rule (pass at trial 80, else 120; item 21), slightly more lenient than the single
 120-trial criterion. Parkinson, acetylcholine and sleep were run before the (reverted) callosal change; the model they ran
@@ -89,7 +90,10 @@ gain of 8 coupled the hemispheres (0.090 vs -0.004, one seed) but the one-sided 
 (same-side), so it was reverted to keep stage 5 unchanged; (2) acetylcholine: at the verified level the CA1 theta response
 is absent (a real loss of the hippocampal response since 10 Nov, not a stimulus matter); (3) sleep: spindle-band power
 x1.47 against x1.5, the waking relay carries more spindle-band power than on 7 Nov; (4) the in-brain gate leaves 15-25%
-no-action trials before learning (resting D1 / D2 around 2-3 Hz in the learned state).
+no-action trials before learning (resting D1 / D2 around 2-3 Hz in the learned state), and ~15% after learning in seed 3,
+which is what keeps that seed under 75%; (5) the same-side callosal loop of the one-sided brain (see simplifications):
+removing it needs a fresh S-D. First items after v1 (review 15:58): the one-sided build without that loop, the
+acetylcholine theta loss, the sleep spindle ratio, the no-action rate at dt 0.025.
 
 ## Running it on the Mac
 

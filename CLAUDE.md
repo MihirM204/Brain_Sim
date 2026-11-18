@@ -42,66 +42,24 @@ thalamus -> L5, thalamostriatal input, BG channel restructure, closed
 loops, D1 -> D1 lateral inhibition, motor-cortex competition, new
 dopamine cell channels). They need re-running once phase 5 settles.
 
-## Phase 5: where things stand (10 Nov 2026)
+## Where things stand: Version 1 (18 Nov 2026, tag v1-18nov)
 
-Task (`brain/world.py`): stimulus A or B (300 ms, topographic patch of the
-sensory thalamus) -> go cue via the intralaminar route to the striatum ->
-the action is whichever half of motor cortex L5 out-fires the other by
-1.15x in the 400 ms response window (action 1 or 2) -> reward or dip
-current into the dopamine cells, scaled by the reward prediction error.
-Learning (`brain/plasticity.py`): three-factor corticostriatal rule,
-covariance eligibility (pairings above each synapse's running average,
-1 s trace) x phasic dopamine read against a 10 s tonic level, +D1 / -D2,
-with per-cell normalisation. `brain/run_task.py` runs it and prints one
-line per trial: `D1 a/b  GPi c/d  relay e/f  motor g/h` per channel.
-
-Solved along the way (details in the README):
-- Dopamine cells latched in depolarisation block -> new `napi.mod`
-  (slowly inactivating persistent Na) + M-current; reward capped at 0.2 nA.
-- Learning read dopamine against a fixed 1.0 -> now against tonic level.
-- Uniform credit -> covariance eligibility, sharper sensory columns
-  (`g_col` 1.6), stimulus 80 Hz, striatal D1 -> D1 lateral inhibition.
-- Baseline-relative action readout -> relative (half vs half).
-
-**Update 11 Nov 2026:** go cue made phasic (no background between cues);
-60-trial run: second half 57% (was 17%), weights encode the mapping,
-120-trial run: 37% second half, no trend (60-trial gain was luck), but
-weights encode the mapping strongly -> the decision ignores learned input;
-next: make it count (README item 8).
-
-**Open problem: the striatal decision is too weak in the full brain.**
-In the reduced circuit (brainstem, thalamus, BG, motor cortex) the go cue
-gives a clean winner: D1 35-44 / 1-3 Hz, GPi 5-15 / 60, relay 7 / 0.3.
-In the full one-sided brain (last 20-trial run) the winner reaches only
-10-18 Hz, GPi dips only to ~42, relay and motor halves end up nearly
-tied -> 14/20 "no action". Also a consistent bias: on A trials channel 2's
-D1 beats channel 1's. Likely causes to test, in order:
-1. Extra cortical input in the full brain (prefrontal, association, both
-   L5 -> all BG channels) drives the striatal FS interneurons, which
-   inhibit the D1 cells. Probe `--fs-w 0.0004`.
-2. Prefrontal L5 -> ch0 and ch2 (connectome.py lines ~70-71) may be
-   uneven by chance of sampling; check per-channel input rates.
-3. Then the go-cue weight (`--ts`) and striatal competition (`--lateral`).
-
-Probe script for this: `python brain/probe_decision.py [--fs-w W]
-[--lateral X] [--ts W] [--tc S] [--small] [--trials N]` prints the
-stage-by-stage choice plus FS and D2 rates (~3 min per trial).
-
-Once the full brain makes a clean decision in most trials: run
-`--trials 60`; success = second half >= 75% correct and the weight test
-"striatal weights encode the mapping" passing (channel 1 prefers A and
-channel 2 prefers B by > 0.05 w/w0). If the contrasts are positive but
-small, run more trials (90-120) before changing the model.
-
-## After that (the plan)
-
-1. Re-verify phases 1-4 with the phase-5 wiring.
-2. Working memory: `--delay 1000`, prefrontal persistent activity holds
-   the stimulus across the gap (settings from the earlier stage-5 work:
-   nmda_ratio 2.0, E->E STDP with normalisation, ie_gain 3.0,
-   map_sigma 0.3, bg_scale 0.55, bg_noise 0.35).
-3. Optional: reversal learning (swap the mapping mid-run).
-4. Update the README and the design doc with results and figures.
+The full table, what made stage 5 pass, the simplifications and the open items are in brain/README.md,
+section "Version 1"; the day-by-day log is CHECKPOINT.md (first line = current state) and the reviews are
+REVIEW.md; PLAN.md holds the operating rules (early stop, failure mitigation, pace).
+- Stages 1-2 PASS; stage 3 6 of 7 (corpus callosum FAIL); stage 4 3 of 5 (acetylcholine, sleep FAIL);
+  stage 5 (full one-sided brain learns the task from reward) PASS on seeds 1 and 2, seed 3 FAIL by one trial.
+- Stage-5 setting: basal_ganglia.PARALLEL_LOOPS on, LAT_W 0.024, TS_SCALE 0.3, CTX_MSN_SCALE 0.875, motor
+  relay -> motor cortex 2.0, world.NONE_FEEDBACK False, plasticity.A_COV 0.08; runs at dt 0.05
+  (`--dt 0.05`; tests stay at config.json's 0.025).
+- Learning runs: `python brain/run_task.py --dt 0.05 --modules full --trials 120 --seed N --name X`
+  (pass at 80 or 120, checkpoint per trial, `--resume`, early warning); long runs through
+  `brain/watch_run.sh`; `brain/batches/` holds the scripts used for S-D and the seeds.
+- Judge decisions in the closed loop (probe_decision.py prints all three striatal channels); the bench
+  (bench_striatum.py) is open loop and only for unit checks of the learning rule.
+- Next (review 15:58): the one-sided build without the same-side callosal loop (fresh S-D), the
+  acetylcholine theta loss, the sleep spindle ratio, the no-action rate at dt 0.025; then the realism
+  programme (PLAN, last section).
 
 ## Known simplifications (be honest about these in write-ups)
 

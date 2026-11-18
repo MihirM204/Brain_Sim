@@ -1,6 +1,26 @@
-STATUS: CONTINUING T5: S-D seed 2 PASS (trial 79); seed 3 running since 18:09
+STATUS: DONE (Version 1, tag v1-18nov): stage 5 on 2 of 3 seeds; open items in README 'Version 1'. Nothing running.
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 21:55: S-D seed 3 FAIL; Version 1 closed (tag v1-18nov)
+- Seed 3 (naive, dt 0.05): fail certain at trial 120. Trials 41-80: 29 correct (needs 30, and > 28 of 1-40); 61-120: 44 (needs 45
+  and > 43 of 1-60). Blocks of 20: 14/4/2, 14/3/3, 15/2/3, 14/1/5, 14/2/4, 16/1/3. Early warnings: none. Weight test PASS (ch1
+  A-B +2.18, ch2 B-A +1.91), dopamine 4.5 Hz. Flat at ~72-73% from the first block; ~15% no action holds it under 75%.
+- Stage 5: 2 of 3 seeds (seed 1 trial 77, seed 2 trial 79). Setting not changed on the failed seed (review 12:55 / 15:58).
+
+## Version 1 table (all on the final setting; dt as marked)
+| Stage | Test | Verdict | dt |
+|---|---|---|---|
+| 1 | 22 cell types | 22 PASS (also at 0.05) | 0.025 |
+| 2 | 9 regions | 9 PASS | 0.025 |
+| 3 | 6 loops | 6 PASS | 0.025 |
+| 3 | corpus callosum (powered) | FAIL: +0.014, 0.7 SE (needs 3 SE) | 0.025 |
+| 4 | stability, signatures, Parkinson | 3 PASS | 0.025 |
+| 4 | acetylcholine | FAIL: level 1.35, theta 4.5 -> 4.3 (needs x1.3) | 0.05 |
+| 4 | sleep | FAIL: level 0.04, spindle x1.47 (needs x1.5) | 0.05 |
+| 5 | S-D seed 1 / 2 / 3 | PASS (t77) / PASS (t79) / FAIL (29 of 41-80, 44 of 61-120) | 0.05 |
+| 5 | learned brain, 16 trials | holds, weaker: 12 of 16 correct, no action 3 | 0.025 |
+Running now: nothing.
 
 ## 18 Nov 2026, 18:15: S-D seed 2 PASS
 - Passed at trial 79 by the 80-trial criterion (30 correct of trials 41-79; trials 1-40: 24). Blocks of 20: 10/4/6, 14/0/6,
