@@ -1,6 +1,18 @@
-STATUS: CONTINUING S-E / v1 close (review 13:25): T1 recording, T2 ACh + sleep reruns (dt 0.05), then callosum, dt 0.025 check, seeds 2-3
+STATUS: CONTINUING v1 close: T2 ACh + sleep reruns (dt 0.05, since 13:20); then T3 callosum, T4 dt 0.025 check, T5 seeds 2-3 by 18:30
 
 # Checkpoint log (newest first)
+
+## 18 Nov 2026, 13:25: T1 recording done (replay/sd_learned)
+- run_task --load-ckpt sd_full_tc2_pass.npz (trial 77 weights) --no-learning, full brain, seed 1, dt 0.05, 4 trials,
+  BRAIN_LIVE_RECORD=replay/sd_learned. No "[live feed switched off]" / "[live recording stopped]" lines.
+- brain/results/replay/sd_learned/: meta.json (166 kB), frames.jsonl (4.4 MB), learn.json.
+- Trials (stimulus, action, outcome, start time t0 / go cue / response end / trial end, ms):
+  1 A -> action 1 correct, +0.20 nA (burst), 1000 / 1300 / 1700 / 2300
+  2 A -> action 1 correct, +0.20 nA, 2300 / 2600 / 3000 / 3600
+  3 A -> action 1 correct, +0.20 nA, 3600 / 3900 / 4300 / 4900
+  4 B -> action 2 correct, +0.20 nA, 4900 / 5200 / 5600 / 6200   (run ends 6400; dopamine cells 5.0 Hz at the end)
+  (value table starts empty, so each correct outcome gives the full burst)
+- T2: acetylcholine (+0.12 nA) and sleep (-0.20 nA) reruns, dt 0.05, 5 threads each, started 13:20.
 
 ## 18 Nov 2026, 13:40: S-E results so far, clamp table, viewer committed
 - run_all (dt 0.025, scale 1.0, final setting): 37/38 PASS; corpus_callosum FAIL (powered: with -0.007, without -0.021,
