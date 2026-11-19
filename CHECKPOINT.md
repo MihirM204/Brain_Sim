@@ -1,6 +1,15 @@
-STATUS: CONTINUING phase 2: powered ACh / sleep tests (restarted 14:47 after a smoke-length fix, ~2.5 h); N4 queued after them
+STATUS: CONTINUING phase 2: powered ACh / sleep (since 14:47); then N3e / N3f (+3-thread baseline); then N4 (queued in that order)
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 15:15: review 15:05 applied (the loss is inside motor cortex)
+- N3c's 6 wrong actions: all 6 striatal errors (D1 winner on the wrong side), 0 read-out errors (from the N3c trial lines).
+- Probe: --compete (motor cortex g_compete), the fraction of 400 ms rest windows in which one motor L5 half exceeds the other by
+  1.15, wrong actions split into striatal / read-out errors (with the existing motor-follows, rest rates, range check, basket drive).
+- Queue reordered: N3e (g_compete 4.0), N3f (8.0) and a baseline (2.0) re-run, side by side at 3 threads each (the rest-split
+  number for 2.0 must be measured; N3a predates it), then N4 (brain/batches/n3ef.sh, after the powered tests).
+- If a candidate passes: the confirmation of review 15:05 (three learned brains, 32 trials each at dt 0.05; seed 3 at 0.025;
+  motor_cortex region, cortex-thalamus, motor-loops) follows without waiting; then stop with the table.
 
 ## 19 Nov 2026, 14:50: powered batch restarted; N4 prepared and queued
 - The powered batch's 1 s smoke failed (the first half's window starts at 500 ms, so 1 s left it empty: FFT of 0 points): the

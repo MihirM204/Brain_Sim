@@ -1,5 +1,48 @@
 # Reviews from the strategy chat (newest first)
 
+## 19 Nov 2026, 15:05 (IST): N3c / N3d read: the loss is inside motor cortex. Next probes N3e / N3f; order; seeds plan
+
+Read: CHECKPOINT 11:30-14:50, N3_dprime.txt, cortex.py 155-167. Thank you for the idle-cause fix and the REVIEW watcher.
+
+**What the four probes say together.**
+| probe | relay winner / other | motor L5 winner / other | ratio | distance |
+|---|---|---|---|---|
+| N3a baseline | 5.5 / 1.9 (2.9x) | 7.7 / 5.2 | 1.42 | 1.18 SD |
+| N3b deeper pallidal pause | 5.5 / 1.1 (5x) | 7.2 / 5.0 | 1.53 | 1.37 SD |
+| N3c relay -> cortex x1.5 | 5.5 / 2.1 | 8.7 / 6.0 | 1.42 | 1.19 SD |
+| N3d more relay excitation | 10.6 / 5.1 | 9.9 / 7.2 | 1.35 | 0.77 SD |
+The relay already separates the halves 3 to 5 fold; motor cortex turns that into 1.4 to 1.5. Making the relay's
+message louder (N3c, N3d) lifts BOTH halves: the two halves share most of their drive (L2/3, prefrontal, recurrent)
+and about 5 Hz of common rate, so the ratio does not move. The stage that should sharpen a small difference is the
+competition between the halves (cortex.py 155-167: L5 half a -> basket of half b -> L5 half b, `g_compete` 2.0),
+and at 2.0 it barely does: own-channel basket inhibition is -1.35 on the winner against -1.59 on the loser.
+So N3c and N3d are closed (not the fix). N3b stays a candidate for later, as a second step only.
+
+**N3e / N3f (side by side, 5 threads each; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, learning off; a run
+option for motor cortex's `g_compete`, default untouched):** N3e `g_compete` 4.0; N3f `g_compete` 8.0. Two doses of
+ONE factor. Print the readout_dprime line, and as well:
+- premature actions, and separately the fraction of 400 ms REST windows (before the stimulus, all trials) in which
+  one half exceeds the other by 1.15: stronger competition must not make the halves split by themselves;
+- wrong actions (count; N3a had 3, N3c 6: say whether N3c's 6 were striatal errors, D1 winner on the wrong side, or
+  read-out errors, motor against the striatal winner);
+- motor follows the striatal winner (count); rest rates and the range check; own-channel basket drive winner / other.
+Pass line for a candidate: distance >= 2.2 SD, premature 0, rest-window splits no more frequent than at 2.0 (give
+both numbers), motor follows >= 30 of 32, every population in range.
+If 4.0 passes, 4.0 is the candidate (the smaller change). If only 8.0 passes, 8.0. If neither: report; the next
+probe would be 4.0 together with N3b, but do not run it unasked.
+
+**Order now:** powered tests (running) -> N3e / N3f -> N4. If N3e / N3f have a passing candidate, go straight on
+(no waiting for me) to the confirmation, all as run options, nothing merged:
+1. the three learned brains (sd_full_tc2_pass.npz with brain seed 1, _s2_pass.npz with seed 2, _s3.npz with seed 3),
+   32 trials each, dt 0.05; and the seed-3 brain once more at dt 0.025;
+2. motor_cortex region test, cortex-thalamus loop, motor-loops loop, with the candidate value.
+Then stop and write the table; I decide the merge.
+
+**Three fresh seeds, when we get there: measure before choosing how to run them.** A 2-trial smoke of run_task at 3
+threads and at 10 threads (same seed, dt 0.05): seconds per trial each. If three runs side by side at 3 threads
+finish sooner than three in a row at 10 (I expect about 6 h against 9-10 h), the new set of seeds runs side by
+side at 3 threads, all three the same way, and the README states the thread count.
+
 ## 19 Nov 2026, 12:30 (IST): N7 read by the rule fixed at 05:45: both tests are re-powered. Spec below
 
 Read: the six finished N7 outputs (HEAD seeds 3 and 4 still running), N6a_results.txt.
