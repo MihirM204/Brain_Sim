@@ -1,6 +1,17 @@
-STATUS: CONTINUING phase 2: acetylcholine powered seeds 4-5 running since 22:28 (~50 min); then heavy lane idle until the review of N8 / N4
+STATUS: CONTINUING phase 2 (review 23:00): ACh seeds 4-5 running; then P1 (8 threads; P2 if 1.2 < distance < 2.2) and the B bench (2 x 1 thread) side by side
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 23:10: review 23:00 applied (N4 accepted, not merged; P1 and B prepared)
+- probe_decision --gpi-relay (scale on GPi -> motor relay, both halves). brain/batches/p1.sh: P1 = --gpi-relay 2 --cb-relay 2, the
+  N3 setting otherwise (seed-3 end weights, brain seed 3, 32 trials, dt 0.05); P2 (+ --d1gpi 2) runs straight after only if
+  1.2 < distance < 2.2. P1 at 8 threads, not 10: the B bench uses the other two cores (processes x threads <= 10).
+- readout_bench.py: --basket-x (basket -> L5 own channel and basket -> pyramids), --leak-x (L5 pas conductance), --bg now scales
+  the whole generated excitatory background (cortical trains and the pyramids' noise E); a conductance budget over every input
+  (generated ones included), E and I, winner / loser and rest. b_bench.py tunes bg per condition to an L5 floor of 4.5 +- 0.3 Hz
+  (secant, up to 6 runs of 32 trials) and writes diag/B_bench.txt. Smoke (B3, bg 0.8, 2 trials): floor 10.8 Hz; budget rest E 0.52,
+  I 2.15 uS*Hz (I/E 4.1 with the generated inputs counted; the N8 table's 10:1 counted only the connected sources).
+- Stopped a stale watcher from 15 Nov (it waited on rec_full_tc1 and matched itself).
 
 ## 19 Nov 2026, 22:30: N4 (branch fix-onesided, e384a7a + scripts): the one-sided brain without the same-side callosal loop
 - Count (one-sided brain as run_task builds it, seed 1): callosal NetCons 6600 on main -> 0 on the branch.

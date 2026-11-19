@@ -1,5 +1,55 @@
 # Reviews from the strategy chat (newest first)
 
+## 19 Nov 2026, 23:00 (IST): N4 and N8 read. Tonight: one whole-brain probe (P1) and a bench comparison (B). No merge yet
+
+Read: CHECKPOINT 21:05-22:30, N8_bench.txt. Stopping N8 at the failed calibration was right, and the drive table is
+the most useful thing it produced.
+
+**N4: accepted, ready to merge with the next model batch.** Callosal count 0; powered corpus callosum PASS (+0.089,
+27 SE); stability PASS; sensory region PASS. Note for the fresh seeds: without the loop the one-sided striatum
+rests higher (D1 3.55 -> 4.12, D2 3.32 -> 3.87, FS 0.25 -> 0.49). Do not merge yet.
+
+**What N8's table says, even uncalibrated.**
+- With the SAME relay message every trial the spread is 0.09-0.12: that is the counting floor (85 cells per half).
+  The brain's 0.20 is that plus trial-to-trial variation in the relay message itself.
+- Open loop, a relay contrast of 5.5 / 1.9 moves L5 by about 1 Hz on a 4.5 Hz floor (ratio 1.24).
+- The reason is in the drive table: excitation onto an L5 cell is about +0.3 uS*Hz (relay 0.15, L2/3 0.11, prefrontal
+  0.03) and inhibition about -2.9 (basket -1.35 and -1.26, Martinotti -0.32). The cell sits under ten times more
+  inhibitory than excitatory conductance, and R0 measured its own membrane time constant at 3.8 ms (target
+  10-40 ms): a leaky, heavily shunted cell answers any extra input weakly. That would explain, with one cause, why
+  every gain we tried did so little here, why the callosal pathway needed x8, and why acetylcholine's effect is
+  small. It is a hypothesis; B below tests it.
+
+**P1 (heavy lane, tonight, alone at 10 threads, after the acetylcholine seeds): the relay's operating point.**
+Seed-3 end weights, brain seed 3, 32 trials, dt 0.05, learning off, run options only:
+GPi -> motor relay weight x2 TOGETHER WITH deep nuclei -> motor relay weight x2.
+Why two weights in one probe: it is one hypothesis (motor thalamus held by strong tonic inhibition against strong
+drive, so a pause releases a large swing). N3d was the one-weight version and only shifted the level (both halves
+up). Report the readout_dprime line plus relay rest rate (must stay within 3-6 Hz; baseline 4.7), relay winner /
+loser, relay burst fraction (stronger inhibition can bring rebound bursts: report, do not fix), premature, rest
+splits, wrong by cause, range check. Pass line as before (distance >= 2.2 SD, premature 0, rest splits <= 25%,
+motor follows >= 30 of 32, all in range).
+If P1 improves the distance but does not pass, run P2 straight after, unasked: P1 plus D1 -> GPi x2 (N3b).
+If P1 does not improve it (distance <= 1.2), do not run P2; stop the heavy lane and say so.
+
+**B (light lane, tonight; the bench as a comparison tool, NOT as a model of the brain): is it the shunt and the leak?**
+All at W / L = 5.5 / 1.9, 32 trials, same seeds; for each condition first adjust the generated background rate so
+the L5 floor is 4.5 +- 0.3 Hz (a few short runs), then measure:
+- B0 default (done: 1.24).
+- B1 basket -> L5 and basket -> pyramid weights x0.5 in motor cortex.
+- B2 L5 leak conductance x0.33 (tau about 11 ms).
+- B3 B1 and B2 together.
+- B4 relay -> cortex scale 4 (default 2), nothing else.
+- B5 transfer curve at default: W / L = 12 / 2 and 20 / 2.
+Table: floor, winner / loser, ratio, SD, and the conductance budget (excitatory, inhibitory uS*Hz) per condition.
+What I will read from it: whether less shunt / less leak raises the differential gain at an unchanged floor (ratio
+>= 1.5 in B2 or B3 would support the hypothesis), and how much relay contrast the default cortex needs (B5).
+Nothing here changes the model; bench results choose experiments, they are not results.
+
+**Where this is heading (for the owner to decide, I will ask):** if B supports it, the read-out problem is a symptom
+of the cells (R0: every cortical type too leaky), and the durable fix is R1 (cells with measured passive
+properties, weights re-derived, the ladder re-run), not another gain on Version 1.
+
 ## 19 Nov 2026, 21:00 (IST): N3e / N3f read: my competition idea was wrong. Stop whole-brain gain probes; N8 = a bench of the motor read-out
 
 Read: CHECKPOINT 20:30, N3_dprime.txt; and I analysed the recorded learned trials (replay/sd_learned, all spikes).
