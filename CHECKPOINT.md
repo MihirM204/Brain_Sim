@@ -1,6 +1,16 @@
-STATUS: CONTINUING phase 2 (review 12:30): N3c / N3d running since 12:58; then the powered ACh / sleep tests (~2.3 h); then N4
+STATUS: CONTINUING phase 2: powered ACh / sleep tests running since 14:40 (~2.3 h, smoke first); then N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 14:45: N3c / N3d (seed-3 end weights, brain seed 3, 32 trials, dt 0.05); readout_dprime table (diag/N3_dprime.txt)
+| probe | geo-mean ratio | SD log | distance to 1.15 | under 1.15 | relay w / o | motor w / o | rest L5 / relay / GPi / D1 / D2 | out of range |
+| N3a baseline | 1.42 | 0.18 | 1.18 SD | 6% | 5.5 / 1.9 | 7.7 / 5.2 | (not printed then) | (not checked then) |
+| N3b D1->GPi x2 | 1.53 | 0.21 | 1.37 SD | 9% | 5.5 / 1.1 | 7.2 / 5.0 | (not printed then) | (not checked then) |
+| N3c tc 3.0 | 1.42 | 0.18 | 1.19 SD | 9% | 5.5 / 2.1 | 8.7 / 6.0 | 8.07 / 5.12 / 56.6 / 3.67 / 2.00 | L msn_d1 |
+| N3d cerebellar->relay x1.5 | 1.35 | 0.21 | 0.77 SD | 25% | 10.6 / 5.1 | 9.9 / 7.2 | 9.88 / 10.82 / 54.4 / 4.93 / 2.53 | L msn_d1 |
+- tc 3.0 lifts both motor halves (8.7 / 6.0): ratio unchanged. Cerebellar x1.5 doubles both relay halves (the input is the same on
+  both), so the held half rises too: worse (0.77 SD, 8 of 32 no action). Only N3b's deeper pallidal pause helped (1.37 SD); none
+  reaches 2.2. Premature 0 in all. D1 at rest out of range in N3c and N3d (3.7 / 4.9 Hz).
 
 ## 19 Nov 2026, 13:10: N7 done -> both tests re-powered (review 12:30); why the Mac sat idle 05:45-11:20
 - N7 (dt 0.05, 4 s, re-calibrated stimuli; diag/N7_seeds.txt): 38c62c0 seed 2: ACh FAIL (theta 4.3 -> 4.0), sleep FAIL (1.36 -> 1.59,
