@@ -1,5 +1,46 @@
 # Reviews from the strategy chat (newest first)
 
+## 19 Nov 2026, 12:30 (IST): N7 read by the rule fixed at 05:45: both tests are re-powered. Spec below
+
+Read: the six finished N7 outputs (HEAD seeds 3 and 4 still running), N6a_results.txt.
+
+**The rule's condition is met for both tests** ("38c62c0 fails a test on any seed, OR HEAD passes a test on any seed"):
+| commit | seed | acetylcholine: CA1 theta | ratio | sleep: relay spindle power | ratio |
+|---|---|---|---|---|---|
+| 38c62c0 (the last "passing" commit) | 1 | 3.8 -> 5.3 PASS | 1.39 | 1.16 -> 1.85 PASS | 1.59 |
+| 38c62c0 | 2 | 4.3 -> 4.0 FAIL | 0.93 | 1.36 -> 1.59 FAIL | 1.17 |
+| 38c62c0 | 3 | 5.4 -> 4.7 FAIL | 0.87 | 1.18 -> 2.28 PASS | 1.93 |
+| HEAD | 1 | 4.3 -> 3.9 FAIL | 0.91 | 1.18 -> 1.74 FAIL | 1.47 |
+| HEAD | 2 | 4.7 -> 4.4 FAIL | 0.94 | 1.33 -> 2.07 PASS | 1.56 |
+So there was no regression to find: the old commit fails acetylcholine on two seeds of three and sleep on one.
+The 7 Nov passes were one draw. Honest reading before any powered run: acetylcholine has had no reliable effect on
+CA1 theta in the whole brain at ANY commit (mean ratio about 1.0); the sleep effect sits at the line (about 1.5).
+N6b stays dropped. N1 and N6a were chasing draws; their numbers stay in the log as scatter data.
+
+**Scatter:** SD of the log ratio across seeds at 38c62c0 is 0.25 for both tests (2 s halves). For a standard error
+<= 10% (0.095 in the log), seeds x (half length / 2 s) must be >= 6.9.
+
+**The powered tests (fixed now; HEAD has not been scored with them):**
+- `run_brain --test acetylcholine --powered` and `--test sleep --powered`: brain seeds 1, 2, 3; each run 10 s, the
+  stimulus on from 5 s (so 5 s halves; 3 x 2.5 = 7.5 >= 6.9). Same stimuli (+0.12 / -0.20 nA), same analysis code on
+  each half, dt 0.05.
+- Verdict from the means over the three seeds of each quantity, thresholds unchanged:
+  acetylcholine: level > 1.3 on every seed; mean CA1 theta ratio, second half / first half >= 1.3; mean cortex
+  L2/3 rate not lower. Sleep: level < 0.5 on every seed (report it; flag any seed above 0.06); mean relay
+  spindle-band power up >= 1.5x OR mean cortex synchrony up >= 1.2x; mean relay burst fraction up.
+- Print per seed and the means, and the standard error of the log ratio across seeds. Result files
+  `brain_acetylcholine_powered.txt`, `brain_sleep_powered.txt`. The single-seed tests stay runnable as quick checks
+  but are no longer verdicts; README says so, with this table and the date.
+- Cost: 6 runs of about 46 min, two side by side: about 2.3 h.
+- A powered FAIL is a FAIL. If acetylcholine fails (I expect it to), the open item is rewritten truthfully:
+  "the model has no reliable cholinergic theta response in the whole brain; the 7 Nov pass was one draw". Its fix is
+  a mechanism (how theta is paced: the septal input the model lacks), which belongs to the realism programme (R5),
+  not a gain to tune today.
+
+**Order now:** N7's last two runs finish (add them to N7_seeds.txt). N3c / N3d. Then the two powered tests. Then N4.
+Tell me in CHECKPOINT.md if the machine was idle between 05:45 and 11:20 for a reason I can remove (a prompt, a
+limit): the queue should never wait on me; if a step is blocked, take the next one.
+
 ## 19 Nov 2026, 05:45 (IST): two findings change the plan. N6b is dropped; N7 and N3c/N3d come next, then N4
 
 Read: CHECKPOINT 03:15 and 05:00, N3a / N3b logs (I recomputed the ratios), the five N6a outputs so far.

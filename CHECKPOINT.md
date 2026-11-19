@@ -1,6 +1,19 @@
-STATUS: CONTINUING phase 2 (review 05:45): N7 seed scatter running since 11:25 (~100 min); N3c / N3d queued after it; then N4
+STATUS: CONTINUING phase 2 (review 12:30): N3c / N3d running since 12:58; then the powered ACh / sleep tests (~2.3 h); then N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 13:10: N7 done -> both tests re-powered (review 12:30); why the Mac sat idle 05:45-11:20
+- N7 (dt 0.05, 4 s, re-calibrated stimuli; diag/N7_seeds.txt): 38c62c0 seed 2: ACh FAIL (theta 4.3 -> 4.0), sleep FAIL (1.36 -> 1.59,
+  x1.17); seed 3: ACh FAIL (5.4 -> 4.7), sleep PASS (1.18 -> 2.28). HEAD seed 2: ACh FAIL (4.7 -> 4.4), sleep PASS (1.33 -> 2.07);
+  seed 3: ACh PASS (3.9 -> 6.4), sleep PASS (0.94 -> 1.94; level 0.07, not valid); seed 4: ACh FAIL (4.2 -> 4.1), sleep PASS (1.23 ->
+  2.08). By the rule fixed at 05:45 both single-seed tests cannot decide: they are re-powered.
+- run_brain --powered (new): seeds 1-3, 10 s, stimulus from 5 s, the unchanged analysis per half, verdict from the means, thresholds
+  unchanged, standard error of the log ratio printed; brain_acetylcholine_powered.txt / brain_sleep_powered.txt. Queued after N3c / N3d
+  (brain/batches/powered.sh, with a 1 s smoke of each first).
+- IDLE 05:45-11:20, the cause (mine): the watcher meant to wake me when N6a ended waited for N6a's summary file; the batch's summary
+  step did not write it, so the watcher never fired, and N7 (specified in the 05:45 review) was not started until the owner's message
+  at 11:19. Removed: watchers now wait on the processes ending, not on a result file; and a standing watcher on REVIEW.md wakes the
+  session whenever a review is written, so a new instruction is read without waiting for a run to end.
 
 ## 19 Nov 2026, 11:30: N6a done; N7 and N3c/d set up (review 05:45: N6b dropped)
 - N6a (HEAD, one setting put back, dt 0.05): parallel loops off -> sleep PASS (level 0.03, spindle 1.23 -> 2.35, x1.91); LAT_W
