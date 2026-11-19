@@ -1,6 +1,22 @@
-STATUS: CONTINUING phase 2: P3 done (FAIL: relay silenced); N9b running (light lane, now up to 9 x 1 thread); heavy lane idle until the review of P3 + N9b
+STATUS: CONTINUING phase 2: N9b done (table in N9_volleys.txt); seed replicates of m2 / m3 / m2+m3 running (8 x 1 thread); heavy lane idle until the review
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 05:05: N9b (one change at a time, relay held at 6-8 Hz; single seed 1; base CV400 scatter across seeds 0.30-0.37)
+| cond | f | deep Hz | deep sync | relay | CV50 | CV400 | r rel-L5 | pontine sync | Purkinje Hz |
+| base | 1.00 | 25.5 | 2.52 | 6.96 | 0.87 | 0.37 | 0.87 | 2.98 | 44.2 |
+| m1 mossy -> deep off | 1.00 | 26.6 | 2.66 | 6.70 | 0.93 | 0.46 | 0.84 | 3.00 | 43.7 |
+| m2 Purkinje -> deep x0.5 | 1.00 | 29.6 | 2.14 | 7.16 | 0.83 | 0.26 | 0.84 | 2.65 | 44.4 |
+| m3 mossy -> granule off | 1.29 | 24.0 | 1.70 | 7.17 | 0.72 | 0.30 | 0.79 | 2.54 | 36.9 |
+| m4 deep -> relay k 8, w/2 | 1.00 | 26.0 | 2.47 | 7.13 | 0.92 | 0.30 | 0.84 | 3.05 | 44.7 |
+| m5 deep noise x3 | 1.08 | 25.4 | 2.41 | 7.05 | 0.93 | 0.29 | 0.88 | 2.93 | 44.6 |
+| m6 deep -> relay delay 2-8 | 1.10 | 25.5 | 2.45 | 7.51 | 0.91 | 0.31 | 0.87 | 3.05 | 43.9 |
+- No change reaches CV400 <= 0.23 on seed 1; m4-m6 (relay-side averaging, deep noise, delays) leave the deep synchrony at 2.4-2.5 and
+  their CV400 (0.29-0.31) is inside the base's seed scatter. The synchrony does not come straight from the pontine volleys (m1: 2.66);
+  it comes through the cerebellar cortex: cutting mossy -> granule (m3) drops it most (1.70; Purkinje 44 -> 37 Hz), and halving the
+  Purkinje inhibition (m2) lowers it (2.14) with the best relay CV400 (0.26). The deep cells are paced by Purkinje cells pausing together.
+- Structure behind it: 16 deep cells, ~8 Purkinje inputs each, 48 pontine cells feeding the granule layer: few, shared inputs.
+- Replicates running (light lane, cores free): base seed 3; m2, m3 seeds 2-3; m2 + m3 seeds 1-3 (m3 rows with f 1.29).
 
 ## 20 Nov 2026, 04:45: P3 (deep nuclei -> motor relay x0.5; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 8 threads): FAIL
 - Relay rest 0.89 Hz (bound 3-6; baseline 4.7): OUT. Response window relay winner / other 0.78 / 0.04 (acted), motor L5 4.49 / 3.84.
