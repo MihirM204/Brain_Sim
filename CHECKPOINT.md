@@ -1,6 +1,13 @@
-STATUS: CONTINUING phase 2: powered ACh / sleep tests running since 14:40 (~2.3 h, smoke first); then N4
+STATUS: CONTINUING phase 2: powered ACh / sleep tests (restarted 14:47 after a smoke-length fix, ~2.5 h); N4 queued after them
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 14:50: powered batch restarted; N4 prepared and queued
+- The powered batch's 1 s smoke failed (the first half's window starts at 500 ms, so 1 s left it empty: FFT of 0 points): the
+  smoke length is now 2 s; batch restarted 14:47. The 10 s runs themselves were never started with the bad length.
+- N4 (branch fix-onesided, brain/batches/n4.sh there): one-sided callosal count and rates with (main) vs without (branch) the
+  same-side loop, 3 s side by side; sensory_cortex region test; powered corpus-callosum once (dt 0.05); two-sided stability
+  (dt 0.05). Queued after the powered tests.
 
 ## 19 Nov 2026, 14:45: N3c / N3d (seed-3 end weights, brain seed 3, 32 trials, dt 0.05); readout_dprime table (diag/N3_dprime.txt)
 | probe | geo-mean ratio | SD log | distance to 1.15 | under 1.15 | relay w / o | motor w / o | rest L5 / relay / GPi / D1 / D2 | out of range |
