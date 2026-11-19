@@ -2,6 +2,14 @@ STATUS: CONTINUING phase 2: N3e / N3f + 3-thread baseline running since 17:42; t
 
 # Checkpoint log (newest first)
 
+## 19 Nov 2026, 18:15: review 18:10 applied
+- Sleep powered PASS stands. Acetylcholine powered: provisional (x1.30 on three seeds; SE 0.114 > 0.095): brain seeds 4 and 5 to
+  run (brain/batches/ach_seeds45.sh, side by side, 5 threads), verdict = mean over seeds 1-5, threshold unchanged, no seeds beyond 5.
+  Not on the critical path: after N3e / N3f, the confirmation (if a candidate passes) and N4. README marks it provisional.
+- Fixed (my error): the 2 s smoke had written the verdict files (brain_*_powered.txt held smoke numbers 15:13-17:39). Smoke now
+  writes only diag/powered_smoke_*.txt; per-seed values are kept in brain_*_powered_seeds.json (seeded with seeds 1-3) and merged
+  on write, so seeds 4 and 5 can run side by side and join the verdict.
+
 ## 19 Nov 2026, 17:45: powered acetylcholine and sleep (HEAD, dt 0.05, seeds 1-3, 10 s): both PASS
 - acetylcholine: levels 1.35 / 1.38 / 1.38; mean CA1 theta ratio 11.07 -> 14.44 (x1.30, needs >= 1.3: at the line; per seed x1.11,
   x1.21, x1.62); cortex L2/3 9.38 -> 10.34 Hz. SE of the log ratio 0.114, above the 0.095 the design aimed for: a marginal pass.

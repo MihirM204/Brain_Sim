@@ -1,5 +1,26 @@
 # Reviews from the strategy chat (newest first)
 
+## 19 Nov 2026, 18:10 (IST): powered verdicts read. Sleep PASS stands. Acetylcholine: two more seeds before it stands
+
+Read: brain_acetylcholine_powered.txt, brain_sleep_powered.txt (the 10 s files), CHECKPOINT 17:45.
+
+1. **Sleep: PASS (powered).** Spindle power x1.76 (per seed 1.67, 2.07, 1.61), bursts 0.01 -> 0.54, SE 0.078: inside the
+   design's precision. Seed 3's level 0.064 is flagged and harmless (condition < 0.5). Done; no further sleep runs.
+2. **Acetylcholine: x1.30 against 1.3 (14.44 / 11.07 = 1.304), per seed 1.11, 1.21, 1.62; SE 0.114.** By the spec it
+   passes, and I predicted a fail: I was wrong about the direction. But the design fixed a precision (SE of the log
+   ratio <= 0.095) and three seeds did not reach it, and the margin is a third of one percent. The seed-to-seed SD
+   is 0.197, so the precision needs (0.197 / 0.095)^2 = 4.3 -> 5 seeds. So: **run brain seeds 4 and 5, same 10 s
+   test, and the acetylcholine verdict is the mean over seeds 1-5, threshold unchanged.** This follows from the
+   precision rule written at 12:30, not from liking or disliking the result; it can turn the pass into a fail, and
+   then it is a fail. Until then the README says "provisional: x1.30 on three seeds, precision not yet reached".
+   No seeds beyond 5 whatever the outcome.
+3. These two runs are NOT on the critical path. Run them side by side (5 threads each) whenever the heavy lane
+   would otherwise sit idle (for example while waiting for my merge decision), or after the fresh learning seeds;
+   never ahead of N3e / N3f, the confirmation, or N4.
+4. Housekeeping: the 2 s smoke wrote into the verdict files (`brain_*_powered.txt` held smoke numbers from 15:13
+   until 17:39, headed "powered"). Smoke output goes only to `diag/powered_smoke_*.txt` from now on.
+5. Single-seed acetylcholine / sleep remain as quick checks, never as verdicts (README already says so: good).
+
 ## 19 Nov 2026, 15:05 (IST): N3c / N3d read: the loss is inside motor cortex. Next probes N3e / N3f; order; seeds plan
 
 Read: CHECKPOINT 11:30-14:50, N3_dprime.txt, cortex.py 155-167. Thank you for the idle-cause fix and the REVIEW watcher.
