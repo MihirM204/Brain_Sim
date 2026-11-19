@@ -1,6 +1,15 @@
-STATUS: CONTINUING phase 2: P1 done (distance 1.03: no P2, heavy lane stopped); B bench running (7 x 1 thread) since 00:30
+STATUS: CONTINUING phase 2 (review 01:45): N9 calibration (thalamus + motor cortex) in progress; B bench running (7 x 1 thread); heavy lane idle until N9
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 01:55: review 01:45: acetylcholine FAIL final; P1 closed; N9 (which link makes the volleys) started
+- n9_volleys.py: thalamus + motor_cortex, one side (same-side callosal loop included, as the recorded brain on main), GPi and
+  deep-nuclei inputs to the motor relay generated at 59 / 24.4 Hz, prefrontal feedforward at 0.25 x 13.5 Hz; run options scale
+  NetCons by label / pre / post; prints relay and L5 rates, relay CV (50 ms, 400 ms) with counting values, relay - L5 correlation,
+  spectral peak. 6 s at dt 0.05, ~6 min at 2 threads.
+- Calibration 1 (that assembly): relay 0.44 Hz (brain 4.6), L5 4.1 (6.5), reticular 12.9 (14.8); relay CV 1.00 at 50 ms (count
+  0.62), 0.41 at 400 ms (count 0.22); relay - L5 r 0.29 (brain 0.9); peak 7.1 Hz. Does not reproduce: the relay is almost silent.
+  Variants running (1 thread each): + brainstem (the modulators set arousal as in the brain), arousal 1.35, GPi 40 Hz.
 
 ## 20 Nov 2026, 00:30: P1 (GPi -> motor relay x2 + deep nuclei -> motor relay x2; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 8 threads)
 | | baseline (N3, 2.0) | P1 |

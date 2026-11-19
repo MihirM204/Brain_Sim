@@ -1,5 +1,50 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 01:45 (IST): acetylcholine FAIL stands; P1 closed; the read-out noise has a source: N9
+
+Read: CHECKPOINT 23:10-00:30, the 5-seed acetylcholine file, P1's table. I then analysed the three learning logs
+(270 trials with a striatal winner) and the recorded trials (replay/sd_learned). Thank you for correcting my 10:1
+(4:1 with the generated inputs counted).
+
+**Acetylcholine: FAIL (x1.20 over seeds 1-5; 1.11, 1.21, 1.62, 0.73, 1.43).** Final for Version 1: the effect exists on
+average and is below the line. No more seeds. Its fix is a mechanism (R5), not tonight.
+**P1: closed.** Signal and spread rose together (1.53 / 0.28). Seven whole-brain probes, none moved the distance.
+
+**Why they all failed, from the data (no new runs):**
+1. Across 270 trials, motor cortex is NOT where the message is lost: motor difference = 0.73 x relay difference - 0.28
+   (R2 0.63), and what is left over after the relay is known (SD 0.136 in the log) is close to the counting floor (0.10).
+2. The variation is in the relay: relay difference 3.15 +- 1.37 Hz, and the pallidum explains only a quarter of that
+   (R2 0.26; GPi winner 24.9 +- 4.6).
+3. The two relay halves rise and fall TOGETHER from trial to trial (correlation 0.76), by a lot: summed relay rate
+   in the response window has a CV of 0.42-0.49 (counting would give 0.07), with no carry-over between trials
+   (lag-1 correlation about 0) and no dependence on the previous outcome.
+4. In the recording (50 ms bins, 5.4 s): motor relay population rate CV 1.13 (counting 0.22); it moves with motor
+   L5 / L2/3 / L6 at zero lag (r 0.91 / 0.88 / 0.88) and with the pontine cells (0.67); the cerebellar deep nuclei are
+   steady (CV over 400 ms windows 0.08 = counting) and the pallidum nearly so (0.12). Power is spread over 4-10 Hz.
+So the motor thalamus and motor cortex fire in common population volleys while awake, a few per response window,
+and their number is the trial-to-trial noise. Every gain we raised scaled the volleys with the signal. This is the
+"volley" problem of 16-17 Nov, seen now from the read-out side. The generator is inside the relay - reticular -
+motor cortex loop; N9 finds which link.
+
+**N9 (light lane now; small assembly; minutes per run): which link makes the volleys?**
+Smallest assembly that shows them (try thalamus + motor_cortex with the generated pallidal and cerebellar inputs at
+their brain rates; if the volleys do not appear, add what the cortex-thalamus loop test has). Calibration target, from
+the brain: motor relay population CV about 1.1 in 50 ms bins and about 0.34 over 400 ms windows; relay - L5
+correlation about 0.9; relay 4 Hz, L5 6.5 Hz. If it does not reproduce, report the numbers and which input is
+missing, as you did for N8.
+Then one link at a time (run options), 6 s each: (a) reticular -> motor relay x0.25; (b) motor L6 -> reticular off;
+(c) motor L6 -> motor relay off; (d) relay -> motor cortex scale 1.0, and 0; (e) relay -> reticular (collaterals)
+off; (f) relay cells depolarised a little (the arousal parameter, if it reaches the motor nucleus: say what value
+the waking brain runs at); (g) motor cortex's own recurrent excitation onto L5 x0.5.
+Per condition: relay and L5 rates, relay CV (50 ms, 400 ms), relay - L5 correlation, the frequency of the largest
+spectral peak. Table `brain/results/diag/N9_volleys.txt`. The link whose removal brings the 400 ms CV toward the
+counting value is the generator. No model change.
+
+**B bench:** let it finish and report as written; it answers the separate question about shunt and leak.
+**Heavy lane:** idle until N9. Then ONE whole-brain probe of the link N9 names (32 trials), judged on the spread:
+SD of the log ratio <= 0.14 with the ratio not lower than 1.38; and only then the combination with N3b's deeper
+pause for the 2.2 SD line.
+
 ## 19 Nov 2026, 23:00 (IST): N4 and N8 read. Tonight: one whole-brain probe (P1) and a bench comparison (B). No merge yet
 
 Read: CHECKPOINT 21:05-22:30, N8_bench.txt. Stopping N8 at the failed calibration was right, and the drive table is
