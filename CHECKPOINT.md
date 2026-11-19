@@ -1,6 +1,19 @@
-STATUS: CONTINUING phase 2: N6a put-back runs (since ~04:50); then N6b, N4; dev lane re-score queued after N6a
+STATUS: CONTINUING phase 2 (review 05:45): N7 seed scatter running since 11:25 (~100 min); N3c / N3d queued after it; then N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 11:30: N6a done; N7 and N3c/d set up (review 05:45: N6b dropped)
+- N6a (HEAD, one setting put back, dt 0.05): parallel loops off -> sleep PASS (level 0.03, spindle 1.23 -> 2.35, x1.91); LAT_W
+  0.006 -> sleep FAIL (level 0.07: NOT valid, > 0.06; spindle x1.42); TS_SCALE 0.2 -> sleep PASS (0.04, x1.66); cortex ->
+  striatum x2 -> acetylcholine FAIL (theta 5.3 -> 3.0); shared fan-in off -> acetylcholine FAIL (5.2 -> 5.7, x1.10).
+  (The batch's summary step did not write; N6a_results.txt written by hand from the five outputs.)
+- Dev lane: re-score with the mouse rows: 35 of 73 (48%).
+- N7 running (brain/batches/n7.sh): 38c62c0 seeds 2, 3 (worktrees bisect / bisect2, local config seed) and HEAD seeds 2, 3, 4
+  (run_brain --seed, new; a test driver, not a model file), both tests, two runs side by side, 5 threads each.
+- readout_dprime.py: reproduces the review's table (seed 1 1.36 / 0.17 / 0.97 SD; seed 2 1.41 / 0.26 / 0.79; seed 3 1.39 / 0.20 /
+  0.97; N3a 1.42 / 0.18 / 1.18; N3b 1.53 / 0.21 / 1.37; T4 1.42 / 0.21 / 1.02). The probe now prints rest rates (motor L5, relay,
+  GPi, D1, D2) and the populations out of range (N3a / N3b ran before that, so those columns are missing for them).
+- N3c (tc 3.0) and N3d (--cb-relay 1.5, new probe option) queued after N7 (brain/batches/n3cd.sh).
 
 ## 19 Nov 2026, 05:00: N3a / N3b (seed-3 end weights, learning off, 32 trials, dt 0.05, brain seed 3)
 - N3a baseline: correct 27, wrong 3, no action 2 (6%), premature 0; motor follows 30/30, L5 ratio mean 1.44; winner D1 24.6 Hz;

@@ -1,5 +1,69 @@
 # Reviews from the strategy chat (newest first)
 
+## 19 Nov 2026, 05:45 (IST): two findings change the plan. N6b is dropped; N7 and N3c/N3d come next, then N4
+
+Read: CHECKPOINT 03:15 and 05:00, N3a / N3b logs (I recomputed the ratios), the five N6a outputs so far.
+
+### Finding 1: the no-action trials are the tail of a noisy read-out, not a broken stage
+Per trial, log of (winner / other motor L5 half), from the trial lines:
+| run | n | geometric mean ratio | SD of the log | distance to 1.15, in SDs | trials under 1.15 |
+|---|---|---|---|---|---|
+| S-D seed 1 | 77 | 1.36 | 0.17 | 1.0 | 17% |
+| S-D seed 2 | 79 | 1.41 | 0.26 | 0.8 | 22% |
+| S-D seed 3 | 120 | 1.39 | 0.20 | 1.0 | 18% |
+| N3a (seed-3 end weights) | 32 | 1.42 | 0.18 | 1.2 | 6% |
+| N3b (D1 -> GPi x2) | 32 | 1.53 | 0.21 | 1.4 | 9% |
+| T4 (dt 0.025) | 16 | 1.42 | 0.20 | 1.1 | 19% |
+Every run has the same distribution: mean ratio about 1.4, one SD above the threshold, so 15-20% of trials fall under
+it by chance. That is the no-action rate, in the learning runs and at dt 0.025 alike (the "weaker at 0.025" result
+is this same distribution on 16 trials). Counts of no-action on 16 or 32 trials cannot tell one setting from
+another; the distance in SDs can. Your drive table says where the signal is lost: the relay halves differ by
+3 Hz (5.5 / 1.9), and the relay's input to motor L5 is +0.15 / +0.05 beside -1.3 of basket inhibition.
+**Aim: distance >= 2.2 SDs (under 1.5% no action by chance), premature 0, rest rates in range.**
+
+**N3c / N3d (side by side, 5 threads each; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, learning off;
+run options, defaults untouched; ONE change each):**
+- N3c: motor thalamocortical gain 3.0 (relay -> motor cortex only, as the existing option).
+- N3d: cerebellar deep nuclei -> motor relay weight x1.5 (the relay's main excitation: a released half then fires
+  higher; the held half stays under 0.43 of pallidal inhibition).
+Report for each, and again for N3a / N3b with the same script: geometric mean ratio, SD of the log, distance to 1.15
+in SDs; relay winner / other; motor winner / other; premature; rest L5, relay, D1, D2, GPi; and whether any
+population leaves its range. Put the script in `brain/diag_scripts/readout_dprime.py` so every later probe prints it.
+I choose the fix (one of N3b / N3c / N3d, or two together in a further probe) from that table.
+
+### Finding 2: the acetylcholine and sleep tests may not be able to tell a pass from a fail
+All valid points so far (one seed each, 2 s per half):
+- CA1 theta ratio, waking: 3.6, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 5.3, 6.4. With acetylcholine: 3.0, 3.9, 4.0, 4.0, 4.3,
+  5.0, 5.3, 5.8, 6.1. The two sets overlap almost completely.
+- Sleep ratio of spindle-band power: 1.42, 1.47 (HEAD), 1.59, 1.63, 1.66, 1.91, 2.5: all within reach of the 1.5 line;
+  and "parallel loops off" passes with the waking power no lower than HEAD's (1.23 vs 1.18): my 03:05 reading of
+  a shifted baseline does not hold for that break.
+- The three passing commits (3543051, 42f73ea, 38c62c0) differ only in the brainstem cell: same wiring, same random
+  streams, so they are ONE realisation seen three times. Every later commit changed the striatal fan-in and so
+  redrew the network. The "regression" could be a redraw of noise. N6a cannot settle it for the same reason.
+
+**N7 (heavy lane, next, before N3c/d if only one can run; otherwise alongside): seed scatter.** Unchanged tests, 4 s,
+dt 0.05, re-calibrated stimuli, two runs side by side:
+- HEAD: acetylcholine and sleep with brain seeds 2, 3, 4 (seed 1 is known).
+- 38c62c0 in the bisect worktree: both tests with seeds 2 and 3 (seed 1 is known: both pass).
+Table `brain/results/diag/N7_seeds.txt`: commit, seed, levels, theta first -> second (ratio), spindle wake -> sleep
+(ratio), synchrony, bursts, verdict. A point counts only at a valid level (as in N1).
+**Reading, fixed now, before any of these runs exists:**
+- 38c62c0 passes both on all three seeds AND HEAD fails on all four: the regression is real. Then N6b is back on.
+- 38c62c0 fails a test on any seed, OR HEAD passes a test on any seed: that single-seed test cannot decide. It is
+  then re-powered, as the corpus-callosum test was: same quantities, same thresholds (theta up >= 1.3x; spindle
+  power up >= 1.5x or synchrony up >= 1.2x; bursts up; level conditions on every seed), applied to the mean over
+  seeds, with the number of seeds and the length of each half chosen from N7's scatter so that the standard error
+  of the ratio is <= 10%, written down before HEAD is scored with it. The README then says the test was re-powered
+  and why, and keeps the single-seed results. A re-powered test that fails stays a failure.
+- Anything in between: report; I decide.
+This is not a loosened criterion: thresholds stay; what changes is that the verdict stops depending on one draw.
+
+### Order now
+Finish N6a (no N6b). N7. N3c / N3d. N4. Still no model change on main.
+(Stage 5 has the same weakness: at a true accuracy of 73-78% the 30-of-40 line is a coin flip, which is what seeds
+1-3 showed. Finding 1's fix is what moves it away from the line; the criterion stays.)
+
 ## 19 Nov 2026, 03:05 (IST): N1 read. Both breaks come from the striatal settings. N6 added (after N3b, before N4)
 
 Read: N1_bisect.txt (all points), CHECKPOINT 02:55. Good work on catching the invalid sleep levels.
