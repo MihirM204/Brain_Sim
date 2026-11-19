@@ -29,6 +29,10 @@ env = dict(os.environ, BRAIN_SCALE="1.0", BRAIN_DT="0.05", BRAIN_LIVE="0")
 
 def run(tag, extra, bg):
     log = os.path.join(OUT, f"B_{tag}_bg{bg:.3f}.out")
+    if os.path.exists(log):                                   # finished earlier (restart with more workers): reuse
+        for ln in open(log):
+            if ln.startswith("N8 ") and '"budget"' in ln:
+                return json.loads(ln[3:])
     cmd = [PY, "brain/diag_scripts/readout_bench.py", "--trials", str(a.trials), "--threads", "1", "--bg", f"{bg:.4f}",
            "--name", tag] + extra
     with open(log, "w") as f:

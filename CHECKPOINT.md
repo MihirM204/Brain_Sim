@@ -1,6 +1,25 @@
-STATUS: CONTINUING phase 2: P1 (8 threads) and the B bench (2 x 1 thread) running since 23:15; acetylcholine powered over 5 seeds: FAIL
+STATUS: CONTINUING phase 2: P1 done (distance 1.03: no P2, heavy lane stopped); B bench running (7 x 1 thread) since 00:30
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 00:30: P1 (GPi -> motor relay x2 + deep nuclei -> motor relay x2; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 8 threads)
+| | baseline (N3, 2.0) | P1 |
+| geo-mean ratio / SD log / distance | 1.41 / 0.20 / 1.00 SD | 1.53 / 0.28 / 1.03 SD |
+| under 1.15 (no action) | 22% (6) | 16% (5) |
+| relay winner / other median (acted means) | 4.9 / 1.6 | 15.5 / 5.8 (14.3 / 5.2) |
+| motor L5 winner / other median | 7.0 / 5.1 | 11.6 / 7.6 |
+| relay rest rate (must stay 3-6 Hz) | 4.68 | 10.58 OUT |
+| relay burst fraction, acted (winner / other) | n/a in the 3-thread run | 0.18 / 0.15 (none trials 0.25 / 0.25) |
+| premature | 0 | 0 |
+| rest-window splits | 8/32 (25%) | 12/32 (38%) |
+| motor follows | 26/26 | 27/27 |
+| wrong (striatal / read-out) | 3 (3 / 0) | 3 (3 / 0) |
+| rest motor L5 / D1 / D2 | 6.80 / 2.75 / 1.75 | 9.86 / 4.62 / 2.27 |
+| range | all in | D1 OUT |
+FAIL. Doubling both relay inputs raises everything (relay x3, motor L5 floor 6.8 -> 9.9): the ratio rises (1.41 -> 1.53) but the
+spread rises with it (0.20 -> 0.28), so the distance does not move (1.00 -> 1.03). Distance <= 1.2: P2 not run; heavy lane stopped
+(per review 23:00). Relay rest 10.6 Hz is out of its 3-6 Hz bound; D1 out of range (relay -> motor cortex -> striatum).
+- B bench: B0 done (bg 1.0, floor 4.47); restarted at 7 workers x 1 thread (cores free after P1), finished runs reused.
 
 ## 19 Nov 2026, 23:15: acetylcholine powered, seeds 4-5 -> verdict over seeds 1-5: FAIL
 - Seeds 4 / 5 (dt 0.05, 10 s, +0.12 nA from 5 s): levels 1.37 / 1.36; CA1 theta ratio 12.86 -> 9.41 (x0.73) / 11.52 -> 16.49 (x1.43).
