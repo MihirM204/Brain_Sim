@@ -70,6 +70,7 @@ ap.add_argument("--bias", type=float, default=0.0,
 ap.add_argument("--relay-drive", action="store_true", help="N3 readout (review 18 Nov 23:25): per motor relay half and per "
                 "motor L5 half (winner / other): rate, burst fraction, drive by source, acted vs no-action trials")
 ap.add_argument("--compete", type=float, default=None, help="N3e / N3f probe: motor cortex g_compete (model 2.0)")
+ap.add_argument("--gpi-relay", type=float, default=None, help="P1 probe: scale factor on the GPi -> motor relay pathway (model 1.0)")
 ap.add_argument("--cb-relay", type=float, default=None, help="N3d probe: scale of the cerebellar deep nuclei -> motor relay "
                 "pathway (model 1.0)")
 ap.add_argument("--d1gpi", type=float, default=None, help="N3b probe: factor on the D1 -> GPi (direct pathway) weights")
@@ -92,6 +93,10 @@ if a.go_scale is not None:
     bgm.TS_SCALE = a.go_scale
 print(f"model: parallel loops {bgm.PARALLEL_LOOPS}, go cue x{bgm.TS_SCALE}, cortex->MSN x{bgm.CTX_MSN_SCALE}, "
       f"LAT_W {bgm.LAT_W}", flush=True)
+if a.gpi_relay is not None:
+    connectome.PATHWAYS = [p._replace(scale=p.scale * a.gpi_relay) if (p.src_pop == "gpi" and p.dst_port == "gpi_motor")
+                           else p for p in connectome.PATHWAYS]
+    print(f"GPi -> motor relay scale x{a.gpi_relay} (probe option; model unchanged)", flush=True)
 if a.cb_relay is not None:
     connectome.PATHWAYS = [p._replace(scale=p.scale * a.cb_relay) if (p.src_pop == "deep_nuclear" and p.dst_port == "cerebellar_motor")
                            else p for p in connectome.PATHWAYS]

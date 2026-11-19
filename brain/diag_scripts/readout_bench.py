@@ -26,7 +26,11 @@ ap.add_argument("--rest", type=float, default=3.0)
 ap.add_argument("--compete", type=float, default=None, help="g_compete (model 2.0)")
 ap.add_argument("--tc", type=float, default=2.0, help="relay -> motor cortex scale (connectome 2.0)")
 ap.add_argument("--l5x", type=float, default=1.0, help="L5 cell count factor")
-ap.add_argument("--bg", type=float, default=1.0, help="factor on the generated cortical background rate (5 Hz)")
+ap.add_argument("--bg", type=float, default=1.0,
+                help="factor on the generated excitatory background: the cortical trains (5 Hz) and the pyramids' 'noise E' (40 Hz)")
+ap.add_argument("--basket-x", type=float, default=1.0, help="B1: factor on basket -> L5 (own channel) and basket -> pyramids weights")
+ap.add_argument("--leak-x", type=float, default=1.0, help="B2: factor on the L5 cells' leak (pas) conductance")
+ap.add_argument("--drive-table", action="store_true", help="the slow per-source table of the calibration (N8)")
 ap.add_argument("--trials", type=int, default=64)
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--threads", type=int, default=1)
@@ -62,6 +66,29 @@ def rate_fn(group):
     return fn
 
 
+put = []
+if a.basket_x != 1.0:
+    nb = 0
+    for label, lst in r.ncs.items():
+        if label == "basket->l5 (own channel)" or label.startswith("basket->pyramids"):
+            for nc_ in lst:
+                nc_.weight[0] *= a.basket_x
+            nb += len(lst)
+    put.append(f"basket -> pyramid weights x{a.basket_x} ({nb} NetCons)")
+if a.leak_x != 1.0:
+    for c_ in r.pops["l5"].cells:
+        for sec in c_.all:
+            for seg in sec:
+                if hasattr(seg, "pas"):
+                    seg.pas.g *= a.leak_x
+    put.append(f"L5 leak x{a.leak_x}")
+if a.bg != 1.0:
+    for nc_ in r.ncs.get("noise E", []):
+        st_ = nc_.pre()
+        st_.interval = st_.interval / a.bg
+    put.append(f"excitatory background x{a.bg}")
+if put:
+    print("bench options: " + "; ".join(put), flush=True)
 rng = np.random.default_rng(a.seed + 99)
 groups = [[r.spike_source(Region.modulated_times(rng, rate_fn(g), 0, tstop)) for _ in range(N_SRC)] for g in (0, 1)]
 for s in r.ports["thalamus"]:
@@ -88,8 +115,59 @@ out = dict(name=a.name, W=a.w, L=a.l, compete=a.compete if a.compete is not None
            trials=a.trials, l5_cells=l5.n, l5_rest=float(np.mean(rest)), winner=float(np.mean(winr)), loser=float(np.mean(losr)),
            ratio=math.exp(mu), sd_log=sd, distance=(mu - math.log(1.15)) / sd if sd > 0 else float("nan"),
            under=float(np.mean(np.array(lr) < math.log(1.15))), rest_splits=splits / a.trials,
-           dt=CONFIG["simulation"]["dt"])
+           dt=CONFIG["simulation"]["dt"], seed=a.seed)
+
+# conductance budget onto L5 (uS*Hz per cell: sum of weight x presynaptic rate, every input including the generated ones),
+# excitatory and inhibitory, winner / loser half in the response window and the whole population in the rest window
+sec2cell = {}
+for j_, c_ in enumerate(l5.cells):
+    for sec in c_.all:
+        sec2cell[sec.name()] = j_
+half_of = np.zeros(l5.n, dtype=int); half_of[mh[1]] = 1
+queued = {nc_.hname(): np.asarray(tt) for nc_, tt in getattr(r, "_queued", [])}
+win_edges = [(T_SETTLE + k * T_TRIAL + T_REST, T_SETTLE + (k + 1) * T_TRIAL) for k in range(a.trials)]
+rest_edges = [(t1_ - T_TRIAL + T_REST - 400.0, t1_ - T_TRIAL + T_REST) for _, t1_ in win_edges]
+pop_rates = {}
+bud = dict(Ew=0.0, Eo=0.0, Iw=0.0, Io=0.0, Erest=0.0, Irest=0.0)
+for label, lst in r.ncs.items():
+    meta = r.nc_meta.get(label)
+    for q, nc_ in enumerate(lst):
+        syn_ = nc_.syn()
+        j_ = sec2cell.get(syn_.get_segment().sec.name())
+        if j_ is None:
+            continue
+        inh = getattr(syn_, "e", 0.0) < -40.0
+        w_ = nc_.weight[0]
+        pre = nc_.pre()
+        if nc_.hname() in queued:
+            tt = queued[nc_.hname()]
+            rw = np.array([np.searchsorted(tt, b) - np.searchsorted(tt, a_) for a_, b in win_edges]) / 0.4
+            rr0 = np.array([np.searchsorted(tt, b) - np.searchsorted(tt, a_) for a_, b in rest_edges]) / 0.4
+        elif pre is not None and pre.hname().startswith("NetStim"):
+            rw = rr0 = np.full(a.trials, 1000.0 / pre.interval)
+        elif meta is not None and len(meta) == len(lst):
+            pp, i_ = meta[q][0], meta[q][1]
+            if id(pp) not in pop_rates:
+                pop_rates[id(pp)] = (np.array([np.asarray(pp.rates(*e)) for e in win_edges]),
+                                     np.array([np.asarray(pp.rates(*e)) for e in rest_edges]))
+            rw, rr0 = pop_rates[id(pp)][0][:, i_], pop_rates[id(pp)][1][:, i_]
+        else:
+            continue
+        hw = np.array([half_of[j_] == win_side[k] for k in range(a.trials)])
+        key = "I" if inh else "E"
+        bud[key + "w"] += w_ * rw[hw].sum()
+        bud[key + "o"] += w_ * rw[~hw].sum()
+        bud[key + "rest"] += w_ * rr0.sum()
+nh = l5.n / 2 * a.trials
+budget = dict(E_winner=bud["Ew"] / nh, E_loser=bud["Eo"] / nh, I_winner=bud["Iw"] / nh, I_loser=bud["Io"] / nh,
+              E_rest=bud["Erest"] / (l5.n * a.trials), I_rest=bud["Irest"] / (l5.n * a.trials))
+out["budget"] = budget
+out["options"] = "; ".join(put) or "default"
 print("N8 " + json.dumps(out), flush=True)
+print(f"conductance budget onto L5 (uS*Hz per cell): rest E {budget['E_rest']:.3f} I {budget['I_rest']:.3f}; response window "
+      f"winner E {budget['E_winner']:.3f} I {budget['I_winner']:.3f}, loser E {budget['E_loser']:.3f} I {budget['I_loser']:.3f}", flush=True)
+if not a.drive_table:
+    sys.exit(0)
 
 # drive onto the L5 halves by source in the response window (uS*Hz per cell, inhibitory negative), winner / loser: the same
 # readout as probe_decision --relay-drive, so the bench's inputs can be set beside the brain's (N3 tables)
