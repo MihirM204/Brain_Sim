@@ -1,0 +1,1 @@
+P3_cb0.5.log: n 32; geometric mean ratio 1.05, SD of log 0.15, distance to 1.15 -0.57 SD, under 1.15: 72% (no action 21); relay winner / other median 0.5 / 0.0; motor 4.2 / 4.2; premature 0; rest motor L5 4.59, motor relay 0.89, GPi (action channels) 61.39, D1 1.29, D2 0.91 Hz; out of range: L.thalamus.motor_relay

@@ -1,6 +1,13 @@
-STATUS: CONTINUING phase 2: P3 running (8 threads); N9b running (gated); B bench DONE (diag/B_bench.txt)
+STATUS: CONTINUING phase 2: P3 done (FAIL: relay silenced); N9b running (light lane, now up to 9 x 1 thread); heavy lane idle until the review of P3 + N9b
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 04:45: P3 (deep nuclei -> motor relay x0.5; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 8 threads): FAIL
+- Relay rest 0.89 Hz (bound 3-6; baseline 4.7): OUT. Response window relay winner / other 0.78 / 0.04 (acted), motor L5 4.49 / 3.84.
+- Ratio 1.05, SD of log 0.15 (the spread line 0.14 is nearly met, but only because there is almost no signal), distance -0.57 SD;
+  no action 21/32; motor follows 9/11; rest splits 12/32 (38%); wrong 2 (read-out 2, striatal 0); premature 0; rest D1 1.29, D2 0.91.
+- As expected in the 01:45 / 04:00 reviews: halving the cerebellar drive takes away the relay's level with its noise (the relay
+  needs the deep-nuclear drive to fire at all). The level-preserving versions are N9b's (running).
 
 ## 20 Nov 2026, 04:25: B bench done (diag/B_bench.txt; floor tuned to 4.5 +- 0.3 Hz where reachable, 32 trials)
 | cond | floor | ratio | SD | dist | rest splits | E / I rest (uS*Hz) | I/E |
