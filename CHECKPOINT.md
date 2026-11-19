@@ -1,6 +1,14 @@
-STATUS: CONTINUING phase 2: powered ACh / sleep (since 14:47); then N3e / N3f (+3-thread baseline); then N4 (queued in that order)
+STATUS: CONTINUING phase 2: N3e / N3f + 3-thread baseline running since 17:42; then N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 17:45: powered acetylcholine and sleep (HEAD, dt 0.05, seeds 1-3, 10 s): both PASS
+- acetylcholine: levels 1.35 / 1.38 / 1.38; mean CA1 theta ratio 11.07 -> 14.44 (x1.30, needs >= 1.3: at the line; per seed x1.11,
+  x1.21, x1.62); cortex L2/3 9.38 -> 10.34 Hz. SE of the log ratio 0.114, above the 0.095 the design aimed for: a marginal pass.
+- sleep: levels 0.057 / 0.055 / 0.064 (seed 3 above 0.06, flagged; condition < 0.5 met); spindle power 1.27 -> 2.23 (x1.76);
+  synchrony 1.33 -> 1.38; bursts 0.01 -> 0.54. SE 0.078.
+- README: the re-powering, its reason (N7) and this table added in the Version 1 section; the single-seed rows keep their FAILs,
+  marked as single-seed.
 
 ## 19 Nov 2026, 15:15: review 15:05 applied (the loss is inside motor cortex)
 - N3c's 6 wrong actions: all 6 striatal errors (D1 winner on the wrong side), 0 read-out errors (from the N3c trial lines).

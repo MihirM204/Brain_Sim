@@ -1,0 +1,6 @@
+sleep (powered: seeds (1, 2, 3), 10 s, stimulus from 5 s): PASS
+  levels 0.06, 0.05, 0.06 (above 0.06 on seed [3]); mean relay spindle-band power 1.27 -> 2.23 (x1.76, needs >= 1.5) or synchrony 1.33 -> 1.38 (x1.04, needs >= 1.2); mean relay bursts 0.01 -> 0.54
+  standard error of the log ratio across seeds 0.078
+  seed 1: level 0.057, sync_a 1.295, sync_b 1.386, sp_a 1.230, sp_b 2.057, bf_a 0.009, bf_b 0.539
+  seed 2: level 0.055, sync_a 1.338, sync_b 1.382, sp_a 1.110, sp_b 2.296, bf_a 0.009, bf_b 0.537
+  seed 3: level 0.064, sync_a 1.356, sync_b 1.379, sp_a 1.458, sp_b 2.348, bf_a 0.011, bf_b 0.543
