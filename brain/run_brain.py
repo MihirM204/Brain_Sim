@@ -223,6 +223,7 @@ def main():
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--no-figure", action="store_true")
     # N6a (review 19 Nov 2026, 03:05): put ONE setting back at HEAD, as a run option (model defaults untouched)
+    ap.add_argument("--seed", type=int, default=None, help="the brain's build seed (default config.json's); N7 seed scatter")
     ap.add_argument("--parallel-loops", choices=["on", "off"], default=None, help="basal_ganglia.PARALLEL_LOOPS")
     ap.add_argument("--lat-w", type=float, default=None, help="basal_ganglia.LAT_W (D1 -> D1 between channels)")
     ap.add_argument("--ts-scale", type=float, default=None, help="basal_ganglia.TS_SCALE (thalamostriatal / go-cue)")
@@ -256,7 +257,7 @@ def main():
         print("N6a run option (put back): " + "; ".join(put_back), flush=True)
 
     def make(**kw):
-        return Brain(threads=a.threads, **kw)
+        return Brain(threads=a.threads, seed=a.seed, **kw)
 
     names = ["stability", "acetylcholine", "sleep", "parkinson"] if a.test == "all" else [a.test]
     any_fail = False

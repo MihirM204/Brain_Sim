@@ -1,0 +1,5 @@
+1_PLoff: N6a run option (put back): PARALLEL_LOOPS False |  [OK ] sleep noradrenaline+acetylcholine level 0.03 in the second half; cortex synchrony 1.23 -> 1.37; relay spindle-band power 1.23 -> 2.35, relay burst fraction 0.01 -> 0.50
+2_LAT0006: N6a run option (put back): LAT_W 0.006 |  [OUT] sleep noradrenaline+acetylcholine level 0.07 in the second half; cortex synchrony 1.28 -> 1.25; relay spindle-band power 1.31 -> 1.86, relay burst fraction 0.01 -> 0.52
+3_TS02: N6a run option (put back): TS_SCALE 0.2 |  [OK ] sleep noradrenaline+acetylcholine level 0.04 in the second half; cortex synchrony 1.30 -> 1.22; relay spindle-band power 1.30 -> 2.16, relay burst fraction 0.01 -> 0.49
+5_ctx2: N6a run option (put back): cortex -> striatum scale 2.0 |  [OUT] acetylcholine acetylcholine level 1.35 in the second half; CA1 theta ratio 5.3 -> 3.0; cortex L2/3 9.4 -> 10.0 Hz
+6_noshared: N6a run option (put back): shared fan-in off |  [OUT] acetylcholine acetylcholine level 1.35 in the second half; CA1 theta ratio 5.2 -> 5.7; cortex L2/3 9.1 -> 10.3 Hz

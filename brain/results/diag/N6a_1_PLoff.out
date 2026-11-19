@@ -1,0 +1,17 @@
+N6a run option (put back): PARALLEL_LOOPS False
+
+whole brain: sleep
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 1m58s  left 17m44s  t = 410 ms
+  brain    20%  elapsed 3m49s  left 15m16s  t = 810 ms
+  brain    30%  elapsed 5m39s  left 13m12s  t = 1210 ms
+  brain    40%  elapsed 7m29s  left 11m13s  t = 1610 ms
+  brain    50%  elapsed 9m20s  left 9m20s  t = 2010 ms
+  brain    60%  elapsed 11m09s  left 7m26s  t = 2410 ms
+  brain    70%  elapsed 12m58s  left 5m33s  t = 2810 ms
+  brain    80%  elapsed 14m52s  left 3m43s  t = 3210 ms
+  brain    90%  elapsed 16m43s  left 1m51s  t = 3610 ms
+  brain done in 18m30s  4000 ms in 1113 s
+  [OK ] sleep                                    noradrenaline+acetylcholine level 0.03 in the second half; cortex synchrony 1.23 -> 1.37; relay spindle-band power 1.23 -> 2.35, relay burst fraction 0.01 -> 0.50
+        expected: level < 0.5; cortex more synchronous or relay spindle power up; relay bursting up
+  sleep: PASS
