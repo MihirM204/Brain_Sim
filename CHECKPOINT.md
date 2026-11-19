@@ -1,6 +1,18 @@
-STATUS: CONTINUING phase 2: N3e / N3f + 3-thread baseline running since 17:42; then N4
+STATUS: CONTINUING phase 2: N4 running since 20:27; then acetylcholine powered seeds 4-5 (queued). N3e / N3f: no candidate (report)
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 20:30: N3e / N3f (motor cortex g_compete; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 3 threads each)
+| g_compete | geo-mean ratio | SD log | distance | under 1.15 | rest-window splits | motor follows | wrong (striatal / read-out) | rest L5 / relay / GPi / D1 / D2 | range |
+| 2.0 (baseline re-run) | 1.41 | 0.20 | 1.00 SD | 22% (6 none) | 8/32 (25%) | 26/26 | 3 (3 / 0) | 6.80 / 4.68 / 59.2 / 2.75 / 1.75 | all in |
+| 4.0 (N3e) | 1.38 | 0.22 | 0.85 SD | 25% (8 none) | 15/32 (47%) | 24/24 | 2 (2 / 0) | 6.00 / 4.81 / 58.9 / 2.10 / 1.10 | all in |
+| 8.0 (N3f) | 1.42 | 0.32 | 0.66 SD | 28% (6 none) | 21/32 (66%) | 23/26 | 6 (3 / 3) | 4.58 / 5.12 / 61.0 / 1.31 / 0.82 | all in |
+Own-channel basket drive onto the L5 halves (winner / other, acted): 2.0 -1.25 / -1.51; 4.0 -3.00 / -3.73; 8.0 -6.61 / -8.34.
+Premature 0 in all. NEITHER passes (distance >= 2.2 SD): stronger competition deepens the inhibition on both halves but widens
+the spread of the ratio (SD 0.20 -> 0.32) and makes the halves split by themselves at rest (25% -> 66%); at 8.0 motor cortex
+reads out against the striatal winner 3 times. Per review 15:05: report; the next probe (4.0 with N3b) is not run unasked.
+(The 3-thread baseline gives 1.00 SD against N3a's 1.18 at 5 threads: within the run-to-run scatter.)
+- N4 started automatically after N3e / N3f (brain/batches/n3ef.sh). Acetylcholine seeds 4-5 queued after N4 (heavy lane idle otherwise).
 
 ## 19 Nov 2026, 18:15: review 18:10 applied
 - Sleep powered PASS stands. Acetylcholine powered: provisional (x1.30 on three seeds; SE 0.114 > 0.095): brain seeds 4 and 5 to

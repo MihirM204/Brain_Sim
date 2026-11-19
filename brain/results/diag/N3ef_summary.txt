@@ -1,0 +1,27 @@
+N3_base3thr.log: n 32; geometric mean ratio 1.41, SD of log 0.20, distance to 1.15 1.00 SD, under 1.15: 22% (no action 6); relay winner / other median 4.9 / 1.6; motor 7.0 / 5.1; premature 0; rest motor L5 6.80, motor relay 4.68, GPi (action channels) 59.19, D1 2.75, D2 1.75 Hz; out of range: none
+N3e_compete4.log: n 32; geometric mean ratio 1.38, SD of log 0.22, distance to 1.15 0.85 SD, under 1.15: 25% (no action 8); relay winner / other median 5.8 / 1.5; motor 6.0 / 4.2; premature 0; rest motor L5 6.00, motor relay 4.81, GPi (action channels) 58.85, D1 2.10, D2 1.10 Hz; out of range: none
+N3f_compete8.log: n 32; geometric mean ratio 1.42, SD of log 0.32, distance to 1.15 0.66 SD, under 1.15: 28% (no action 6); relay winner / other median 5.2 / 1.7; motor 4.9 / 3.2; premature 0; rest motor L5 4.58, motor relay 5.12, GPi (action channels) 61.03, D1 1.31, D2 0.82 Hz; out of range: none
+== N3_base3thr
+motor readout: acted trials on which motor cortex followed the striatal winner 26/26 (100%, >= 75% needed); L5 half ratio, striatal winner's half / other, in the response window: mean 1.44, >= 1.15 on 26/32 trials
+gate acceptance in the brain: no action < 15% 6/32 OUT; premature 0 0 OK; rest D1 < 2 Hz 2.75 OUT; rest D2 < 2 Hz 1.75 OK; winner D1 >= 15 Hz 24.5 (mean over trials) OK  -> FAIL
+      basket->l5 (own channel)                                         -1.245 /   -1.510
+      basket->l5 (own channel)                                         -1.421 /   -1.481
+populations out of range: none
+rest windows (400 ms before each stimulus) in which one motor L5 half exceeds the other by 1.15: 8/32 (25%)
+wrong actions: 3 (striatal errors 3: the D1 winner on the wrong side; read-out errors 0: motor against the striatal winner)
+== N3e_compete4
+motor readout: acted trials on which motor cortex followed the striatal winner 24/24 (100%, >= 75% needed); L5 half ratio, striatal winner's half / other, in the response window: mean 1.41, >= 1.15 on 24/32 trials
+gate acceptance in the brain: no action < 15% 8/32 OUT; premature 0 0 OK; rest D1 < 2 Hz 2.10 OUT; rest D2 < 2 Hz 1.10 OK; winner D1 >= 15 Hz 22.5 (mean over trials) OK  -> FAIL
+      basket->l5 (own channel)                                         -3.001 /   -3.732
+      basket->l5 (own channel)                                         -3.258 /   -3.292
+populations out of range: none
+rest windows (400 ms before each stimulus) in which one motor L5 half exceeds the other by 1.15: 15/32 (47%)
+wrong actions: 2 (striatal errors 2: the D1 winner on the wrong side; read-out errors 0: motor against the striatal winner)
+== N3f_compete8
+motor readout: acted trials on which motor cortex followed the striatal winner 23/26 (88%, >= 75% needed); L5 half ratio, striatal winner's half / other, in the response window: mean 1.49, >= 1.15 on 23/32 trials
+gate acceptance in the brain: no action < 15% 6/32 OUT; premature 0 0 OK; rest D1 < 2 Hz 1.31 OK; rest D2 < 2 Hz 0.82 OK; winner D1 >= 15 Hz 21.5 (mean over trials) OK  -> FAIL
+      basket->l5 (own channel)                                         -6.607 /   -8.344
+      basket->l5 (own channel)                                         -7.109 /   -6.807
+populations out of range: none
+rest windows (400 ms before each stimulus) in which one motor L5 half exceeds the other by 1.15: 21/32 (66%)
+wrong actions: 6 (striatal errors 3: the D1 winner on the wrong side; read-out errors 3: motor against the striatal winner)

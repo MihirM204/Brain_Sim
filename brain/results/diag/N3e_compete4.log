@@ -1,0 +1,140 @@
+Warning: no DISPLAY environment variable.
+--No graphics will be displayed.
+model: parallel loops True, go cue x0.3, cortex->MSN x0.875, LAT_W 0.024
+motor cortex g_compete 4.0 (probe option; model 2.0)
+learned weights loaded from brain/results/ckpt/sd_full_tc2_s3_end.npz (after trial 120) on 14400 synapses; no learning
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 16m38s  left 2h28m  t = 4310 ms
+  brain    20%  elapsed 33m22s  left 2h12m  t = 8610 ms
+  brain    30%  elapsed 49m55s  left 1h55m  t = 12910 ms
+  brain    40%  elapsed 1h06m  left 1h38m  t = 17210 ms
+  brain    50%  elapsed 1h22m  left 1h22m  t = 21410 ms
+  brain    60%  elapsed 1h39m  left 1h05m  t = 25710 ms
+  brain    70%  elapsed 1h55m  left 49m16s  t = 30010 ms
+  brain    80%  elapsed 2h11m  left 32m39s  t = 34310 ms
+  brain    90%  elapsed 2h27m  left 16m05s  t = 38610 ms
+  brain done in 2h42m  42800 ms in 9777 s
+time step 0.05 ms
+settings: fs_w 0.001 lateral 1.0 ts 0.006 tc 2.0 ctx 1.0 sens 1.0 d2 1.0 | rest: FS 1.2 Hz, D1 4.61, D2 2.94
+dopamine level: mean 1.06, min 0.90, max 1.75
+between cues: go-cue relay patch 2.9 Hz, D1 2.91 Hz
+rest L5 rates (Hz): motor 7.2, prefrontal 6.8, association 7.2, sensory 5.2
+  A: action 1  go-cue relay 70  D1 before 4.0  FS 0.0  D2 4.8  correct  D1 24/0 (non-motor 27, rest 5.5)  GPi 17/67 (non-motor 17)  relay 6.1/1.2  motor 7.0/3.7
+  B: action 2  go-cue relay 67  D1 before 1.5  FS 0.0  D2 5.3  correct  D1 0/23 (non-motor 27, rest 3.8)  GPi 70/26 (non-motor 19)  relay 0.3/3.0  motor 3.9/5.2
+  A: action 1  go-cue relay 64  D1 before 4.1  FS 0.1  D2 6.7  correct  D1 26/0 (non-motor 24, rest 5.4)  GPi 22/69 (non-motor 20)  relay 3.1/1.1  motor 5.2/3.2
+  B: action 0  go-cue relay 69  D1 before 2.2  FS 0.1  D2 5.8  -  D1 0/23 (non-motor 28, rest 4.5)  GPi 67/32 (non-motor 22)  relay 1.5/3.3  motor 4.1/4.2
+  A: action 1  go-cue relay 69  D1 before 3.5  FS 0.1  D2 5.8  correct  D1 29/0 (non-motor 29, rest 3.9)  GPi 17/72 (non-motor 12)  relay 6.5/2.6  motor 6.9/4.7
+  B: action 0  go-cue relay 64  D1 before 3.5  FS 0.0  D2 4.0  -  D1 1/18 (non-motor 27, rest 3.3)  GPi 65/26 (non-motor 23)  relay 5.2/6.8  motor 6.8/7.3
+  A: action 1  go-cue relay 60  D1 before 4.4  FS 0.1  D2 5.8  correct  D1 26/0 (non-motor 23, rest 6.0)  GPi 25/73 (non-motor 29)  relay 10.1/6.5  motor 9.2/7.2
+  B: action 2  go-cue relay 69  D1 before 2.6  FS 0.0  D2 5.4  correct  D1 0/22 (non-motor 28, rest 4.8)  GPi 66/21 (non-motor 17)  relay 0.9/2.9  motor 3.8/4.6
+  A: action 0  go-cue relay 59  D1 before 3.0  FS 0.1  D2 8.1  -  D1 26/0 (non-motor 27, rest 2.0)  GPi 24/72 (non-motor 25)  relay 10.2/7.0  motor 8.2/7.4
+  B: action 2  go-cue relay 65  D1 before 5.0  FS 0.0  D2 4.6  correct  D1 2/16 (non-motor 26, rest 4.9)  GPi 63/38 (non-motor 31)  relay 1.5/4.2  motor 3.8/5.7
+  A: action 1  go-cue relay 63  D1 before 2.2  FS 0.0  D2 4.1  correct  D1 24/0 (non-motor 24, rest 5.6)  GPi 28/69 (non-motor 21)  relay 4.1/0.8  motor 5.8/3.0
+  B: action 2  go-cue relay 66  D1 before 3.6  FS 0.0  D2 4.1  correct  D1 0/24 (non-motor 24, rest 1.8)  GPi 70/22 (non-motor 23)  relay 1.8/6.8  motor 4.2/6.7
+  A: action 1  go-cue relay 68  D1 before 2.8  FS 0.0  D2 5.2  correct  D1 23/0 (non-motor 26, rest 4.8)  GPi 22/68 (non-motor 21)  relay 4.1/0.5  motor 4.2/3.3
+  B: action 0  go-cue relay 61  D1 before 3.2  FS 0.0  D2 3.8  -  D1 1/17 (non-motor 25, rest 2.3)  GPi 63/32 (non-motor 21)  relay 1.0/2.8  motor 3.6/3.2
+  A: action 0  go-cue relay 70  D1 before 3.5  FS 0.0  D2 5.2  -  D1 26/0 (non-motor 26, rest 5.7)  GPi 25/71 (non-motor 31)  relay 7.0/4.1  motor 7.6/6.9
+  B: action 0  go-cue relay 72  D1 before 4.3  FS 0.1  D2 3.9  -  D1 1/20 (non-motor 26, rest 3.0)  GPi 66/26 (non-motor 18)  relay 1.5/3.0  motor 4.1/4.5
+  A: action 1  go-cue relay 66  D1 before 2.7  FS 0.2  D2 6.6  correct  D1 25/1 (non-motor 26, rest 5.4)  GPi 27/67 (non-motor 20)  relay 5.7/1.2  motor 7.0/3.1
+  B: action 0  go-cue relay 65  D1 before 4.4  FS 0.0  D2 5.3  -  D1 9/9 (non-motor 25, rest 7.6)  GPi 47/53 (non-motor 20)  relay 1.5/2.1  motor 4.9/4.6
+  A: action 1  go-cue relay 67  D1 before 4.2  FS 0.0  D2 6.7  correct  D1 25/0 (non-motor 25, rest 2.9)  GPi 22/72 (non-motor 19)  relay 4.6/1.0  motor 5.6/2.9
+  B: action 2  go-cue relay 66  D1 before 2.8  FS 0.8  D2 5.8  correct  D1 1/25 (non-motor 28, rest 3.9)  GPi 70/20 (non-motor 29)  relay 4.8/9.0  motor 7.1/9.7
+  A: action 1  go-cue relay 63  D1 before 4.8  FS 0.0  D2 4.2  correct  D1 24/1 (non-motor 23, rest 3.6)  GPi 29/67 (non-motor 23)  relay 3.8/1.1  motor 6.4/3.9
+  B: action 1  go-cue relay 60  D1 before 6.0  FS 1.1  D2 4.9  wrong  D1 13/3 (non-motor 22, rest 2.2)  GPi 38/61 (non-motor 25)  relay 6.0/4.0  motor 7.1/5.8
+  A: action 1  go-cue relay 70  D1 before 2.3  FS 0.5  D2 3.6  correct  D1 24/0 (non-motor 29, rest 3.1)  GPi 19/66 (non-motor 19)  relay 7.8/2.5  motor 7.6/5.0
+  B: action 2  go-cue relay 66  D1 before 2.5  FS 0.1  D2 3.1  correct  D1 0/22 (non-motor 25, rest 1.0)  GPi 68/22 (non-motor 24)  relay 2.4/5.8  motor 4.5/5.7
+  A: action 1  go-cue relay 62  D1 before 4.1  FS 0.1  D2 5.2  correct  D1 25/0 (non-motor 24, rest 4.0)  GPi 20/69 (non-motor 28)  relay 6.7/1.4  motor 7.1/4.3
+  B: action 1  go-cue relay 64  D1 before 1.1  FS 0.0  D2 4.8  wrong  D1 13/5 (non-motor 25, rest 5.4)  GPi 34/55 (non-motor 23)  relay 5.8/2.6  motor 6.1/4.0
+  A: action 1  go-cue relay 69  D1 before 4.4  FS 0.1  D2 5.7  correct  D1 28/0 (non-motor 24, rest 5.0)  GPi 23/67 (non-motor 21)  relay 3.8/1.0  motor 4.9/3.8
+  B: action 0  go-cue relay 72  D1 before 3.2  FS 0.0  D2 5.8  -  D1 0/24 (non-motor 27, rest 10.6)  GPi 69/25 (non-motor 19)  relay 1.4/3.2  motor 4.5/4.9
+  A: action 1  go-cue relay 62  D1 before 5.3  FS 0.0  D2 4.5  correct  D1 22/0 (non-motor 26, rest 7.2)  GPi 22/67 (non-motor 22)  relay 6.7/2.5  motor 6.2/4.2
+  B: action 2  go-cue relay 59  D1 before 1.6  FS 0.1  D2 4.2  correct  D1 0/21 (non-motor 25, rest 5.3)  GPi 66/27 (non-motor 21)  relay 2.1/6.2  motor 4.3/6.0
+  A: action 1  go-cue relay 62  D1 before 3.7  FS 0.1  D2 5.2  correct  D1 26/0 (non-motor 24, rest 3.2)  GPi 19/72 (non-motor 29)  relay 13.8/5.0  motor 12.1/6.9
+  B: action 2  go-cue relay 72  D1 before 1.5  FS 0.0  D2 4.8  correct  D1 0/25 (non-motor 29, rest 9.0)  GPi 67/26 (non-motor 20)  relay 0.4/4.8  motor 3.9/5.5
+a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)
+sensory L5 column rates (Hz) during the stimulus (t0..go) and the response (go..end); columns A / B / go:
+  A stimulus:  14.0 /   3.4 /   3.8   (A-B column contrast +10.6)
+  A response:   9.8 /   4.3 /   5.0   (A-B column contrast +5.5)
+  B stimulus:   3.8 /  13.0 /   4.0   (A-B column contrast -9.3)
+  B response:   4.7 /   8.5 /   4.9   (A-B column contrast -3.8)
+drive onto D1 (sum of w x pre rate per cell, uS*Hz), channel 1 / channel 2, first 50 ms after the go cue (before the race settles):
+  I fs->d1                                                     A   0.001 /   0.000   B   0.000 /   0.000
+  I msn->msn                                                   A   0.033 /   0.034   B   0.031 /   0.031
+  I d1->d1 (other channels)                                    A   0.169 /   6.356   B   3.658 /   0.653
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.168 /   0.115   B   0.096 /   0.170
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.560 /   0.166   B   0.243 /   0.297
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   2.368 /   2.394   B   2.448 /   2.442
+  E excitatory total                                           A   3.095 /   2.674   B   2.787 /   2.909   ch1-ch2: A +0.421, B -0.123
+  I inhibitory total                                           A   0.203 /   6.390   B   3.689 /   0.684   ch1-ch2: A -6.187, B +3.005
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+same, whole response window (includes the winner's feedback):
+  I fs->d1                                                     A   0.001 /   0.001   B   0.002 /   0.002
+  I msn->msn                                                   A   0.040 /   0.041   B   0.038 /   0.038
+  I d1->d1 (other channels)                                    A   0.072 /   7.634   B   5.643 /   0.850
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.178 /   0.168   B   0.129 /   0.203
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.421 /   0.210   B   0.270 /   0.313
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   2.462 /   2.489   B   2.504 /   2.511
+  E excitatory total                                           A   3.061 /   2.866   B   2.903 /   3.027   ch1-ch2: A +0.195, B -0.124
+  I inhibitory total                                           A   0.113 /   7.675   B   5.683 /   0.889   ch1-ch2: A -7.563, B +4.794
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+
+rest (300 ms before each stimulus): drive onto action-channel MSNs by source (uS*Hz per cell); pre rate brain / bench (Hz); Fano 5 ms (1 = Poisson)
+  d1 I fs->d1                                                       0.001   pre   0.1          Fano  1.63
+  d1 I msn->msn                                                     0.009   pre   2.9          Fano 34.47
+  d1 I d1->d1 (other channels)                                      0.642   pre   2.1          Fano 29.23
+  d1 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.187   pre   6.0 / 11.1   Fano 28.91
+  d1 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.283   pre   5.8 /  5.2   Fano  7.53
+  d1 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.116   pre   3.1 /  0.0   Fano  1.19
+  d1 total: E 0.587, I 0.652;  rest rate 2.10 Hz
+  d2 I fs->d2                                                       0.002   pre   0.1          Fano  1.63
+  d2 I msn->msn                                                     0.009   pre   2.9          Fano 34.47
+  d2 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.115   pre   6.0 / 11.1   Fano 28.91
+  d2 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.386   pre   5.8 /  5.2   Fano  7.53
+  d2 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.029   pre   3.1 /  0.0   Fano  1.19
+  d2 total: E 0.530, I 0.010;  rest rate 1.10 Hz
+
+D1 -> D1 inhibition onto each action channel, by source channel (uS*Hz per cell) [source D1 rate Hz]:
+  window onto action 1: from non-motor 0.000 [25.7 Hz; 0.000 per Hz], from action 2 2.857 [9.4 Hz; 0.305 per Hz]
+  window onto action 2: from action 1 4.242 [14.0 Hz; 0.302 per Hz], from non-motor 0.000 [25.7 Hz; 0.000 per Hz]
+  rest   onto action 1: from non-motor 0.000 [4.6 Hz; 0.000 per Hz], from action 2 0.646 [2.1 Hz; 0.306 per Hz]
+  rest   onto action 2: from action 1 0.637 [2.1 Hz; 0.305 per Hz], from non-motor 0.000 [4.6 Hz; 0.000 per Hz]
+
+motor readout: acted trials on which motor cortex followed the striatal winner 24/24 (100%, >= 75% needed); L5 half ratio, striatal winner's half / other, in the response window: mean 1.41, >= 1.15 on 24/32 trials
+
+gate acceptance in the brain: no action < 15% 8/32 OUT; premature 0 0 OK; rest D1 < 2 Hz 2.10 OUT; rest D2 < 2 Hz 1.10 OK; winner D1 >= 15 Hz 22.5 (mean over trials) OK  -> FAIL
+
+N3 readout, response window, winner half / other half (winner = the striatal winner's channel); drive in uS*Hz per cell, inhibitory negative; bursts = fraction of ISIs < 6 ms:
+  acted trials (24): relay 5.89 / 2.06 Hz, bursts 0.04 / 0.01; motor L5 6.56 / 4.36 Hz
+    drive onto the motor relay halves:
+      L.basal_ganglia.gpi->L.thalamus:gpi_motor                        -0.155 /   -0.419
+      L.cerebellum.deep_nuclear->L.thalamus:cerebellar_motor           +0.314 /   +0.312
+      L.motor_cortex.l6->L.thalamus:l6_motor                           +0.068 /   +0.068
+      reticular->relay (GABA-A)                                        -0.152 /   -0.149
+      reticular->relay (GABA-B)                                        -0.015 /   -0.014
+    drive onto the motor L5 halves:
+      L.prefrontal_cortex.l23->L.motor_cortex:feedforward              +0.031 /   +0.031
+      L.thalamus.motor_relay->L.motor_cortex:thalamus                  +0.150 /   +0.051
+      basket->l5 (own channel)                                         -3.001 /   -3.732
+      basket->pyramids                                                 -1.447 /   -1.443
+      l23->l5                                                          +0.107 /   +0.087
+      l5->l5                                                           +0.009 /   +0.008
+      martinotti->tufts                                                -0.313 /   -0.310
+  none trials (8): relay 4.72 / 2.96 Hz, bursts 0.03 / 0.04; motor L5 5.61 / 5.25 Hz
+    drive onto the motor relay halves:
+      L.basal_ganglia.gpi->L.thalamus:gpi_motor                        -0.185 /   -0.417
+      L.cerebellum.deep_nuclear->L.thalamus:cerebellar_motor           +0.304 /   +0.305
+      L.motor_cortex.l6->L.thalamus:l6_motor                           +0.069 /   +0.068
+      reticular->relay (GABA-A)                                        -0.150 /   -0.149
+      reticular->relay (GABA-B)                                        -0.015 /   -0.014
+    drive onto the motor L5 halves:
+      L.prefrontal_cortex.l23->L.motor_cortex:feedforward              +0.032 /   +0.032
+      L.thalamus.motor_relay->L.motor_cortex:thalamus                  +0.119 /   +0.075
+      basket->l5 (own channel)                                         -3.258 /   -3.292
+      basket->pyramids                                                 -1.404 /   -1.406
+      l23->l5                                                          +0.099 /   +0.089
+      l5->l5                                                           +0.008 /   +0.008
+      martinotti->tufts                                                -0.307 /   -0.309
+rest (300 ms before each stimulus): motor L5 6.00, motor relay 4.81, GPi (action channels) 58.85, D1 2.10, D2 1.10 Hz
+populations out of range: none
+rest windows (400 ms before each stimulus) in which one motor L5 half exceeds the other by 1.15: 15/32 (47%)
+wrong actions: 2 (striatal errors 2: the D1 winner on the wrong side; read-out errors 0: motor against the striatal winner)
