@@ -1,6 +1,17 @@
-STATUS: CONTINUING phase 2: N9 matched-rate input swaps running (4 x 1 thread); B bench finishing; heavy lane idle
+STATUS: CONTINUING phase 2: P3 (deep nuclei -> motor relay x0.5, the link N9 names; 32 trials, 8 threads) running since 03:30; B bench finishing
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 03:30: N9 result: the volleys reach the relay mainly through the cerebellar input, by synchrony
+- Base input rates: GPi 56.9 Hz, deep nuclei 25.5, pontine 6.2, reticular 16.1. Poisson deep input at 35 / 50 Hz: relay 3.35 / 7.55 Hz
+  (the real input at 25.5 Hz drives the relay as hard as Poisson at ~48 Hz: its spikes come together). At the matched relay rate
+  (50 Hz: relay 7.55 vs 6.96) relay CV400 0.37 -> 0.23 (count 0.05), CV50 0.87 -> 0.60, relay-L5 r 0.87 -> 0.64: about 63% of the
+  excess variance (CV^2 - count^2) removed. Both inputs Poisson (GPi 59, deep 50): relay 3.94, CV400 0.19 (0.07): ~77% removed.
+  The rest is the relay's own loop with cortex (the relay -> cortex cut leaves 0.24).
+- The deep-nuclear input is common to both relay halves (+0.31 / +0.31 in the brain): it carries level and common noise, no
+  choice. The link N9 names: deep nuclei -> motor relay. Whole-brain probe P3 started (review 01:45: ONE probe of the named link):
+  --cb-relay 0.5, N3 setting otherwise (seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 8 threads); judged on the spread
+  (SD of log <= 0.14 with the ratio >= 1.38). Expect a lower relay rest rate (3-6 Hz bound; baseline 4.7): report, not fixed.
 
 ## 20 Nov 2026, 03:15: N9 link conditions and the first input swap (table: diag/N9_volleys.txt)
 - Base relay CV over 400 ms 0.37 / 0.30 (seeds 1 / 2; counting 0.05-0.06). One link at a time: (a) reticular -> motor relay x0.25
