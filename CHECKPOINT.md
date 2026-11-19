@@ -1,6 +1,20 @@
-STATUS: CONTINUING phase 2 (review 01:45): N9 calibration (thalamus + motor cortex) in progress; B bench running (7 x 1 thread); heavy lane idle until N9
+STATUS: CONTINUING phase 2: N9 link conditions running (5 x 1 thread) in the volley assembly; B bench finishing; heavy lane idle
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 02:30: N9 calibration reached with thalamus + motor_cortex + basal_ganglia + brainstem + cerebellum
+| assembly (6 s, dt 0.05, seed 1) | relay | L5 | reticular | relay CV 50 ms (count) | CV 400 ms (count) | relay-L5 r | peak |
+| brain (review 01:45) | 4.6 | 6.5 | 14.8 | 1.13 | 0.34 | 0.9 | 4-10 Hz band |
+| thal + motor ctx, generated GPi / deep | 0.44 | 4.1 | 12.9 | 1.00 (0.62) | 0.41 (0.22) | 0.29 | 7 |
+| + basal ganglia | 1.27 | 4.7 | 11.5 | 0.92 (0.36) | 0.29 (0.13) | 0.60 | 22 |
+| + BG + brainstem | 1.67 | 4.7 | 11.9 | 0.93 (0.32) | 0.43 (0.11) | 0.76 | 28 |
+| + BG + brainstem + cerebellum (N9 base) | 6.96 | 8.8 | 16.1 | 0.87 (0.15) | 0.37 (0.05) | 0.87 | 31 |
+| + the same + prefrontal | 6.23 | 8.0 | 17.4 | 0.90 (0.16) | 0.30 (0.06) | 0.79 | 15 |
+The volley statistics (400 ms CV 7x counting, relay-L5 r 0.87) are reproduced once the real pallidum and cerebellum are in; rates
+are about 50% above the brain's. Base = the cerebellum row. Conditions (brain/batches/n9.sh): seed-2 base (scatter), (a) reticular ->
+motor relay x0.25 (A and B), (b) motor L6 -> reticular 0, (c) motor L6 -> motor relay 0, (d) relay -> motor cortex scale 1.0 (x0.5)
+and 0, (e) motor relay -> reticular 0, (f) arousal 1.1 (waking brain: 1.00; 1.35 runs away), (g) l23 -> l5 and l5 -> l5 x0.5,
+(h, added) the same-side callosal loop 0.
 
 ## 20 Nov 2026, 01:55: review 01:45: acetylcholine FAIL final; P1 closed; N9 (which link makes the volleys) started
 - n9_volleys.py: thalamus + motor_cortex, one side (same-side callosal loop included, as the recorded brain on main), GPi and
