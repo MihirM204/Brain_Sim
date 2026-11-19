@@ -1,6 +1,15 @@
-STATUS: CONTINUING phase 2: P3 (deep nuclei -> motor relay x0.5, the link N9 names; 32 trials, 8 threads) running since 03:30; B bench finishing
+STATUS: CONTINUING phase 2 (review 04:00): P3 running (8 threads); N9b (deep-nuclear synchrony, 7 conditions) gated on free cores; B bench on its last condition
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 04:05: review 04:00 applied: N9b started
+- The cerebellum in the assembly: 16 deep-nuclear cells (each relay cell takes k = 4 of them: every deep cell reaches ~30 of the 120
+  relay cells), driven by 48 pontine cells through the mossy collaterals, inhibited by Purkinje cells, each with one 20 Hz noise train.
+- n9_volleys.py: --pathway (k / scale / delay range of a connectome pathway before the build), --stim-rate (NetStim rate by label),
+  per-input synchrony (CV of the population count in 5 ms bins / counting value) and rate, Purkinje added. n9b.py runs base, m1
+  mossy -> deep off, m2 Purkinje -> deep x0.5, m3 mossy -> granule off, m4 deep -> relay k 8 at half weight, m5 deep noise rate x3,
+  m6 deep -> relay delay 2-8 ms; relay kept within 6-8 Hz by rescaling deep -> relay (up to 3 tries, reported); jobs start only when
+  the cores allow (probe = 8). Table appended to N9_volleys.txt. Heavy lane: nothing after P3 unasked.
 
 ## 20 Nov 2026, 03:30: N9 result: the volleys reach the relay mainly through the cerebellar input, by synchrony
 - Base input rates: GPi 56.9 Hz, deep nuclei 25.5, pontine 6.2, reticular 16.1. Poisson deep input at 35 / 50 Hz: relay 3.35 / 7.55 Hz

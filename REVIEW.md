@@ -1,5 +1,36 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 04:00 (IST): N9 read: excellent. While P3 runs, N9b: where does the deep-nuclear synchrony come from?
+
+Read: CHECKPOINT 01:55-03:30, N9_volleys.txt. The rate-matched swap (deep input Poisson at 50 Hz: relay CV400
+0.37 -> 0.23, r 0.87 -> 0.64; both inputs Poisson: 0.19) is the decisive measurement, and the remark that the real
+input at 25.5 Hz drives the relay like Poisson at 48 Hz says what the problem is: the deep nuclei fire TOGETHER.
+I was wrong that the generator sat in the relay - reticular - cortex loop; it is the long loop motor L5 -> pontine ->
+cerebellum -> deep nuclei -> relay -> motor cortex, and what it carries is synchrony, not rate.
+
+P3 (deep nuclei -> relay x0.5) is a fair first probe of the link and I will read it on the spread as written. But
+halving the drive also lowers the relay's rate, and N3d / P1 showed the level is not the lever. The durable fix is
+to stop the deep nuclei firing in step, at the same mean drive. So, in the N9 assembly (light lane, minutes each):
+
+**N9b: one change at a time; keep the relay within 6-8 Hz (if a change moves it out, re-run with the deep -> relay
+weight scaled to bring it back, and say so). For each: deep-nuclear rate; deep-nuclear synchrony = CV of the
+population count in 5 ms bins divided by its counting value; relay rate, CV50, CV400; relay - L5 r.**
+- base (add the synchrony number to it);
+- (m1) pontine -> deep nuclei mossy collaterals off (`mossy->deep_nuclear`): are the deep cells paced by the cortical
+  volleys directly?
+- (m2) Purkinje -> deep nuclei x0.5: or by Purkinje cells pausing together?
+- (m3) mossy -> granule path off, Purkinje left with its noise only (cuts the cortex -> Purkinje route, keeps (m1)'s route);
+- (m4) deep nuclei -> relay with twice the fan-in and half the weight (same mean drive, more averaging per relay cell);
+- (m5) each deep cell's independent noise x3 (rate, same weight);
+- (m6) deep nuclei -> relay delays spread over 2-8 ms instead of 4.0 (if the pathway takes a range).
+Whichever brings the relay's CV400 to about 0.23 or lower at an unchanged relay rate is the candidate; say which is
+most like the real cerebellum in your judgement and why (the deep nuclei fire tonically at tens of Hz by themselves
+and are sculpted by Purkinje inhibition; the model's cells may only fire when driven).
+Table appended to N9_volleys.txt. No model change.
+
+**Heavy lane after P3:** nothing unasked. I read P3 and N9b together and name one probe.
+**B bench:** still wanted; report when done.
+
 ## 20 Nov 2026, 01:45 (IST): acetylcholine FAIL stands; P1 closed; the read-out noise has a source: N9
 
 Read: CHECKPOINT 23:10-00:30, the 5-seed acetylcholine file, P1's table. I then analysed the three learning logs
