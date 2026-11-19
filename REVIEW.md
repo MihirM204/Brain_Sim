@@ -1,5 +1,45 @@
 # Reviews from the strategy chat (newest first)
 
+## 19 Nov 2026, 21:00 (IST): N3e / N3f read: my competition idea was wrong. Stop whole-brain gain probes; N8 = a bench of the motor read-out
+
+Read: CHECKPOINT 20:30, N3_dprime.txt; and I analysed the recorded learned trials (replay/sd_learned, all spikes).
+
+**Closed:** stronger competition does not raise the ratio (1.41, 1.38, 1.42) and adds noise (SD 0.20 -> 0.32; rest
+splits 25% -> 66%; three read-outs against the striatum at 8.0). Six whole-brain probes now say the same thing: no
+single gain moves the ratio by more than 0.1. I stop proposing gains by guess; each costs about three hours.
+
+**What the recording shows (4 trials, response window, rate by position in the population):**
+- motor L5 in sixths: 7.3 8.1 7.0 | 5.3 6.6 5.6 (action 1 trials); 6.9 6.8 6.5 | 10.1 11.6 11.4 (action 2 trial).
+  The split is clean at the midline: the halves are not diluted by the three-column wiring. The losing half stays
+  at its pre-go level (5-7 Hz); the winning half rises by 1.5 to 4.5 Hz. So ratio = 1 + (rise / floor).
+- motor L2/3 splits the same way (12.5 | 9; 12 | 15); relay quarters 6.0 5.3 | 2.5 2.0; GPi thirds 22 / 24 / 68.
+- Noise budget for log(winner / loser): counting noise alone, with 85 L5 cells per half over 400 ms, is SD 0.10;
+  observed 0.18-0.20. So about a quarter of the variance is cell count and the rest is real trial-to-trial variation.
+To clear the line by 2.2 SD the ratio must be about 1.75 at the present spread (a rise of about 4.5 Hz on a 6 Hz
+floor, as in the one action-2 trial), or the spread must come down, or both.
+
+**N8: bench of the motor read-out (motor cortex alone; light: 1-2 threads; run it NOW beside N4, it is not the heavy lane).**
+`brain/diag_scripts/readout_bench.py`: the motor_cortex region at scale 1.0 as its region test builds it, with the relay
+port fed by two groups of 60 spike sources (one per half, wired as connectome lines 44-45 wire the relay halves).
+A "trial" = 600 ms with both groups at the resting relay rate (3 Hz), then 400 ms with the winner group at rate W
+and the other at rate L, the winner side alternating; 64 trials per condition in one run. Output per condition: L5
+rest rate; winner / loser L5 rates; geometric mean ratio; SD of the log; distance to 1.15; rest-window splits.
+0. **Calibration first:** W / L = 5.5 / 1.9 (the brain's medians). The bench must give a ratio of 1.3-1.5 and an SD of
+   0.15-0.25 with an L5 floor of 5-7 Hz. If it does not, say what differs from the brain (floor, ratio or spread)
+   and stop: the bench is then missing an input, and listing which one is the result.
+1. Transfer curve (defaults otherwise): W / L = 5.5 / 1.1 (N3b's relay), 8 / 2, 12 / 2, 12 / 1, 20 / 2.
+2. One factor at a time at W / L = 5.5 / 1.9: `g_compete` 0, 1, (2), 4; relay -> cortex scale 1, (2), 4, 8;
+   L5 cell count x2 and x4 (if a size option exists for one population; if not, skip and say so);
+   background (generated) cortical drive to L5 x0.7 and x0.5 (a lower floor).
+3. Whatever reaches distance >= 2.2 in the bench: list it with its L5 rest rate and rest splits.
+Minutes per condition. No model change; a diag script only. Table to `brain/results/diag/N8_bench.txt`.
+The bench chooses what the NEXT whole-brain probe is; it proves nothing by itself (benches have misled this
+project before), so its winner still has to pass the 32-trial probe in the brain.
+
+**Order:** N4 (running) -> acetylcholine seeds 4-5 -> heavy lane idle until I read N8 (do not start further N3
+probes unasked). N8 and the R0 scorecard run beside them. Three-thread vs ten-thread seconds per trial: N3e/f gave
+it; write the number in CHECKPOINT.md.
+
 ## 19 Nov 2026, 18:10 (IST): powered verdicts read. Sleep PASS stands. Acetylcholine: two more seeds before it stands
 
 Read: brain_acetylcholine_powered.txt, brain_sleep_powered.txt (the 10 s files), CHECKPOINT 17:45.

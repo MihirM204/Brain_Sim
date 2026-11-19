@@ -1,6 +1,17 @@
-STATUS: CONTINUING phase 2: N4 running since 20:27; then acetylcholine powered seeds 4-5 (queued). N3e / N3f: no candidate (report)
+STATUS: CONTINUING phase 2 (review 21:00): N4 running; N8 calibration (bench of the motor read-out, 2 threads) running beside it; ACh seeds 4-5 queued after N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 21:05: review 21:00: no more whole-brain gain probes; N8 bench started
+- readout_bench.py (motor_cortex region alone; two groups of 60 relay sources wired half to half at the connectome scale 2.0;
+  its own generated thalamic trains silenced; generated cortical background as the region test has it). Smoke (8 trials,
+  W / L 5.5 / 1.9): ratio 1.19, SD 0.12, L5 floor 4.5 Hz (5.4 min with N4 sharing the cores). Calibration with 32 trials
+  running; 64 trials per condition would take ~40 min each, so the conditions use 32 (the brain probes' n).
+- Seconds per trial, 3 vs 10 threads (from runs already made): full one-sided brain, learned weights, dt 0.05: N3e / N3f / base
+  at 3 threads each, three side by side: 32 trials in ~165 min each -> ~310 s per trial per run (3 runs at once: ~103 s per
+  trial of throughput); N3a / N3b at 5 threads, two side by side: ~100 min / 32 -> ~190 s per trial each; S-D seed runs at
+  10 threads alone: ~110 s per trial (sd_full_tc2: 77 trials 05:02-07:18 -> ~106 s). So three side by side at 3 threads give
+  ~103 s of throughput per trial against ~106 s at 10 threads alone: about the same.
 
 ## 19 Nov 2026, 20:30: N3e / N3f (motor cortex g_compete; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 3 threads each)
 | g_compete | geo-mean ratio | SD log | distance | under 1.15 | rest-window splits | motor follows | wrong (striatal / read-out) | rest L5 / relay / GPi / D1 / D2 | range |
