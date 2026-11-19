@@ -1,6 +1,23 @@
-STATUS: CONTINUING phase 2 (review 04:00): P3 running (8 threads); N9b (deep-nuclear synchrony, 7 conditions) gated on free cores; B bench on its last condition
+STATUS: CONTINUING phase 2: P3 running (8 threads); N9b running (gated); B bench DONE (diag/B_bench.txt)
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 04:25: B bench done (diag/B_bench.txt; floor tuned to 4.5 +- 0.3 Hz where reachable, 32 trials)
+| cond | floor | ratio | SD | dist | rest splits | E / I rest (uS*Hz) | I/E |
+| B0 default | 4.47 | 1.24 | 0.12 | 0.59 | 28% | 0.59 / 2.48 | 4.2 |
+| B1 basket x0.5 | 4.44 | 1.34 | 0.09 | 1.73 | 9% | 0.41 / 1.51 | 3.7 |
+| B2 L5 leak x0.33 | 6.54 (not reached) | 1.18 | 0.07 | 0.39 | 9% | 0.12 / 2.54 | 20.8 |
+| B3 B1+B2 | 7.45 (not reached) | 1.18 | 0.06 | 0.38 | 0% | 0.13 / 1.59 | 11.9 |
+| B4 relay -> cortex 4 | 4.58 | 1.68 | 0.13 | 2.83 | 16% | 0.50 / 2.64 | 5.3 |
+| B5 W/L 12/2 | 4.41 | 1.64 | 0.13 | 2.75 | 16% | 0.59 / 2.47 | 4.2 |
+| B5 W/L 20/2 | 4.42 | 2.19 | 0.12 | 5.21 | 28% | 0.59 / 2.47 | 4.2 |
+- Shunt / leak hypothesis (ratio >= 1.5 in B2 or B3 would support it): NOT supported in the bench, but not cleanly tested: with a third
+  of the leak, L5 fires at 6.5-7.5 Hz with almost no background (bg 0.02: the cells fire by themselves), so the floor cannot be
+  matched; at that floor the ratio is 1.18. Halving basket inhibition at a matched floor raises the ratio a little (1.24 -> 1.34).
+- Relay contrast is the lever in the bench: doubling the relay -> cortex weight (1.68) or a relay message of 12 / 2 (1.64) clears 1.6;
+  the default cortex needs about twice the relay contrast it gets in the brain (5.5 / 1.9) to reach the 2.2 SD line at the bench's
+  spread (0.12-0.13, the counting floor: the bench has no volleys).
+- N9b so far: base deep sync 2.52 (pontine 2.98); m6 (delays 2-8 ms) relay 5.57 -> CV400 0.24, being re-run at f 1.105 for the rate.
 
 ## 20 Nov 2026, 04:05: review 04:00 applied: N9b started
 - The cerebellum in the assembly: 16 deep-nuclear cells (each relay cell takes k = 4 of them: every deep cell reaches ~30 of the 120
