@@ -1,6 +1,19 @@
-STATUS: CONTINUING phase 2: N9 link conditions running (5 x 1 thread) in the volley assembly; B bench finishing; heavy lane idle
+STATUS: CONTINUING phase 2: N9 matched-rate input swaps running (4 x 1 thread); B bench finishing; heavy lane idle
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 03:15: N9 link conditions and the first input swap (table: diag/N9_volleys.txt)
+- Base relay CV over 400 ms 0.37 / 0.30 (seeds 1 / 2; counting 0.05-0.06). One link at a time: (a) reticular -> motor relay x0.25
+  0.36; (b) L6 -> reticular 0 0.46; (c) L6 -> relay 0 0.52; (d) relay -> motor cortex x0.5 0.26, 0 0.24 (the relay keeps its
+  volleys, CV50 0.99, and the relay-L5 r goes 0.87 -> -0.02); (e) relay -> reticular 0 0.27; (f) arousal 1.1 0.33; (g) L5 recurrence
+  x0.5 0.43; (h) same-side callosal 0 0.29. None brings it near counting: the generator is not in the relay - reticular - motor
+  cortex loop; the volleys reach the relay through its inputs (they appeared in the calibration only with the real pallidum and
+  cerebellum).
+- Input swap (real pathway 0, Poisson trains at the brain rate in its place): GPi -> Poisson: relay 4.4 Hz, CV400 0.34 (count 0.07):
+  NOT the pallidum. Deep nuclei -> Poisson 24.4 Hz: relay 1.5, 0.27 (0.12), r 0.73; both: 0.7, 0.24 (0.17). Inputs in the base: GPi
+  CV400 0.08, r with relay -0.06; deep nuclei 0.11, r 0.47; pontine 0.17, r 0.58. The cerebellar path (motor L5 -> pontine -> mossy ->
+  deep nuclei -> relay) is the candidate, but the swap at 24.4 Hz cut the relay rate 7.0 -> 1.5: rerunning with the input rates
+  printed and the Poisson deep input at 35 and 50 Hz to match the rate before judging.
 
 ## 20 Nov 2026, 02:30: N9 calibration reached with thalamus + motor_cortex + basal_ganglia + brainstem + cerebellum
 | assembly (6 s, dt 0.05, seed 1) | relay | L5 | reticular | relay CV 50 ms (count) | CV 400 ms (count) | relay-L5 r | peak |

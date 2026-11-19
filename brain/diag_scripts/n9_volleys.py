@@ -114,5 +114,6 @@ for key, (side, mod_, pop_) in {"gpi": ("L", "basal_ganglia", "gpi"), "deep": ("
         continue
     x50, x400 = trace(rg.pops[pop_], 50.0), trace(rg.pops[pop_], 400.0)
     out[f"{key}_cv400"] = cv(x400)
+    out[f"{key}_rate"] = float(np.mean(rg.pops[pop_].rates(t0, t1)))
     out[f"{key}_r_relay"] = float(np.corrcoef(x50, r50)[0, 1])
 print("N9 " + json.dumps(out), flush=True)
