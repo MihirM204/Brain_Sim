@@ -69,6 +69,8 @@ ap.add_argument("--bias", type=float, default=0.0,
                      "how large a channel bias the striatal race needs before it follows it")
 ap.add_argument("--relay-drive", action="store_true", help="N3 readout (review 18 Nov 23:25): per motor relay half and per "
                 "motor L5 half (winner / other): rate, burst fraction, drive by source, acted vs no-action trials")
+ap.add_argument("--cb-relay", type=float, default=None, help="N3d probe: scale of the cerebellar deep nuclei -> motor relay "
+                "pathway (model 1.0)")
 ap.add_argument("--d1gpi", type=float, default=None, help="N3b probe: factor on the D1 -> GPi (direct pathway) weights")
 ap.add_argument("--brain-seed", type=int, default=None, help="seed of the brain's build (wiring); default config.json's "
                 "(--seed only sets the task). Use the learning run's --seed with --load-ckpt")
@@ -89,6 +91,10 @@ if a.go_scale is not None:
     bgm.TS_SCALE = a.go_scale
 print(f"model: parallel loops {bgm.PARALLEL_LOOPS}, go cue x{bgm.TS_SCALE}, cortex->MSN x{bgm.CTX_MSN_SCALE}, "
       f"LAT_W {bgm.LAT_W}", flush=True)
+if a.cb_relay is not None:
+    connectome.PATHWAYS = [p._replace(scale=p.scale * a.cb_relay) if (p.src_pop == "deep_nuclear" and p.dst_port == "cerebellar_motor")
+                           else p for p in connectome.PATHWAYS]
+    print(f"cerebellar deep nuclei -> motor relay scale x{a.cb_relay} (probe option; model unchanged)", flush=True)
 if a.tc is not None:
     connectome.PATHWAYS = [p._replace(scale=a.tc) if (p.src_pop == "motor_relay" and p.dst_region == "motor_cortex") else p
                            for p in connectome.PATHWAYS]
@@ -462,3 +468,15 @@ if a.relay_drive:
                 if max(abs(v[0]), abs(v[1])) < 1e-4:
                     continue
                 print(f"      {lb:<62} {v[0]:+8.3f} / {v[1]:+8.3f}")
+
+
+# ---- rest rates and ranges (review 19 Nov 2026, 05:45: every read-out probe reports them)
+_rw = [(tr.t0 - 300.0, tr.t0) for tr in task.trials]
+_mr = lambda pop, idx=None: float(np.mean([(np.asarray(pop.rates(*w_)) if idx is None else np.asarray(pop.rates(*w_))[idx]).mean()
+                                           for w_ in _rw]))
+_act = lambda nm: np.concatenate([np.asarray(bg.channels[c][nm]) for c in (0, 2)])
+print("rest (300 ms before each stimulus): motor L5 {:.2f}, motor relay {:.2f}, GPi (action channels) {:.2f}, "
+      "D1 {:.2f}, D2 {:.2f} Hz".format(_mr(b.region("L", "motor_cortex").pops["l5"]), _mr(b.region("L", "thalamus").pops["motor_relay"]),
+                                     _mr(bg.pops["gpi"], _act("gpi")), _mr(d1, _act("msn_d1")), _mr(d2, _act("msn_d2"))))
+_hok, _hl = b.health_lines(500.0, task.tstop)
+print("populations out of range: " + (", ".join(ln.split()[1] for ln in _hl if ln.strip().startswith("OUT")) or "none"))
