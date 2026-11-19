@@ -90,3 +90,40 @@ out = dict(name=a.name, W=a.w, L=a.l, compete=a.compete if a.compete is not None
            under=float(np.mean(np.array(lr) < math.log(1.15))), rest_splits=splits / a.trials,
            dt=CONFIG["simulation"]["dt"])
 print("N8 " + json.dumps(out), flush=True)
+
+# drive onto the L5 halves by source in the response window (uS*Hz per cell, inhibitory negative), winner / loser: the same
+# readout as probe_decision --relay-drive, so the bench's inputs can be set beside the brain's (N3 tables)
+src_rates = {}
+acc = {}
+for label, lst in r.ncs.items():
+    meta = r.nc_meta.get(label)
+    if not meta or len(meta) != len(lst):
+        continue
+    for k in range(a.trials):
+        t0 = T_SETTLE + k * T_TRIAL
+        w_half = set(mh[win_side[k]].tolist())
+        for nc_, m in zip(lst, meta):
+            if m[2] is not l5:
+                continue
+            pp = m[0]
+            key = (id(pp), k)
+            if key not in src_rates:
+                src_rates[key] = np.asarray(pp.rates(t0 + T_REST, t0 + T_TRIAL)) if hasattr(pp, "rates") else None
+            rr_ = src_rates[key]
+            if rr_ is None:
+                continue
+            sign = -1.0 if getattr(pp, "kind", "E") == "I" else 1.0
+            v = nc_.weight[0] * rr_[m[1]] * sign
+            a_ = acc.setdefault(label, np.zeros(2))
+            a_[0 if m[3] in w_half else 1] += v
+n_half = np.array([len(mh[0]), len(mh[1])]) * a.trials
+print("drive onto the L5 halves, response window (winner / loser, uS*Hz per cell; generated sources not counted):")
+for label, v in sorted(acc.items()):
+    v = v / n_half
+    if max(abs(v)) > 1e-4:
+        print(f"  {label:<55} {v[0]:+8.3f} / {v[1]:+8.3f}")
+rr23 = r.pops["l23"]
+h23 = np.array_split(np.arange(rr23.n), 2)
+w23 = np.mean([np.asarray(rr23.rates(T_SETTLE + k * T_TRIAL + T_REST, T_SETTLE + (k + 1) * T_TRIAL))[h23[win_side[k]]].mean() for k in range(a.trials)])
+o23 = np.mean([np.asarray(rr23.rates(T_SETTLE + k * T_TRIAL + T_REST, T_SETTLE + (k + 1) * T_TRIAL))[h23[1 - win_side[k]]].mean() for k in range(a.trials)])
+print(f"L2/3 winner / loser half {w23:.2f} / {o23:.2f} Hz; basket {r.pops['basket'].rates(T_SETTLE, tstop).mean():.2f} Hz")

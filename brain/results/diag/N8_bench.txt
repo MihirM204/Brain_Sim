@@ -1,0 +1,23 @@
+N8 bench of the motor read-out (readout_bench.py; review 19 Nov 2026, 21:00), dt 0.05, scale 1.0, motor_cortex alone.
+Calibration, W / L = 5.5 / 1.9 (the brain's relay medians), rest relay 3 Hz:
+  32 trials: L5 floor 4.47 Hz, winner / loser 5.08 / 4.11, ratio 1.24, SD of log 0.12, distance 0.59 SD, rest splits 28%.
+  16 trials (with the drive table): floor 4.54, 5.17 / 4.17, ratio 1.24, SD 0.09, distance 0.83 SD; L2/3 11.8 / 9.2 Hz.
+Brain targets: ratio 1.3-1.5, SD 0.15-0.25, floor 5-7 Hz. ALL THREE DIFFER: the bench is missing inputs; stopped (no conditions run).
+Drive onto the L5 halves, response window, winner / loser, uS*Hz per cell:
+  source                        brain (N3a, acted)     bench
+  relay                         +0.145 / +0.051        (generated sources: not counted)
+  L2/3 -> L5                    +0.112 / +0.093        +0.108 / +0.091
+  prefrontal feedforward        +0.032 / +0.032        absent (generated feedforward + feedback at 5 Hz instead)
+  basket -> L5 (own channel)    -1.345 / -1.586        -1.099 / -1.207
+  basket -> pyramids            -1.26 / -1.26          -0.95 / -0.95
+  Martinotti -> tufts           -0.32 / -0.32          -0.13 / -0.13
+What the bench lacks, by the three numbers:
+  spread (0.09-0.12 vs 0.18-0.20): the trial-to-trial variation of the relay message (the bench gives the same W / L every trial;
+    the brain's relay halves vary from trial to trial, e.g. winner 1-8 Hz), and the brain's correlated (volley) input;
+  floor (4.5 vs 6-7): the brain's real cortical inputs to motor cortex (prefrontal L2/3 feedforward, the same-side callosal loop of
+    the one-sided brain) are replaced by generated Poisson trains, and the bench feeds an apical feedback input motor cortex does not
+    get in the brain; inhibition is about 20-25% (basket) and 60% (Martinotti) weaker than in the brain;
+  ratio (1.24 vs 1.42): the loser half's extra inhibition is half the brain's (-0.11 vs -0.24 own-channel basket difference), and
+    open loop the bench has no within-trial feedback (motor L5 -> striatum -> GPi -> relay).
+A faithful bench would replay the brain's recorded relay and prefrontal spike trains per trial (the replay mode of the striatal
+bench, applied to motor cortex), not generated trains.

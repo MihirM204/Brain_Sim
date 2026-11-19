@@ -1,6 +1,16 @@
-STATUS: CONTINUING phase 2 (review 21:00): N4 running; N8 calibration (bench of the motor read-out, 2 threads) running beside it; ACh seeds 4-5 queued after N4
+STATUS: CONTINUING phase 2: N4 running; ACh seeds 4-5 queued after it; N8 stopped at calibration (report: diag/N8_bench.txt)
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 21:30: N8 calibration fails on all three numbers -> stopped, per review 21:00
+- Bench: ratio 1.24 (brain 1.3-1.5), SD of log 0.09-0.12 (brain 0.15-0.25), L5 floor 4.5 Hz (brain 5-7). Drive table beside the
+  brain's (diag/N8_bench.txt): L2/3 -> L5 matches (+0.108 / +0.091 vs +0.112 / +0.093); basket inhibition 20-25% weaker, Martinotti
+  60% weaker; the loser's extra own-channel inhibition half the brain's (-0.11 vs -0.24).
+- Missing inputs: (1) the trial-to-trial variation of the relay message and the correlated (volley) input -> spread; (2) the real
+  cortical inputs (prefrontal feedforward, the same-side callosal loop) replaced by generated Poisson, plus an apical feedback input
+  motor cortex lacks in the brain -> floor; (3) open loop: no motor L5 -> striatum -> GPi -> relay feedback within the trial -> ratio.
+  A faithful bench would replay the brain's recorded relay and prefrontal trains per trial (the striatal replay mode, for motor cortex).
+- No conditions were run. The bench script is kept (with a drive table) for a replay version if wanted.
 
 ## 19 Nov 2026, 21:05: review 21:00: no more whole-brain gain probes; N8 bench started
 - readout_bench.py (motor_cortex region alone; two groups of 60 relay sources wired half to half at the connectome scale 2.0;
