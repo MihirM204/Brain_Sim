@@ -118,6 +118,48 @@ def _theta_ratio(b, side, t0, t1):
     return _theta(hp.pops["ca1"], t0, t1)
 
 
+_last_values = {}      # the numbers of the last acetylcholine / sleep run (for the powered tests)
+
+POWERED_SEEDS = (1, 2, 3)   # review 19 Nov 2026, 12:30: scatter SD of the log ratio 0.25 per 2 s half; 3 seeds x 5 s halves
+POWERED_MS = float(os.environ.get("BRAIN_POWERED_MS", 10000.0))   # (env: short smoke runs only)
+                            # give a standard error <= 10% (seeds x half / 2 s = 7.5 >= 6.9)
+
+
+def powered(name, make_seeded, out_dir):
+    """The re-powered acetylcholine / sleep test (review 19 Nov 2026, 12:30): brain seeds 1-3, 10 s runs with the
+    stimulus from 5 s, the unchanged analysis on each half; verdict from the means over seeds, thresholds unchanged.
+    The single-seed tests stay as quick checks, no longer verdicts."""
+    rows = []
+    for sd in POWERED_SEEDS:
+        fn = t_acetylcholine if name == "acetylcholine" else t_sleep
+        fn(lambda **kw: make_seeded(sd, **kw), tstop=POWERED_MS)
+        rows.append(dict(seed=sd, **_last_values))
+        print(f"  seed {sd}: " + ", ".join(f"{k} {v:.3f}" for k, v in _last_values.items()), flush=True)
+    mean = {k: float(np.mean([r[k] for r in rows])) for k in rows[0] if k != "seed"}
+    if name == "acetylcholine":
+        lr = [np.log(r["theta_b"] / r["theta_a"]) for r in rows]
+        ok = all(r["level"] > 1.3 for r in rows) and mean["theta_b"] / mean["theta_a"] >= 1.3 and mean["cx_b"] >= mean["cx_a"]
+        verdict = (f"levels {', '.join(f'{r['level']:.2f}' for r in rows)}; mean CA1 theta ratio {mean['theta_a']:.2f} -> "
+                   f"{mean['theta_b']:.2f} (x{mean['theta_b'] / mean['theta_a']:.2f}, needs >= 1.3); mean cortex L2/3 "
+                   f"{mean['cx_a']:.2f} -> {mean['cx_b']:.2f} Hz")
+    else:
+        lr = [np.log(r["sp_b"] / r["sp_a"]) for r in rows]
+        ok = (all(r["level"] < 0.5 for r in rows) and (mean["sp_b"] >= 1.5 * mean["sp_a"] or mean["sync_b"] >= 1.2 * mean["sync_a"])
+              and mean["bf_b"] > mean["bf_a"])
+        flag = [r["seed"] for r in rows if r["level"] > 0.06]
+        verdict = (f"levels {', '.join(f'{r['level']:.2f}' for r in rows)}{' (above 0.06 on seed ' + str(flag) + ')' if flag else ''}; "
+                   f"mean relay spindle-band power {mean['sp_a']:.2f} -> {mean['sp_b']:.2f} (x{mean['sp_b'] / mean['sp_a']:.2f}, "
+                   f"needs >= 1.5) or synchrony {mean['sync_a']:.2f} -> {mean['sync_b']:.2f} (x{mean['sync_b'] / mean['sync_a']:.2f}, "
+                   f"needs >= 1.2); mean relay bursts {mean['bf_a']:.2f} -> {mean['bf_b']:.2f}")
+    se = float(np.std(lr, ddof=1) / np.sqrt(len(lr)))
+    text = (f"{name} (powered: seeds {POWERED_SEEDS}, {POWERED_MS / 1000:.0f} s, stimulus from {POWERED_MS / 2000:.0f} s): "
+            f"{'PASS' if ok else 'FAIL'}\n  {verdict}\n  standard error of the log ratio across seeds {se:.3f}\n"
+            + "\n".join("  seed {}: ".format(r["seed"]) + ", ".join(f"{k} {v:.3f}" for k, v in r.items() if k != "seed") for r in rows))
+    print(text, flush=True)
+    open(os.path.join(out_dir, f"brain_{name}_powered.txt"), "w").write(text + "\n")
+    return ok
+
+
 def t_acetylcholine(make, tstop=4000):
     """Raise the acetylcholine group's firing by current injection for the second half."""
     b = make(tstop=tstop)
@@ -140,6 +182,7 @@ def t_acetylcholine(make, tstop=4000):
     cx_a = np.mean([p.rates(t0a, t1a).mean() for p in cx])
     cx_b = np.mean([p.rates(t0b, t1b).mean() for p in cx])
     ok = lvl > 1.3 and th_b > th_a * 1.3 and cx_b >= cx_a
+    _last_values.clear(); _last_values.update(level=lvl, theta_a=th_a, theta_b=th_b, cx_a=cx_a, cx_b=cx_b)
     ca1 = b.region("L", "hippocampus").pops["ca1"]
     return Result(ok, f"acetylcholine level {lvl:.2f} in the second half; CA1 theta ratio {th_a:.1f} -> {th_b:.1f}; cortex L2/3 {cx_a:.1f} -> {cx_b:.1f} Hz",
                   [_level(bs.mods["acetylcholine"], "acetylcholine"), _rate(ca1, 500, tstop, "L CA1", 10), _raster(ca1, 500, tstop, "L CA1")])
@@ -183,6 +226,7 @@ def t_sleep(make, tstop=4000):
     bf_a = np.mean([_burst_fraction(p, t0a, t1a) for p in rel])
     bf_b = np.mean([_burst_fraction(p, t0b, t1b) for p in rel])
     ok = lv < 0.5 and (sync_b > sync_a * 1.2 or sp_b > sp_a * 1.5) and bf_b > bf_a
+    _last_values.clear(); _last_values.update(level=lv, sync_a=sync_a, sync_b=sync_b, sp_a=sp_a, sp_b=sp_b, bf_a=bf_a, bf_b=bf_b)
     return Result(ok, f"noradrenaline+acetylcholine level {lv:.2f} in the second half; cortex synchrony {sync_a:.2f} -> {sync_b:.2f}; "
                       f"relay spindle-band power {sp_a:.2f} -> {sp_b:.2f}, relay burst fraction {bf_a:.2f} -> {bf_b:.2f}",
                   [_level(bs.mods["noradrenaline"], "noradrenaline"), _rate(cx[0], 500, tstop, "L sensory L2/3", 10),
@@ -223,6 +267,8 @@ def main():
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--no-figure", action="store_true")
     # N6a (review 19 Nov 2026, 03:05): put ONE setting back at HEAD, as a run option (model defaults untouched)
+    ap.add_argument("--powered", action="store_true", help="acetylcholine / sleep: the re-powered test (seeds 1-3, 10 s, "
+                    "verdict from the means; review 19 Nov 2026, 12:30)")
     ap.add_argument("--seed", type=int, default=None, help="the brain's build seed (default config.json's); N7 seed scatter")
     ap.add_argument("--parallel-loops", choices=["on", "off"], default=None, help="basal_ganglia.PARALLEL_LOOPS")
     ap.add_argument("--lat-w", type=float, default=None, help="basal_ganglia.LAT_W (D1 -> D1 between channels)")
@@ -259,6 +305,11 @@ def main():
     def make(**kw):
         return Brain(threads=a.threads, seed=a.seed, **kw)
 
+    if a.powered:
+        if a.test not in ("acetylcholine", "sleep"):
+            raise SystemExit("--powered applies to --test acetylcholine or sleep")
+        ok = powered(a.test, lambda sd, **kw: Brain(threads=a.threads, seed=sd, **kw), os.path.join(HERE, "results"))
+        sys.exit(0 if ok else 1)
     names = ["stability", "acetylcholine", "sleep", "parkinson"] if a.test == "all" else [a.test]
     any_fail = False
     for name in names:
