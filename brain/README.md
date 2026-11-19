@@ -63,7 +63,7 @@ and sleep fail); stage 5 passes on 2 of 3 seeds (seed 3 fails by one trial in ea
 | 4 brain | stability (10 s, both sides) | PASS | 0.025 | every population in range |
 | 4 brain | regional signatures | PASS | 0.025 | |
 | 4 brain | Parkinson | PASS | 0.025 | dopamine 0.00, D2 3.7 -> 37.9 Hz, GPi 52 -> 80, motor relay 4.4 -> 3.8 |
-| 4 brain | acetylcholine (single seed; see re-powered below: provisional) | FAIL | 0.05 | stimulus re-calibrated (0.12 nA, level 1.35 = verified level); CA1 theta 4.5 -> 4.3 (needs x1.3); open item |
+| 4 brain | acetylcholine (single seed; re-powered over 5 seeds below: FAIL) | FAIL | 0.05 | stimulus re-calibrated (0.12 nA, level 1.35 = verified level); CA1 theta 4.5 -> 4.3 (needs x1.3); open item |
 | 4 brain | sleep (single seed; see re-powered below: PASS) | FAIL | 0.05 | stimulus re-calibrated (-0.20 nA, level 0.04); spindle-band power x1.47 (needs x1.5); open item |
 | 5 behaviour | S-D seed 1 (full one-sided brain, naive) | PASS at trial 77 | 0.05 | 80-trial criterion: 31 of 41-77 correct vs 30 of 1-40; weight test PASS; dopamine 4.5 Hz |
 | 5 behaviour | learned brain, 16 trials, dt 0.025 | holds, weaker | 0.025 | 12 of 16 correct (acted 13: 12 correct, 1 wrong; no action 3); at dt 0.05 the same weights gave 16 of 16. The probe's own gate lines are out at 0.025 (no action 19% against < 15%; resting D1 2.88 Hz against < 2) |
@@ -78,7 +78,7 @@ stimulus from 5 s (scatter at 2 s halves: SD of the log ratio 0.25, so 3 x 5 s g
 means over seeds. The single-seed tests stay runnable as quick checks, not verdicts (`run_brain --test X --powered`).
 | test (powered, dt 0.05, HEAD) | per seed | mean | verdict | SE of log ratio |
 |---|---|---|---|---|
-| acetylcholine: CA1 theta ratio up >= 1.3x, level > 1.3, cortex not lower | x1.11, x1.21, x1.62; levels 1.35-1.38 | 11.07 -> 14.44 (x1.30); cortex 9.38 -> 10.34 Hz | provisional: x1.30 on three seeds, precision not yet reached (brain seeds 4 and 5 to run; the verdict will be the mean over seeds 1-5, threshold unchanged) | 0.114 (above the 0.095 aimed for) |
+| acetylcholine: CA1 theta ratio up >= 1.3x, level > 1.3, cortex not lower | x1.11, x1.21, x1.62, x0.73, x1.43; levels 1.35-1.38 | 11.51 -> 13.85 (x1.20); cortex 9.32 -> 10.39 Hz | FAIL over seeds 1-5 (SE of the log ratio 0.136; seed 4 lowers theta). The three-seed x1.30 was at the line by chance; the effect of acetylcholine on CA1 theta is real in 4 of 5 seeds but about x1.2 on average, under the threshold, which is unchanged. Stays an open item |
 | sleep: spindle power >= 1.5x or synchrony >= 1.2x, bursts up, level < 0.5 | x1.67, x2.07, x1.61; levels 0.057, 0.055, 0.064 | 1.27 -> 2.23 (x1.76); bursts 0.01 -> 0.54 | PASS | 0.078 |
 (The theta ratio's scale depends on the window length: 11-17 in 5 s halves against 4-6 in 2 s halves; the test compares
 the two halves of the same run.)

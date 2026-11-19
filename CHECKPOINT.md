@@ -1,6 +1,13 @@
-STATUS: CONTINUING phase 2 (review 23:00): ACh seeds 4-5 running; then P1 (8 threads; P2 if 1.2 < distance < 2.2) and the B bench (2 x 1 thread) side by side
+STATUS: CONTINUING phase 2: P1 (8 threads) and the B bench (2 x 1 thread) running since 23:15; acetylcholine powered over 5 seeds: FAIL
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 23:15: acetylcholine powered, seeds 4-5 -> verdict over seeds 1-5: FAIL
+- Seeds 4 / 5 (dt 0.05, 10 s, +0.12 nA from 5 s): levels 1.37 / 1.36; CA1 theta ratio 12.86 -> 9.41 (x0.73) / 11.52 -> 16.49 (x1.43).
+- Over seeds 1-5: mean theta ratio 11.51 -> 13.85, x1.20 (needs >= 1.3); levels 1.35-1.38 (all > 1.3); cortex 9.32 -> 10.39 Hz
+  (not lower); per seed x1.11 / 1.21 / 1.62 / 0.73 / 1.43; SE of the log ratio 0.136. FAIL, threshold unchanged; README updated
+  (stage 4 stays 3 of 5 with sleep's powered PASS counted as in the Version 1 note).
+- P1 and B started 23:15 (the queue's process check matched its own command line; started by hand).
 
 ## 19 Nov 2026, 23:10: review 23:00 applied (N4 accepted, not merged; P1 and B prepared)
 - probe_decision --gpi-relay (scale on GPi -> motor relay, both halves). brain/batches/p1.sh: P1 = --gpi-relay 2 --cb-relay 2, the
