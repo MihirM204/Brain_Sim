@@ -1,6 +1,18 @@
-STATUS: CONTINUING phase 2: N4 running; ACh seeds 4-5 queued after it; N8 stopped at calibration (report: diag/N8_bench.txt)
+STATUS: CONTINUING phase 2: acetylcholine powered seeds 4-5 running since 22:28 (~50 min); then heavy lane idle until the review of N8 / N4
 
 # Checkpoint log (newest first)
+
+## 19 Nov 2026, 22:30: N4 (branch fix-onesided, e384a7a + scripts): the one-sided brain without the same-side callosal loop
+- Count (one-sided brain as run_task builds it, seed 1): callosal NetCons 6600 on main -> 0 on the branch.
+- One-sided rates over 3 s (500-3000 ms, background input, no learning; dt 0.05), main -> branch, populations moving > 10% (7 of 48):
+  striatal FS 0.25 -> 0.49 Hz (+96%), association Martinotti 6.46 -> 7.78 (+21%), D2 3.32 -> 3.87 (+16%), D1 3.55 -> 4.12 (+16%),
+  cerebellar basket 8.50 -> 9.79 (+15%), motor relay 4.62 -> 5.27 (+14%), mediodorsal relay 2.50 -> 2.80 (+12%). The striatal rest
+  rates rise (the gate wants rest D1 < 2 Hz: this will matter for the fresh seeds).
+- sensory_cortex region test (dt 0.025): PASS.
+- Powered corpus callosum (3 seeds x 10 s, dt 0.05, sensory g_callosal 8): PASS: with 0.090 / 0.097 / 0.079 (mean 0.088), without
+  -0.004 / 0.014 / -0.011 (mean -0.000); difference +0.089, SE 0.003 (27 SE; needs 3); every population in range.
+- run_brain --test stability (two-sided, dt 0.05): PASS (10 s, every population in range); signatures PASS.
+- Not merged (merges with the read-out fix, before the three fresh seeds).
 
 ## 19 Nov 2026, 21:30: N8 calibration fails on all three numbers -> stopped, per review 21:00
 - Bench: ratio 1.24 (brain 1.3-1.5), SD of log 0.09-0.12 (brain 0.15-0.25), L5 floor 4.5 Hz (brain 5-7). Drive table beside the
