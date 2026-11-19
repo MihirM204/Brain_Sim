@@ -69,6 +69,7 @@ ap.add_argument("--bias", type=float, default=0.0,
                      "how large a channel bias the striatal race needs before it follows it")
 ap.add_argument("--relay-drive", action="store_true", help="N3 readout (review 18 Nov 23:25): per motor relay half and per "
                 "motor L5 half (winner / other): rate, burst fraction, drive by source, acted vs no-action trials")
+ap.add_argument("--compete", type=float, default=None, help="N3e / N3f probe: motor cortex g_compete (model 2.0)")
 ap.add_argument("--cb-relay", type=float, default=None, help="N3d probe: scale of the cerebellar deep nuclei -> motor relay "
                 "pathway (model 1.0)")
 ap.add_argument("--d1gpi", type=float, default=None, help="N3b probe: factor on the D1 -> GPi (direct pathway) weights")
@@ -118,6 +119,9 @@ if a.sens_cols:     # each sensory pathway -> two, from column A (t0) and column
             new.append(p)
     connectome.PATHWAYS = new
 opts = {"basal_ganglia": {"lateral": a.lateral}}
+if a.compete is not None:
+    opts["motor_cortex"] = {"g_compete": a.compete}
+    print(f"motor cortex g_compete {a.compete} (probe option; model 2.0)", flush=True)
 if a.fs_w is not None:
     opts["basal_ganglia"]["fs_cortex_w"] = a.fs_w
 if a.d2_w is not None:
@@ -480,3 +484,25 @@ print("rest (300 ms before each stimulus): motor L5 {:.2f}, motor relay {:.2f}, 
                                      _mr(bg.pops["gpi"], _act("gpi")), _mr(d1, _act("msn_d1")), _mr(d2, _act("msn_d2"))))
 _hok, _hl = b.health_lines(500.0, task.tstop)
 print("populations out of range: " + (", ".join(ln.split()[1] for ln in _hl if ln.strip().startswith("OUT")) or "none"))
+
+
+# ---- N3e / N3f additions (review 19 Nov 2026, 15:05): splits at rest; wrong actions by cause
+_l5 = b.region("L", "motor_cortex").pops["l5"]
+_mh = np.array_split(np.arange(_l5.n), 2)
+_splits = 0
+for tr in task.trials:
+    r_ = np.asarray(_l5.rates(tr.t0 - 400.0, tr.t0))
+    x0, x1 = r_[_mh[0]].mean(), r_[_mh[1]].mean()
+    _splits += max(x0, x1) >= 1.15 * max(min(x0, x1), 1e-3)
+print(f"rest windows (400 ms before each stimulus) in which one motor L5 half exceeds the other by 1.15: "
+      f"{_splits}/{len(task.trials)} ({100.0 * _splits / len(task.trials):.0f}%)")
+_ws, _wr = 0, 0
+for tr in task.trials:
+    if tr.action and tr.action != tr.correct:
+        d10, d12, _, _, _, _ = task.choice_trace(b, tr)
+        if (1 if d10 >= d12 else 2) != tr.correct:
+            _ws += 1          # the striatal winner itself was on the wrong side
+        else:
+            _wr += 1          # the striatum chose right; motor cortex read out the other action
+print(f"wrong actions: {_ws + _wr} (striatal errors {_ws}: the D1 winner on the wrong side; read-out errors {_wr}: motor "
+      f"against the striatal winner)")
