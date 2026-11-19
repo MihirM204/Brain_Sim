@@ -125,16 +125,25 @@ POWERED_MS = float(os.environ.get("BRAIN_POWERED_MS", 10000.0))   # (env: short 
                             # give a standard error <= 10% (seeds x half / 2 s = 7.5 >= 6.9)
 
 
-def powered(name, make_seeded, out_dir):
+def powered(name, make_seeded, out_dir, seeds=None):
     """The re-powered acetylcholine / sleep test (review 19 Nov 2026, 12:30): brain seeds 1-3, 10 s runs with the
     stimulus from 5 s, the unchanged analysis on each half; verdict from the means over seeds, thresholds unchanged.
     The single-seed tests stay as quick checks, no longer verdicts."""
+    smoke = bool(os.environ.get("BRAIN_POWERED_MS"))
+    store = os.path.join(out_dir, f"brain_{name}_powered_seeds.json")
+    import json as _json
+    kept = {} if smoke or not os.path.exists(store) else {int(k): v for k, v in _json.load(open(store)).items()}
     rows = []
-    for sd in POWERED_SEEDS:
+    for sd in (seeds or POWERED_SEEDS):
         fn = t_acetylcholine if name == "acetylcholine" else t_sleep
         fn(lambda **kw: make_seeded(sd, **kw), tstop=POWERED_MS)
         rows.append(dict(seed=sd, **_last_values))
         print(f"  seed {sd}: " + ", ".join(f"{k} {v:.3f}" for k, v in _last_values.items()), flush=True)
+    if not smoke:            # per-seed values kept, so that seeds added later (review 18:10: 4 and 5) join the verdict
+        for r in rows:
+            kept[r["seed"]] = {k: v for k, v in r.items() if k != "seed"}
+        _json.dump({str(k): v for k, v in sorted(kept.items())}, open(store, "w"), indent=1)
+        rows = [dict(seed=k, **v) for k, v in sorted(kept.items())]
     mean = {k: float(np.mean([r[k] for r in rows])) for k in rows[0] if k != "seed"}
     if name == "acetylcholine":
         lr = [np.log(r["theta_b"] / r["theta_a"]) for r in rows]
@@ -152,11 +161,13 @@ def powered(name, make_seeded, out_dir):
                    f"needs >= 1.5) or synchrony {mean['sync_a']:.2f} -> {mean['sync_b']:.2f} (x{mean['sync_b'] / mean['sync_a']:.2f}, "
                    f"needs >= 1.2); mean relay bursts {mean['bf_a']:.2f} -> {mean['bf_b']:.2f}")
     se = float(np.std(lr, ddof=1) / np.sqrt(len(lr)))
-    text = (f"{name} (powered: seeds {POWERED_SEEDS}, {POWERED_MS / 1000:.0f} s, stimulus from {POWERED_MS / 2000:.0f} s): "
+    text = (f"{name} (powered: seeds {tuple(r['seed'] for r in rows)}, {POWERED_MS / 1000:.0f} s, stimulus from {POWERED_MS / 2000:.0f} s): "
             f"{'PASS' if ok else 'FAIL'}\n  {verdict}\n  standard error of the log ratio across seeds {se:.3f}\n"
             + "\n".join("  seed {}: ".format(r["seed"]) + ", ".join(f"{k} {v:.3f}" for k, v in r.items() if k != "seed") for r in rows))
     print(text, flush=True)
-    open(os.path.join(out_dir, f"brain_{name}_powered.txt"), "w").write(text + "\n")
+    dest = (os.path.join(out_dir, "diag", f"powered_smoke_{name}.txt") if smoke   # smoke never writes the verdict file
+            else os.path.join(out_dir, f"brain_{name}_powered.txt"))
+    open(dest, "w").write(text + "\n")
     return ok
 
 
@@ -269,6 +280,8 @@ def main():
     # N6a (review 19 Nov 2026, 03:05): put ONE setting back at HEAD, as a run option (model defaults untouched)
     ap.add_argument("--powered", action="store_true", help="acetylcholine / sleep: the re-powered test (seeds 1-3, 10 s, "
                     "verdict from the means; review 19 Nov 2026, 12:30)")
+    ap.add_argument("--powered-seeds", default=None, help="with --powered: run these brain seeds (comma list) and add them to the "
+                    "stored ones; the verdict is over every stored seed")
     ap.add_argument("--seed", type=int, default=None, help="the brain's build seed (default config.json's); N7 seed scatter")
     ap.add_argument("--parallel-loops", choices=["on", "off"], default=None, help="basal_ganglia.PARALLEL_LOOPS")
     ap.add_argument("--lat-w", type=float, default=None, help="basal_ganglia.LAT_W (D1 -> D1 between channels)")
@@ -308,7 +321,8 @@ def main():
     if a.powered:
         if a.test not in ("acetylcholine", "sleep"):
             raise SystemExit("--powered applies to --test acetylcholine or sleep")
-        ok = powered(a.test, lambda sd, **kw: Brain(threads=a.threads, seed=sd, **kw), os.path.join(HERE, "results"))
+        sds = tuple(int(x) for x in a.powered_seeds.split(",")) if a.powered_seeds else None
+        ok = powered(a.test, lambda sd, **kw: Brain(threads=a.threads, seed=sd, **kw), os.path.join(HERE, "results"), seeds=sds)
         sys.exit(0 if ok else 1)
     names = ["stability", "acetylcholine", "sleep", "parkinson"] if a.test == "all" else [a.test]
     any_fail = False
