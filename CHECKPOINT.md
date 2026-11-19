@@ -9,7 +9,14 @@ STATUS: CONTINUING phase 2 (review 01:45): N9 calibration (thalamus + motor cort
   spectral peak. 6 s at dt 0.05, ~6 min at 2 threads.
 - Calibration 1 (that assembly): relay 0.44 Hz (brain 4.6), L5 4.1 (6.5), reticular 12.9 (14.8); relay CV 1.00 at 50 ms (count
   0.62), 0.41 at 400 ms (count 0.22); relay - L5 r 0.29 (brain 0.9); peak 7.1 Hz. Does not reproduce: the relay is almost silent.
-  Variants running (1 thread each): + brainstem (the modulators set arousal as in the brain), arousal 1.35, GPi 40 Hz.
+  Variants (the first launch passed no options, a zsh word-splitting slip; re-run): + brainstem: relay 0.46 Hz, r 0.37 (no change;
+  the brain's waking arousal is mean(NA 4.03/4.0, ACh 4.42/4.5) = 1.00, the build default); arousal 1.35: runaway (relay 225 Hz,
+  reticular 281 Hz): the relay is very steep in arousal between 1.0 and 1.35; GPi 40 Hz: relay 1.9 Hz, L5 4.5, CV 0.61 / 0.17,
+  r 0.48, peak 23 Hz.
+- The brain's drive onto the motor relay (N3 base table, rest of acted trials, loser half): GPi -0.42, deep nuclei +0.31, L6 +0.07,
+  reticular -0.16 uS*Hz; the assembly's is about -0.35 / +0.29 / +0.05 / -0.06: LESS net inhibition, yet the relay fires 10x less.
+  So the mean drive is not what differs; the timing is a candidate (the brain's GPi is irregular, CV 0.63, with pauses that let
+  the relay rebound; the stand-in is Poisson). Next: the real basal ganglia in the assembly (+BG, +BG + brainstem), running.
 
 ## 20 Nov 2026, 00:30: P1 (GPi -> motor relay x2 + deep nuclei -> motor relay x2; seed-3 end weights, brain seed 3, 32 trials, dt 0.05, 8 threads)
 | | baseline (N3, 2.0) | P1 |
