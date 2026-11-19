@@ -140,6 +140,8 @@ def powered(name, make_seeded, out_dir, seeds=None):
         rows.append(dict(seed=sd, **_last_values))
         print(f"  seed {sd}: " + ", ".join(f"{k} {v:.3f}" for k, v in _last_values.items()), flush=True)
     if not smoke:            # per-seed values kept, so that seeds added later (review 18:10: 4 and 5) join the verdict
+        if os.path.exists(store):    # re-read just before writing: seeds run side by side each add their own
+            kept.update({int(k): v for k, v in _json.load(open(store)).items()})
         for r in rows:
             kept[r["seed"]] = {k: v for k, v in r.items() if k != "seed"}
         _json.dump({str(k): v for k, v in sorted(kept.items())}, open(store, "w"), indent=1)
