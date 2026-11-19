@@ -26,6 +26,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--name", default="run")
 ap.add_argument("--scale", action="append", default=[])
 ap.add_argument("--arousal", type=float, default=None)
+ap.add_argument("--gen", action="append", default=[], help="MODULE:PORT:N:RATE: also feed that port N generated Poisson trains at RATE "
+                "(with --scale on the real pathway set to 0: the input-swap test)")
 ap.add_argument("--gpi", type=float, default=59.0)
 ap.add_argument("--deep", type=float, default=24.4)
 ap.add_argument("--ff", type=float, default=0.25 * 13.5)
@@ -65,6 +67,13 @@ for spec in a.scale:
     if n == 0:
         raise SystemExit(f"--scale {spec}: no NetCons matched")
     done.append(f"{lhs} x{f} ({n})")
+from brain.regions.base import Region  # noqa: E402
+for g in a.gen:
+    mod_, port_, n_, rate_ = g.split(":")
+    r_ = b.region("L", mod_)
+    srcs = [r_.spike_source(Region.poisson_times(b.rng, float(rate_), 0, a.tstop)) for _ in range(int(n_))]
+    r_.feed(port_, srcs)
+    done.append(f"generated {port_} {n_} x {rate_} Hz")
 print("options: " + ("; ".join(done) or "none") + (f"; arousal {a.arousal}" if a.arousal is not None else ""), flush=True)
 b.run(a.tstop, show=False)
 th, mc = b.region("L", "thalamus"), b.region("L", "motor_cortex")
@@ -97,4 +106,13 @@ out = dict(name=a.name, modules=mods, options="; ".join(done) or "none", arousal
            cv400=cv(r400), cv400_count=float(1 / np.sqrt(max(rel.n * rr * 0.4, 1e-9))),
            corr_relay_l5=float(np.corrcoef(r50, l50)[0, 1]), peak_hz=pk, relay_cells=rel.n, dt=CONFIG["simulation"]["dt"],
            wall=float(getattr(b, "wall", 0.0)))
+# the relay's inputs: their own 400 ms CV and their correlation with the relay at 50 ms
+for key, (side, mod_, pop_) in {"gpi": ("L", "basal_ganglia", "gpi"), "deep": ("L", "cerebellum", "deep_nuclear"),
+                                "pontine": ("M", "brainstem", "pontine"), "reticular_": ("L", "thalamus", "reticular")}.items():
+    rg = b.region(side, mod_)
+    if rg is None or pop_ not in rg.pops:
+        continue
+    x50, x400 = trace(rg.pops[pop_], 50.0), trace(rg.pops[pop_], 400.0)
+    out[f"{key}_cv400"] = cv(x400)
+    out[f"{key}_r_relay"] = float(np.corrcoef(x50, r50)[0, 1])
 print("N9 " + json.dumps(out), flush=True)

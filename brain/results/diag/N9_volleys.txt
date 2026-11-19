@@ -1,0 +1,23 @@
+N9 (review 20 Nov 2026, 01:45): waking volleys of motor thalamus. 6 s, dt 0.05, scale 1.0, one side, rates over 0.5-6 s.
+Base assembly = thalamus + motor_cortex + basal_ganglia + brainstem + cerebellum (the cal_* rows are the calibration steps).
+Brain target: relay 4.6 Hz, L5 6.5, relay CV 1.13 (50 ms) / 0.34 (400 ms), relay-L5 r 0.9. count = the CV from spike counting alone.
+
+run             relay    L5   Ret  CV50 (cnt)  CV400 (cnt) r rel-L5  peak GPi cv400     r deep cv400     r pont cv400     r   options
+cal_bs           0.46  4.16  13.2  0.98  0.60   0.43  0.21     0.37   7.1         -     -          -     -          -     -   brainstem; none
+cal_ar135      225.43 20.50 280.7  0.03  0.03   0.07  0.01     0.18  45.8         -     -          -     -          -     -   -; none; arousal 1.35
+cal_gpi40        1.91  4.51  13.2  0.61  0.30   0.17  0.10     0.48  22.9         -     -          -     -          -     -   -; none
+cal_bg           1.27  4.66  11.5  0.92  0.36   0.29  0.13     0.60  21.6         -     -          -     -          -     -   basal_ganglia; none
+cal_bgbs         1.67  4.67  11.8  0.93  0.32   0.43  0.11     0.76  27.6         -     -          -     -          -     -   basal_ganglia+brainstem; none
+cal_bgbscbpf     6.23  7.97  17.4  0.90  0.16   0.30  0.06     0.79  15.3         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum+prefrontal_cortex; none
+base             6.96  8.79  16.1  0.87  0.15   0.37  0.05     0.87  31.1         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; none
+base_s2          5.53  7.47  14.7  0.88  0.17   0.30  0.06     0.85  31.3         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; none
+a_ret0.25       11.90  9.56  17.7  0.79  0.12   0.36  0.04     0.77  12.9         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; reticular->relay (GABA-A)|reticular|motor_relay x0.25 (960); reticular->relay (GABA-B)|reticular|motor_relay x0.25 (960)
+b_l6ret0         6.48  8.10  14.5  0.93  0.16   0.46  0.06     0.78  30.9         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; L.motor_cortex.l6->L.thalamus:l6_reticular x0 (240)
+c_l6rel0         5.71  7.94  15.0  1.00  0.17   0.52  0.06     0.75  31.6         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; L.motor_cortex.l6->L.thalamus:l6_motor x0 (720)
+d_tc1            5.82  5.88  14.5  0.93  0.17   0.26  0.06     0.85  30.2         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; L.thalamus.motor_relay->L.motor_cortex:thalamus x0.5 (5060)
+d_tc0            4.93  3.96  14.3  0.99  0.18   0.24  0.07    -0.02  25.8         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; L.thalamus.motor_relay->L.motor_cortex:thalamus x0 (5060)
+e_relret0        7.55  8.26  12.2  1.00  0.15   0.27  0.05     0.81  31.6         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; relay->reticular|motor_relay|reticular x0 (960)
+f_arousal1.1     6.45  8.42  15.4  0.90  0.16   0.33  0.06     0.80  30.4         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; none; arousal 1.1
+g_rec0.5         6.26  7.40  15.4  1.04  0.16   0.43  0.06     0.87  15.6         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; l23->l5 x0.5 (2550); l5->l5 x0.5 (1700)
+h_callosal0      6.14  7.86  15.1  0.96  0.16   0.29  0.06     0.84  15.3         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; L.motor_cortex.l23->L.motor_cortex:callosal x0 (1440)
+cal_bgbscb       6.96  8.79  16.1  0.87  0.15   0.37  0.05     0.87  31.1         -     -          -     -          -     -   basal_ganglia+brainstem+cerebellum; none
