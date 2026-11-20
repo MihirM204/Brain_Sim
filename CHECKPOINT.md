@@ -1,6 +1,23 @@
-STATUS: CONTINUING phase 2 (review 12:15): naive probes baseline vs k1 running (2 x 5 threads); N13 (cerebellar output) queued after them
+STATUS: CONTINUING phase 2: step 1 done (k1 probes); N13 (cerebellar output, 12 runs) running
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 13:45: step 1 (review 12:15): naive-weight probes, scale 1.0, brain seed 3, 32 trials, dt 0.05
+| | baseline | k1 (surround 4 in assoc / PFC / motor) |
+| ratio / SD of log / distance | 1.40 / 0.14 / 1.35 SD | 1.37 / 0.17 / 1.04 SD |
+| under 1.15 (no action) | 9% (2) | 22% (6) |
+| relay winner / other (acted, means) | 4.91 / 2.21 | 5.04 / 2.20 |
+| motor L5 winner / other (acted) | 7.55 / 5.32 | 4.20 / 2.89 |
+| L5 floor (rest motor L5) | 7.25 | 3.81 |
+| premature | 0 | 0 |
+| rest splits | 7/32 (22%) | 14/32 (44%) |
+| wrong (striatal / read-out) | 15 (15 / 0) | 13 (13 / 0) |
+| striatal winners (D1 >= 15 Hz and >= 2x) | 31/32 | 25/32 (winner D1 21.7 -> 17.2 Hz) |
+| rest D1 / D2 | 3.36 / 3.75 | 0.71 / 0.61 |
+| range | all in | all in |
+- k1 halves the L5 floor (7.25 -> 3.81) but the winner's rise halves with it (2.2 -> 1.3 Hz): the ratio does not rise (1.40 -> 1.37)
+  and the spread rises (0.14 -> 0.17), rest splits double. Source 1 alone does not help the read-out at naive weights. Note the
+  naive baseline's spread is already 0.14 (learned weights, N3: 0.20). Wrong actions are naive-striatum errors (no learning).
 
 ## 20 Nov 2026, 12:20: review 12:15 applied
 - probe_decision --surround3 G (g_surround G in association / prefrontal / motor). Step 1 started 12:05: naive-weight probes
