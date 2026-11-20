@@ -1,6 +1,13 @@
-STATUS: CONTINUING phase 2 (review 06:00): N10 step 2 running: 01328b2 and HEAD side by side (5 threads each)
+STATUS: WAITING for the review of N10 (volleys already at 01328b2: stopped after step 2, per review 06:00)
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 06:25: N10 step 2 (diag/N10_synchrony.txt): the volleys are already at 01328b2 -> stopped
+- Motor relay CV400 / counting: 01328b2 6.4x, HEAD 6.2x; motor L5 5.7x / 7.1x; motor L2/3 5.6x / 6.0x. Not asynchronous at 01328b2.
+- run_brain's "cortex synchrony" (sensory L2/3 10 ms CV, not normalised) 0.66 -> 1.30 is a RATE effect: sensory L2/3 11.4 -> 3.0 Hz
+  (f7dbfa9's surround x4 the likely cause), CV / count 2.1-2.5 at both. It does not measure the motor volleys.
+- At both commits the excess rises along the chain: sensory ~2x, association 3-5x, prefrontal 4-6x, motor ~6x (L2/3, L5, relay).
+- Caveat: 01328b2 ignores BRAIN_DT (ran at 0.025). f7dbfa9 / 553de16 / fe98935 not run (review: stop and think again).
 
 ## 20 Nov 2026, 05:55: review 06:00: N10 (when did the cortex start firing in volleys?)
 - Step 1: run_brain's "cortex synchrony" (t_sleep, the waking half) = the CV of the SENSORY cortex L2/3 population count in 10 ms

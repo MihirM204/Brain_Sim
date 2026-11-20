@@ -1,0 +1,35 @@
+N10 (review 20 Nov 2026, 06:00): waking state of the two-sided brain, 4 s, no stimulus, dt 0.05, scale 1.0, measured 0.5-4 s.
+Per population: rate (Hz); CV of the population count in 50 ms bins and in 400 ms windows, each / its counting value
+(x = CV / count: 1 = independent Poisson cells; > 3 = volleys). 'cortex synchrony' = run_brain's number (sensory L2/3,
+CV of the 10 ms count over 0.5-2 s, mean of both sides; not normalised by its counting value).
+
+commits: 01328b2 (dt 0.025, cortex synchrony 0.66); HEAD (dt 0.05, cortex synchrony 1.30)
+
+population                                                 01328b2                              HEAD
+                                       rate  CV50 (x)    CV400 (x)       rate  CV50 (x)    CV400 (x)
+L.sensory_cortex.l23               11.43  0.18 ( 2.1)   0.07 ( 2.3)    3.01  0.41 ( 2.5)   0.12 ( 2.1)
+L.sensory_cortex.l5                 6.11  0.24 ( 1.4)   0.06 ( 0.9)    5.37  0.38 ( 2.2)   0.10 ( 1.5)
+L.association_cortex.l23           15.30  0.39 ( 5.1)   0.08 ( 3.0)   15.22  0.41 ( 5.3)   0.09 ( 3.3)
+L.association_cortex.l5             7.15  0.52 ( 3.2)   0.11 ( 1.9)    6.82  0.56 ( 3.4)   0.14 ( 2.4)
+L.prefrontal_cortex.l23            13.34  0.47 ( 6.4)   0.09 ( 3.6)   13.38  0.48 ( 6.6)   0.12 ( 4.6)
+L.prefrontal_cortex.l5              7.16  0.60 ( 4.5)   0.09 ( 1.8)    6.92  0.58 ( 4.3)   0.15 ( 3.2)
+L.motor_cortex.l23                 12.83  0.52 ( 5.9)   0.17 ( 5.6)   13.24  0.52 ( 5.9)   0.19 ( 6.0)
+L.motor_cortex.l5                   7.34  0.74 ( 5.8)   0.26 ( 5.7)    7.76  0.74 ( 6.0)   0.31 ( 7.1)
+R.sensory_cortex.l23               11.43  0.15 ( 1.7)   0.08 ( 2.6)    2.99  0.36 ( 2.1)   0.15 ( 2.5)
+R.motor_cortex.l23                 13.48  0.53 ( 6.2)   0.17 ( 5.7)   13.82  0.49 ( 5.8)   0.11 ( 3.6)
+L.thalamus.sensory_relay           16.34  0.23 ( 2.3)   0.15 ( 4.3)   14.08  0.27 ( 2.5)   0.13 ( 3.4)
+L.thalamus.motor_relay              5.08  1.13 ( 6.2)   0.41 ( 6.4)    5.92  1.00 ( 6.0)   0.37 ( 6.2)
+L.thalamus.mediodorsal_relay        2.06  0.97 ( 3.4)   0.38 ( 3.8)    3.09  0.91 ( 3.9)   0.24 ( 2.9)
+L.thalamus.reticular               18.72  0.36 ( 3.8)   0.14 ( 4.1)   18.84  0.32 ( 3.4)   0.15 ( 4.6)
+L.cerebellum.deep_nuclear          26.04  0.49 ( 2.3)   0.11 ( 1.4)   24.86  0.44 ( 2.0)   0.06 ( 0.7)
+M.brainstem.pontine                11.96  0.45 ( 2.4)   0.12 ( 1.8)   12.61  0.43 ( 2.4)   0.17 ( 2.7)
+L.basal_ganglia.gpi                59.07  0.15 ( 2.0)   0.09 ( 3.5)   53.05  0.16 ( 2.1)   0.10 ( 3.5)
+
+Reading (step 2; the review's stop rule applies):
+- The volleys are ALREADY at 01328b2: motor relay CV400 0.41 = 6.4x counting (HEAD 0.37, 6.2x); motor L5 5.7x (HEAD 7.1x), motor
+  L2/3 5.6x (6.0x). Motor cortex is not asynchronous at 01328b2. Stopped after step 2 as instructed; f7dbfa9 / 553de16 / fe98935 not run.
+- "cortex synchrony" (sensory L2/3, 10 ms CV, not normalised) went 0.66 -> 1.30 because sensory L2/3's RATE fell 11.4 -> 3.0 Hz
+  (f7dbfa9's surround inhibition is the candidate), not its synchrony: CV / count is 2.1-2.5 at both commits (50 ms and 400 ms).
+- The excess grows along the chain at both commits: sensory L2/3 ~2x, association L2/3 3-5x, prefrontal L2/3 4-6x, motor L2/3 and
+  L5 ~6x, motor relay ~6x; sensory relay 2-4x; deep nuclei near counting at 400 ms (0.7-1.4x), pontine 1.8-2.7x.
+- Caveat: BRAIN_DT is not honoured at 01328b2 (it ran at dt 0.025; HEAD at 0.05). The motor-side numbers agree across the two.
