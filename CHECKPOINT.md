@@ -1,6 +1,15 @@
-STATUS: CONTINUING phase 2 (review 07:50): N11 (scale 1 / 2 / 4, one-sided brain at rest) running; then the reading's branch
+STATUS: CONTINUING phase 2: N11 done (reading: 'anything else'); naive read-out probe at scale 2.0 running (10 threads, ~2 h)
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 08:50: N11 (diag/N11_scale.txt)
+- Motor relay absolute CV400, seed 3: scale 1 0.368, 2 0.547, 4 0.211 (4 / 1 = 0.57); seed 1: 0.256 (1), 0.290 (2). Motor L5: 0.209,
+  0.336, 0.158 (0.76); seed 1 0.157, 0.165. Pairwise 50 ms correlations in the motor loop stay at 0.25-0.38 at every scale;
+  CV / counting rises with scale. All populations in range at scales 2 and 4 (23,176 cells at 4: 23 min for 4.5 s at 10 threads).
+- Fixed rule: relay <= 0.65, L5 between -> run the 32-trial naive read-out probe at scale 2.0 only and report: started 08:48
+  (probe_decision --scale 2.0, brain seed 3, no checkpoint, 10 threads).
+- My reading beside the rule: the evidence leans to dynamics (correlations do not fall with size; the seed scatter at one scale is
+  as large as the scale effect), not to finite size.
 
 ## 20 Nov 2026, 08:05: review 07:50 applied: N11 started
 - run_brain._sync: the sleep test now prints the cortex synchrony / its counting value beside the raw CV (reporting only; the
