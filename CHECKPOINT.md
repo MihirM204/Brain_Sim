@@ -1,8 +1,19 @@
-STATUS: CONTINUING A (finalise Version 1: README, viewer check, release); review 20 Nov 17:00
+STATUS: FROZEN at v1.0. Owner to push and publish (entry 23:05); work continues in ~/Documents/GitHub/brain-sim-v2
 
 **This repository is frozen at v1.0. Version 2 is developed in `brain-sim-v2`.**
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 23:05: A4-A5: commit "Version 1.0: final" (92f8203), annotated tag v1.0; NOT pushed: owner action needed
+- Push failed: no GitHub credentials on this Mac for Claude Code (https remote, keychain has none) and `gh` is not installed.
+- **What the owner must do (once):**
+  1. In a terminal: `cd ~/Documents/GitHub/brain-sim && git push origin main && git push origin v1-18nov v1.0`
+     (GitHub asks for your username and a personal access token as the password). Do NOT push `fix-onesided` or `realism`.
+  2. In the browser: https://github.com/MihirM204/brain-sim/releases/new : "Choose a tag" -> v1.0; title
+     "brain-sim Version 1.0"; paste the whole of RELEASE_NOTES_v1.0.md into the description; "Publish release".
+     Visibility, archive and licence unchanged.
+- **A5: this is the last commit on this repository's main. Nothing else is ever committed here; Version 2 lives in
+  `brain-sim-v2`.**
 
 ## 20 Nov 2026, 22:56: A1-A3 (review 17:00): Version 1.0 finalised; viewer checked; viewer left running
 - A1: README top section "Version 1.0 (final, 20 Nov 2026)" (verdict table, limitations, how to run, viewer, frozen line);
