@@ -1,0 +1,18 @@
+manifest: {"time": "2026-11-17T15:19:38", "commit": "c3932f4", "dirty_model_files": [], "scale": 1.0, "argv": ["brain/bench_striatum.py", "--scale", "1.0", "--psychometric", "--contrasts", "0,0.4,0.8", "--trials", "40", "--iti", "600", "--replay", "brain/results/diag/rec_full_tc1.npz", "--homeo", "on", "--homeo-target", "window", "--homeo-settle", "20", "--parallel", "3", "--threads", "2", "--tag", "_hw"], "options": {"a_cov": null, "allow_dirty": false, "contrast": 0.0, "contrasts": "0,0.4,0.8", "cortex_gain": null, "ctx_w": null, "ctx_ws": "1,1.5,2,3,4,6", "early_stop": true, "elig": null, "fs_msn": null, "fs_w": null, "gate": false, "gate_map": false, "go_w": null, "go_ws": "0.05,0.1,0.2,0.35,0.5,1", "gpi_frac": 0.6, "homeo": "on", "homeo_g0": null, "homeo_mini": "on", "homeo_settle": 20, "homeo_target": "window", "impose": null, "iti": 600.0, "lateral": null, "learn": false, "learning": false, "name": null, "nmda": null, "none_feedback": null, "parallel": 3, "psychometric": true, "repeats": 3, "replay": "brain/results/diag/rec_full_tc1.npz", "save_weights": null, "scale": 1.0, "seed": 1, "seeds": "1,2,3", "sens_from": null, "sens_only": false, "sens_share": null, "stim_hz": null, "stop_file": null, "surrogate": null, "tag": "_hw", "threads": 2, "trials": 40, "wrong_r": null}, "outputs": ["/Users/mihir/Documents/GitHub/brain-sim/brain/results/bench/x"], "host_cores": 10}
+  psychometric     0%  elapsed 2s  left --  3 running
+  psy_hw_c0.4_s1: FAILED (exit -15), see results/bench/psy_hw_c0.4_s1.log
+  psy_hw_c0.8_s1: FAILED (exit -15), see results/bench/psy_hw_c0.8_s1.log
+  psychometric    67%  elapsed 49m56s  left 24m58s  1 running
+  psy_hw_c0_s1: right 12, wrong 8, none 20 (240.4 s/trial)
+  psychometric   100%  elapsed 2h41m  left 0s  0 running
+  psychometric done in 2h41m
+
+psychometric curve  2026-11-17 18:00  scale 1  seed 1  40 trials per point  gpi_frac 0.6  (Wilson 95% intervals)
+model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_full_tc1.npz (brain recording, open loop); HOMEOSTASIS on (settle <= 20)
+    c  P(right)                 P(wrong)                 P(none)                  rest D1 / D2 / GPi
+ 0.00  12/40 =  30% [ 18- 45]    8/40 =  20% [ 10- 35]   20/40 =  50% [ 35- 65]   3.13 / 4.08 / 58 Hz
+       action 1 12/40 =  30% [ 18- 45], action 2  8/40 =  20% [ 10- 35];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 7, action 2 3, none 13;  B -> action 1 5, action 2 5, none 7
+ 0.40  FAILED
+ 0.80  FAILED
+summary: brain/results/bench_psychometric_hw.txt

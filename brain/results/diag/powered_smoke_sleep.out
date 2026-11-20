@@ -1,0 +1,42 @@
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 1m01s  left 9m13s  t = 210 ms
+  brain    20%  elapsed 1m58s  left 7m52s  t = 410 ms
+  brain    30%  elapsed 2m52s  left 6m42s  t = 610 ms
+  brain    40%  elapsed 3m46s  left 5m39s  t = 810 ms
+  brain    50%  elapsed 4m40s  left 4m40s  t = 1010 ms
+  brain    60%  elapsed 5m37s  left 3m45s  t = 1210 ms
+  brain    70%  elapsed 6m33s  left 2m48s  t = 1410 ms
+  brain    80%  elapsed 7m28s  left 1m52s  t = 1610 ms
+  brain    90%  elapsed 8m22s  left 55s  t = 1810 ms
+  brain done in 9m14s  2000 ms in 555 s
+  seed 1: level 0.156, sync_a 1.128, sync_b 1.325, sp_a 0.880, sp_b 1.132, bf_a 0.015, bf_b 0.244
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 57s  left 8m38s  t = 210 ms
+  brain    20%  elapsed 1m53s  left 7m32s  t = 410 ms
+  brain    30%  elapsed 2m48s  left 6m33s  t = 610 ms
+  brain    40%  elapsed 3m46s  left 5m39s  t = 810 ms
+  brain    50%  elapsed 4m42s  left 4m42s  t = 1010 ms
+  brain    60%  elapsed 5m37s  left 3m44s  t = 1210 ms
+  brain    70%  elapsed 6m31s  left 2m47s  t = 1410 ms
+  brain    80%  elapsed 7m26s  left 1m51s  t = 1610 ms
+  brain    90%  elapsed 8m20s  left 55s  t = 1810 ms
+  brain done in 9m12s  2000 ms in 554 s
+  seed 2: level 0.158, sync_a 1.182, sync_b 1.255, sp_a 1.029, sp_b 0.667, bf_a 0.011, bf_b 0.056
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 58s  left 8m49s  t = 210 ms
+  brain    20%  elapsed 1m53s  left 7m33s  t = 410 ms
+  brain    30%  elapsed 2m47s  left 6m31s  t = 610 ms
+  brain    40%  elapsed 3m42s  left 5m33s  t = 810 ms
+  brain    50%  elapsed 4m36s  left 4m36s  t = 1010 ms
+  brain    60%  elapsed 5m33s  left 3m42s  t = 1210 ms
+  brain    70%  elapsed 6m32s  left 2m48s  t = 1410 ms
+  brain    80%  elapsed 7m26s  left 1m51s  t = 1610 ms
+  brain    90%  elapsed 8m21s  left 55s  t = 1810 ms
+  brain done in 9m13s  2000 ms in 555 s
+  seed 3: level 0.160, sync_a 1.288, sync_b 1.400, sp_a 1.080, sp_b 1.704, bf_a 0.016, bf_b 0.173
+sleep (powered: seeds (1, 2, 3), 2 s, stimulus from 1 s): FAIL
+  levels 0.16, 0.16, 0.16 (above 0.06 on seed [1, 2, 3]); mean relay spindle-band power 1.00 -> 1.17 (x1.17, needs >= 1.5) or synchrony 1.20 -> 1.33 (x1.11, needs >= 1.2); mean relay bursts 0.01 -> 0.16
+  standard error of the log ratio across seeds 0.269
+  seed 1: level 0.156, sync_a 1.128, sync_b 1.325, sp_a 0.880, sp_b 1.132, bf_a 0.015, bf_b 0.244
+  seed 2: level 0.158, sync_a 1.182, sync_b 1.255, sp_a 1.029, sp_b 0.667, bf_a 0.011, bf_b 0.056
+  seed 3: level 0.160, sync_a 1.288, sync_b 1.400, sp_a 1.080, sp_b 1.704, bf_a 0.016, bf_b 0.173

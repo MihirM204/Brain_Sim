@@ -1,0 +1,16 @@
+
+whole brain: acetylcholine
+  brain     0%  elapsed 3s  left --  t = 10 ms
+  brain    10%  elapsed 2m01s  left 18m17s  t = 410 ms
+  brain    20%  elapsed 3m52s  left 15m29s  t = 810 ms
+  brain    30%  elapsed 5m42s  left 13m19s  t = 1210 ms
+  brain    40%  elapsed 7m32s  left 11m19s  t = 1610 ms
+  brain    50%  elapsed 9m24s  left 9m24s  t = 2010 ms
+  brain    60%  elapsed 11m15s  left 7m30s  t = 2410 ms
+  brain    70%  elapsed 13m07s  left 5m37s  t = 2810 ms
+  brain    80%  elapsed 15m00s  left 3m45s  t = 3210 ms
+  brain    90%  elapsed 16m51s  left 1m52s  t = 3610 ms
+  brain done in 18m40s  4000 ms in 1122 s
+  [OUT] acetylcholine                            acetylcholine level 1.35 in the second half; CA1 theta ratio 4.3 -> 3.9; cortex L2/3 9.1 -> 10.0 Hz
+        expected: acetylcholine level > 1.3; CA1 theta ratio up > 1.3x; cortex not less responsive
+  acetylcholine: FAIL

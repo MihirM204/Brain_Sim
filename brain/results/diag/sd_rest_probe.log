@@ -1,0 +1,80 @@
+Warning: no DISPLAY environment variable.
+--No graphics will be displayed.
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 11m59s  left 1h47m  t = 2210 ms
+  brain    20%  elapsed 23m53s  left 1h35m  t = 4410 ms
+  brain    30%  elapsed 35m34s  left 1h23m  t = 6610 ms
+  brain    40%  elapsed 47m18s  left 1h10m  t = 8810 ms
+  brain    50%  elapsed 58m53s  left 58m53s  t = 11010 ms
+  brain    60%  elapsed 1h10m  left 46m55s  t = 13210 ms
+  brain    70%  elapsed 1h21m  left 35m06s  t = 15410 ms
+  brain    80%  elapsed 1h33m  left 23m21s  t = 17610 ms
+  brain    90%  elapsed 1h44m  left 11m39s  t = 19810 ms
+  brain done in 1h56m  22000 ms in 6987 s
+settings: fs_w 0.001 lateral 1.0 ts 0.006 tc 2.0 ctx 1.0 sens 1.0 d2 1.0 | rest: FS 0.8 Hz, D1 3.79, D2 3.63
+dopamine level: mean 1.06, min 0.87, max 1.75
+between cues: go-cue relay patch 2.6 Hz, D1 2.53 Hz
+rest L5 rates (Hz): motor 9.6, prefrontal 7.6, association 6.7, sensory 5.8
+  A: action 0  go-cue relay 69  D1 before 1.5  FS 0.1  D2 5.4  -  D1 9/5  GPi 43/59  relay 4.1/4.4  motor 8.2/8.1
+  B: action 0  go-cue relay 64  D1 before 2.8  FS 0.0  D2 2.6  -  D1 4/4  GPi 49/49  relay 3.7/4.2  motor 6.1/6.9
+  A: action 1  go-cue relay 65  D1 before 3.5  FS 0.2  D2 2.9  correct  D1 3/5  GPi 53/49  relay 0.8/1.1  motor 4.4/3.8
+  B: action 0  go-cue relay 66  D1 before 1.7  FS 0.0  D2 4.1  -  D1 6/3  GPi 53/61  relay 4.2/3.2  motor 6.7/6.1
+  A: action 1  go-cue relay 69  D1 before 1.0  FS 0.0  D2 2.1  correct  D1 2/2  GPi 54/57  relay 1.6/0.8  motor 5.1/4.2
+  B: action 2  go-cue relay 60  D1 before 2.0  FS 0.2  D2 4.9  correct  D1 10/7  GPi 46/51  relay 5.4/5.5  motor 7.6/8.9
+  A: action 2  go-cue relay 70  D1 before 1.4  FS 0.1  D2 3.7  wrong  D1 4/7  GPi 52/46  relay 3.2/4.2  motor 6.0/7.3
+  B: action 1  go-cue relay 66  D1 before 2.4  FS 0.1  D2 1.4  wrong  D1 2/2  GPi 53/56  relay 1.8/1.2  motor 5.3/4.4
+  A: action 0  go-cue relay 62  D1 before 1.7  FS 1.4  D2 7.4  -  D1 7/9  GPi 46/44  relay 9.7/9.5  motor 11.3/11.3
+  B: action 0  go-cue relay 62  D1 before 1.8  FS 0.3  D2 4.4  -  D1 3/6  GPi 62/53  relay 3.2/4.4  motor 6.2/6.9
+  A: action 0  go-cue relay 60  D1 before 0.9  FS 0.1  D2 3.9  -  D1 4/8  GPi 59/48  relay 4.6/6.0  motor 7.6/7.1
+  B: action 0  go-cue relay 62  D1 before 2.0  FS 0.3  D2 6.0  -  D1 6/7  GPi 52/51  relay 5.6/5.1  motor 8.6/7.8
+  A: action 0  go-cue relay 63  D1 before 1.0  FS 0.1  D2 3.7  -  D1 5/8  GPi 52/45  relay 5.3/5.5  motor 7.8/7.6
+  B: action 0  go-cue relay 65  D1 before 1.8  FS 0.1  D2 2.7  -  D1 4/3  GPi 55/60  relay 1.7/1.7  motor 5.4/5.2
+  A: action 0  go-cue relay 64  D1 before 4.1  FS 0.2  D2 3.8  -  D1 4/2  GPi 52/62  relay 2.7/2.1  motor 5.1/4.7
+  B: action 0  go-cue relay 72  D1 before 1.6  FS 0.1  D2 2.1  -  D1 4/3  GPi 51/55  relay 0.9/0.6  motor 4.3/4.2
+a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)
+sensory L5 column rates (Hz) during the stimulus (t0..go) and the response (go..end); columns A / B / go:
+  A stimulus:  11.9 /   3.6 /   3.7   (A-B column contrast +8.3)
+  A response:   8.6 /   4.5 /   4.5   (A-B column contrast +4.1)
+  B stimulus:   3.3 /  14.5 /   3.1   (A-B column contrast -11.2)
+  B response:   4.0 /   9.6 /   4.0   (A-B column contrast -5.7)
+drive onto D1 (sum of w x pre rate per cell, uS*Hz), channel 1 / channel 2, first 50 ms after the go cue (before the race settles):
+  I fs->d1                                                     A   0.001 /   0.001   B   0.003 /   0.003
+  I msn->msn                                                   A   0.011 /   0.011   B   0.019 /   0.019
+  I d1->d1 (other channels)                                    A   0.714 /   0.662   B   0.775 /   0.691
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.196 /   0.144   B   0.221 /   0.261
+  E L.prefrontal_cortex.l5->L.basal_ganglia:cortex             A   0.189 /   0.186   B   0.128 /   0.123
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.147 /   0.144   B   0.165 /   0.159
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   1.702 /   1.715   B   1.575 /   1.550
+  E excitatory total                                           A   2.235 /   2.188   B   2.088 /   2.093   ch1-ch2: A +0.047, B -0.005
+  I inhibitory total                                           A   0.726 /   0.675   B   0.797 /   0.714   ch1-ch2: A +0.051, B +0.083
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+same, whole response window (includes the winner's feedback):
+  I fs->d1                                                     A   0.003 /   0.003   B   0.002 /   0.002
+  I msn->msn                                                   A   0.019 /   0.020   B   0.018 /   0.019
+  I d1->d1 (other channels)                                    A   1.039 /   0.965   B   0.987 /   1.026
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.195 /   0.196   B   0.177 /   0.183
+  E L.prefrontal_cortex.l5->L.basal_ganglia:cortex             A   0.192 /   0.191   B   0.189 /   0.186
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.165 /   0.164   B   0.168 /   0.163
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   1.630 /   1.637   B   1.630 /   1.608
+  E excitatory total                                           A   2.183 /   2.188   B   2.164 /   2.139   ch1-ch2: A -0.005, B +0.025
+  I inhibitory total                                           A   1.061 /   0.988   B   1.007 /   1.046   ch1-ch2: A +0.073, B -0.040
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+
+rest (300 ms before each stimulus): drive onto action-channel MSNs by source (uS*Hz per cell); pre rate brain / bench (Hz); Fano 5 ms (1 = Poisson)
+  d1 I fs->d1                                                       0.003   pre   0.3          Fano  3.48
+  d1 I msn->msn                                                     0.010   pre   2.5          Fano 51.03
+  d1 I d1->d1 (other channels)                                      0.409   pre   2.5          Fano 51.03
+  d1 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.208   pre   7.3 / 11.1   Fano 39.46
+  d1 E L.prefrontal_cortex.l5->L.basal_ganglia:cortex               0.189   pre   6.9 /  7.4   Fano 16.94
+  d1 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.154   pre   5.5 /  5.2   Fano  5.89
+  d1 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.065   pre   2.6 /  0.0   Fano  1.14
+  d1 total: E 0.617, I 0.422;  rest rate 2.12 Hz
+  d2 I fs->d2                                                       0.003   pre   0.3          Fano  3.48
+  d2 I msn->msn                                                     0.010   pre   2.5          Fano 51.03
+  d2 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.194   pre   7.3 / 11.1   Fano 39.46
+  d2 E L.prefrontal_cortex.l5->L.basal_ganglia:cortex               0.182   pre   6.9 /  7.4   Fano 16.94
+  d2 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.146   pre   5.5 /  5.2   Fano  5.89
+  d2 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.017   pre   2.6 /  0.0   Fano  1.14
+  d2 total: E 0.539, I 0.014;  rest rate 2.77 Hz
+
+gate acceptance in the brain: no action < 15% 11/16 OUT; premature 0 0 OK; rest D1 < 2 Hz 2.12 OUT; rest D2 < 2 Hz 2.77 OUT; winner D1 >= 15 Hz 6.0 (mean over trials) OUT  -> FAIL

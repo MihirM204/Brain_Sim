@@ -1,0 +1,6 @@
+acetylcholine (powered: seeds (1, 2, 3), 2 s, stimulus from 1 s): FAIL
+  levels 1.32, 1.35, 1.31; mean CA1 theta ratio 2.82 -> 2.30 (x0.81, needs >= 1.3); mean cortex L2/3 9.39 -> 9.91 Hz
+  standard error of the log ratio across seeds 0.149
+  seed 1: level 1.319, theta_a 2.921, theta_b 1.944, cx_a 9.441, cx_b 9.201
+  seed 2: level 1.349, theta_a 2.727, theta_b 1.929, cx_a 9.442, cx_b 10.127
+  seed 3: level 1.311, theta_a 2.819, theta_b 3.014, cx_a 9.301, cx_b 10.399

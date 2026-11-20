@@ -1,0 +1,27 @@
+manifest: {"time": "2026-11-18T13:02:36", "commit": "6dfd579", "dirty_model_files": [], "scale": 1.0, "argv": ["brain/run_task.py", "--scale", "1.0", "--dt", "0.05", "--seed", "1", "--modules", "full", "--trials", "4", "--threads", "5", "--no-learning", "--no-figure", "--name", "sd_learned_replay", "--load-ckpt", "brain/results/ckpt/sd_full_tc2_pass.npz"], "options": {"allow_dirty": false, "both": false, "checkpoint": null, "delay": 0.0, "dt": 0.05, "go_scale": null, "homeo": "off", "homeo_g0": null, "load_ckpt": "brain/results/ckpt/sd_full_tc2_pass.npz", "modules": "full", "name": "sd_learned_replay", "no_early_stop": false, "no_early_warning": false, "no_figure": true, "no_learning": true, "parallel_loops": false, "resume": false, "scale": 1.0, "seed": 1, "settle_only": false, "tc": null, "threads": 5, "trials": 4}, "outputs": ["/Users/mihir/Documents/GitHub/brain-sim/brain/results/task_sd_learned_replay.txt"], "host_cores": 10}
+world: 4 trials, delay 0 ms, 6.4 s of simulated time
+building the brain ... (about a minute)
+modules: brainstem, cerebellum, thalamus, basal_ganglia, hippocampus, sensory_cortex, association_cortex, prefrontal_cortex, motor_cortex
+learned weights loaded from brain/results/ckpt/sd_full_tc2_pass.npz (after trial 77) on 14400 synapses
+5794 cells, 119208 compartments, 9 regions, 44 pathways wired
+[live feed: recording every frame to /Users/mihir/Documents/GitHub/brain-sim/brain/results/replay/sd_learned]
+  task trial 1/4 waiting    0%  elapsed 3s  left --  dopamine 1.75
+  task trial 1/4 waiting   10%  elapsed 2m21s  left 20m49s  dopamine 0.92
+  task trial 1/4 stimulus A   20%  elapsed 4m24s  left 17m37s  dopamine 1.06
+  trial  1  stimulus A (wants 1)  action 1  correct    D1 23/0 (non-motor 26, rest 5.6) GPi 22/68 (non-motor 25) relay 6.1/2.6 motor 7.4/5.8 Hz  outcome +0.20 nA  dopamine 1.06  [6 min]
+  task trial 1/4 outcome   30%  elapsed 6m25s  left 15m00s  1/1 correct, dopamine 1.50
+  task trial 2/4 stimulus A   40%  elapsed 8m26s  left 12m39s  1/1 correct, dopamine 1.06
+  trial  2  stimulus A (wants 1)  action 1  correct    D1 24/0 (non-motor 26, rest 4.7) GPi 22/70 (non-motor 22) relay 5.6/2.1 motor 7.1/5.7 Hz  outcome +0.20 nA  dopamine 1.06  [10 min]
+  task trial 2/4 outcome   50%  elapsed 10m24s  left 10m24s  2/2 correct, dopamine 1.53
+  task trial 3/4 stimulus A   60%  elapsed 11m50s  left 7m53s  2/2 correct, dopamine 1.01
+  trial  3  stimulus A (wants 1)  action 1  correct    D1 23/0 (non-motor 25, rest 3.5) GPi 20/69 (non-motor 26) relay 5.9/2.0 motor 7.3/4.7 Hz  outcome +0.20 nA  dopamine 0.96  [13 min]
+  task trial 3/4 outcome   70%  elapsed 13m18s  left 5m42s  3/3 correct, dopamine 1.52
+  task trial 4/4 stimulus B   80%  elapsed 14m44s  left 3m39s  3/3 correct, dopamine 1.10
+  trial  4  stimulus B (wants 2)  action 2  correct    D1 0/24 (non-motor 20, rest 7.0) GPi 70/23 (non-motor 27) relay 3.4/8.4 motor 6.8/11.2 Hz  outcome +0.20 nA  dopamine 1.13  [16 min]
+  task trial 4/4 outcome   90%  elapsed 16m08s  left 1m45s  4/4 correct, dopamine 1.49
+  task done in 17m31s  4 trials, 4 correct, 6.4 s simulated
+  [OUT] the world works                          stimulus decodable from sensory L2/3 in 75% of trials (leave-one-out); acted in 4/4 trials, 100% correct (chance 50%)
+        expected: stimuli decodable >= 90%; an action in >= half the trials
+  [OK ] dopamine cells stay alive                dopamine cells fire 5.0 Hz over the last 2 s
+        expected: still pacing >= 1.5 Hz at the end (no depolarisation block)
+  sd_learned_replay: FAIL

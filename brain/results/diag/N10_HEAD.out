@@ -1,0 +1,12 @@
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 2m00s  left 18m05s  t = 410 ms
+  brain    20%  elapsed 3m53s  left 15m32s  t = 810 ms
+  brain    30%  elapsed 5m44s  left 13m24s  t = 1210 ms
+  brain    40%  elapsed 7m35s  left 11m23s  t = 1610 ms
+  brain    50%  elapsed 9m27s  left 9m27s  t = 2010 ms
+  brain    60%  elapsed 11m18s  left 7m32s  t = 2410 ms
+  brain    70%  elapsed 13m11s  left 5m39s  t = 2810 ms
+  brain    80%  elapsed 15m02s  left 3m45s  t = 3210 ms
+  brain    90%  elapsed 16m54s  left 1m52s  t = 3610 ms
+  brain done in 18m43s  4000 ms in 1125 s
+N10 HEAD: written N10_HEAD.json; dt 0.05; cortex synchrony (run_brain) 1.30

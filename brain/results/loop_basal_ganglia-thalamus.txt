@@ -1,17 +1,17 @@
 basal_ganglia-thalamus
-  [OK ] direct path releases, indirect path holds the motor thalamus D1 drive: GPi 59->13 Hz, motor relay 1.3->11.3 Hz (x8.97); D2 drive: GPi 59->70 Hz, motor relay 1.3->0.9 Hz (x0.68)
+  [OK ] direct path releases, indirect path holds the motor thalamus D1 drive: GPi 55->14 Hz, motor relay 1.9->11.0 Hz (x5.94); D2 drive: GPi 56->67 Hz, motor relay 1.7->1.1 Hz (x0.65)
         expected: motor relay > 1.3x with D1 drive, < 0.85x with D2 drive (channel 0)
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (1180 cells, 17020 compartments, 184 s; 500-3400 ms):
-        OK  L.thalamus.sensory_relay               14.0 Hz (max    23, CV 0.91, silent   0%)  range 1-40
-        OK  L.thalamus.motor_relay                  1.1 Hz (max     3, CV 0.77, silent   9%)  range 1-40
-        OK  L.thalamus.mediodorsal_relay            1.8 Hz (max     6, CV 0.77, silent   1%)  range 1-40
-        OK  L.thalamus.reticular                   14.9 Hz (max    22, CV 0.81, silent   0%)  range 2-50
-        OK  L.basal_ganglia.msn_d1                  0.0 Hz (max     1, CV nan, silent  93%)  range 0-8
-        OK  L.basal_ganglia.msn_d2                  6.2 Hz (max    20, CV 0.58, silent  67%)  range 0-8
+        health of the last assembly (1180 cells, 17020 compartments, 320 s; 500-3400 ms):
+        OK  L.thalamus.sensory_relay               13.8 Hz (max    22, CV 0.90, silent   0%)  range 1-40
+        OK  L.thalamus.motor_relay                  1.3 Hz (max     4, CV 0.75, silent   3%)  range 1-40
+        OK  L.thalamus.mediodorsal_relay            2.1 Hz (max     6, CV 0.79, silent   2%)  range 1-40
+        OK  L.thalamus.reticular                   15.1 Hz (max    23, CV 0.83, silent   0%)  range 2-50
+        OK  L.basal_ganglia.msn_d1                  0.3 Hz (max     2, CV 0.54, silent  45%)  range 0-8
+        OK  L.basal_ganglia.msn_d2                  6.3 Hz (max    21, CV 0.58, silent  67%)  range 0-8
         OK  L.basal_ganglia.striatal_fs             0.0 Hz (max     0, CV nan, silent 100%)  range 0-60
-        OK  L.basal_ganglia.gpe                    26.5 Hz (max    32, CV 0.17, silent   0%)  range 15-80
-        OK  L.basal_ganglia.gpi                    63.8 Hz (max    68, CV 0.41, silent   0%)  range 20-100
-        OK  L.basal_ganglia.stn                    12.1 Hz (max    20, CV 0.98, silent   0%)  range 5-50
+        OK  L.basal_ganglia.gpe                    26.2 Hz (max    31, CV 0.17, silent   0%)  range 15-80
+        OK  L.basal_ganglia.gpi                    61.4 Hz (max    67, CV 0.44, silent   0%)  range 20-100
+        OK  L.basal_ganglia.stn                    11.7 Hz (max    20, CV 0.98, silent   0%)  range 5-50
   basal_ganglia-thalamus: PASS

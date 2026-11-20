@@ -3,7 +3,7 @@ corpus_callosum
         expected: 3 seeds x 10 s: mean cross-correlation within +-10 ms higher with the callosum by >= 3 SE, < 0.6 (coupled, not locked); all layers in range
   [OK ] health of every region (last assembly)   every population inside its physiological range
         expected: rates in range, no runaway
-        health of the last assembly (1380 cells, 38520 compartments, 1623 s; 500-10000 ms):
+        health of the last assembly (1380 cells, 38520 compartments, 2681 s; 500-10000 ms):
         OK  L.sensory_cortex.l4                     9.0 Hz (max    15, CV 0.59, silent   0%)  range 0.3-20
         OK  L.sensory_cortex.l23                    3.2 Hz (max     7, CV 0.72, silent   0%)  range 0.3-20
         OK  L.sensory_cortex.l5                     5.7 Hz (max     9, CV 0.62, silent   0%)  range 0.3-20

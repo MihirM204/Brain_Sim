@@ -1,0 +1,23 @@
+  basal_ganglia     0%  elapsed 0s  left --  t = 10 ms
+  basal_ganglia    10%  elapsed 27s  left 4m11s  t = 310 ms
+  basal_ganglia    20%  elapsed 54s  left 3m39s  t = 610 ms
+  basal_ganglia    30%  elapsed 1m21s  left 3m10s  t = 910 ms
+  basal_ganglia    40%  elapsed 1m48s  left 2m43s  t = 1210 ms
+  basal_ganglia    50%  elapsed 2m15s  left 2m15s  t = 1510 ms
+  basal_ganglia    60%  elapsed 2m43s  left 1m48s  t = 1810 ms
+  basal_ganglia    70%  elapsed 3m10s  left 1m21s  t = 2110 ms
+  basal_ganglia    80%  elapsed 3m37s  left 54s  t = 2410 ms
+  basal_ganglia    90%  elapsed 4m04s  left 27s  t = 2710 ms
+  basal_ganglia done in 4m30s  3000 ms in 271 s
+  basal_ganglia     0%  elapsed 1s  left --  t = 10 ms
+  basal_ganglia    10%  elapsed 56s  left 8m27s  t = 310 ms
+  basal_ganglia    20%  elapsed 1m50s  left 7m23s  t = 610 ms
+  basal_ganglia    30%  elapsed 2m45s  left 6m26s  t = 910 ms
+  basal_ganglia    40%  elapsed 3m40s  left 5m30s  t = 1210 ms
+  basal_ganglia    50%  elapsed 4m34s  left 4m34s  t = 1510 ms
+  basal_ganglia    60%  elapsed 5m29s  left 3m39s  t = 1810 ms
+  basal_ganglia    70%  elapsed 6m24s  left 2m44s  t = 2110 ms
+  basal_ganglia    80%  elapsed 7m19s  left 1m49s  t = 2410 ms
+  basal_ganglia    90%  elapsed 8m13s  left 54s  t = 2710 ms
+  basal_ganglia done in 9m06s  3000 ms in 547 s
+t1 True GPi 57 Hz with dopamine, 83 Hz without; direct-path pause to 0.28 of baseline with dopamine, 0.90 without; D2 0.00 -> 20.36 Hz

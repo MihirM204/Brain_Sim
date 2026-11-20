@@ -1,0 +1,3 @@
+bench options: excitatory background x0.487
+N8 {"name": "B4_tc_4", "W": 5.5, "L": 1.9, "compete": 2.0, "tc": 4.0, "l5x": 1.0, "bg": 0.487, "trials": 32, "l5_cells": 170, "l5_rest": 4.1760110294117645, "winner": 5.693014705882353, "loser": 3.2123161764705883, "ratio": 1.7799649706406284, "sd_log": 0.20004966339082705, "distance": 2.1836164826051183, "under": 0.0, "rest_splits": 0.28125, "dt": 0.05, "seed": 1, "budget": {"E_winner": 0.605960915949863, "E_loser": 0.3964908324872373, "I_winner": 2.6223456963656995, "I_loser": 2.812214692008055, "E_rest": 0.45822255890621805, "I_rest": 2.5793955228260144}, "options": "excitatory background x0.487"}
+conductance budget onto L5 (uS*Hz per cell): rest E 0.458 I 2.579; response window winner E 0.606 I 2.622, loser E 0.396 I 2.812

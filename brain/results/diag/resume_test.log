@@ -1,0 +1,36 @@
+manifest: {"time": "2026-11-17T13:19:19", "commit": "5d760ac", "dirty_model_files": [], "scale": 1.0, "argv": ["brain/run_task.py", "--scale", "1.0", "--modules", "reduced", "--trials", "4", "--threads", "2", "--no-figure", "--name", "resume_test"], "options": {"allow_dirty": false, "both": false, "checkpoint": "/Users/mihir/Documents/GitHub/brain-sim/brain/results/ckpt/resume_test.npz", "delay": 0.0, "homeo": "off", "homeo_g0": null, "modules": "reduced", "name": "resume_test", "no_early_stop": false, "no_early_warning": false, "no_figure": true, "no_learning": false, "resume": false, "scale": 1.0, "seed": 1, "threads": 2, "trials": 4}, "outputs": ["/Users/mihir/Documents/GitHub/brain-sim/brain/results/task_resume_test.txt", "/Users/mihir/Documents/GitHub/brain-sim/brain/results/ckpt/resume_test.npz"], "host_cores": 10}
+world: 4 trials, delay 0 ms, 6.4 s of simulated time
+building the brain ... (about a minute)
+modules: brainstem, thalamus, basal_ganglia, sensory_cortex, motor_cortex
+2573 cells, 57266 compartments, 5 regions, 21 pathways wired
+  task trial 1/4 waiting    0%  elapsed 7s  left --  dopamine 1.75
+  task trial 1/4 waiting   10%  elapsed 5m35s  left 50m15s  dopamine 0.91
+  task trial 1/4 stimulus A   20%  elapsed 11m32s  left 46m10s  dopamine 1.04
+  trial  1  stimulus A (wants 1)  action 1  correct    D1 10/4 GPi 33/44 relay 2.9/1.8 motor 5.4/4.4 Hz  outcome +0.20 nA  dopamine 1.05  [15 min]
+manifest: {"time": "2026-11-17T13:34:45", "commit": "a1683ab", "dirty_model_files": [], "scale": 1.0, "argv": ["brain/run_task.py", "--scale", "1.0", "--modules", "reduced", "--trials", "4", "--threads", "2", "--no-figure", "--name", "resume_test", "--resume"], "options": {"allow_dirty": false, "both": false, "checkpoint": "/Users/mihir/Documents/GitHub/brain-sim/brain/results/ckpt/resume_test.npz", "delay": 0.0, "homeo": "off", "homeo_g0": null, "modules": "reduced", "name": "resume_test", "no_early_stop": false, "no_early_warning": false, "no_figure": true, "no_learning": false, "resume": true, "scale": 1.0, "seed": 1, "threads": 2, "trials": 4}, "outputs": ["/Users/mihir/Documents/GitHub/brain-sim/brain/results/task_resume_test.txt", "/Users/mihir/Documents/GitHub/brain-sim/brain/results/ckpt/resume_test.npz"], "host_cores": 10}
+resuming after trial 1 from /Users/mihir/Documents/GitHub/brain-sim/brain/results/ckpt/resume_test.npz
+world: 4 trials, delay 0 ms, 5.1 s of simulated time
+building the brain ... (about a minute)
+modules: brainstem, thalamus, basal_ganglia, sensory_cortex, motor_cortex
+2573 cells, 57266 compartments, 5 regions, 21 pathways wired
+  task trial 2/3 waiting    0%  elapsed 7s  left --  dopamine 1.75
+  task trial 2/3 waiting   10%  elapsed 4m40s  left 41m06s  dopamine 1.21
+  task trial 2/3 stimulus A   20%  elapsed 9m12s  left 36m48s  dopamine 1.07
+  task trial 2/3 stimulus A   30%  elapsed 13m51s  left 32m19s  dopamine 0.96
+  trial  2  stimulus A (wants 1)  action 0  no action  D1 8/6 GPi 36/43 relay 3.6/2.8 motor 5.1/5.2 Hz  outcome +0.00 nA  dopamine 1.05  [15 min]
+  task trial 2/3 outcome   40%  elapsed 18m34s  left 27m51s  0/1 correct, dopamine 1.00
+  task trial 3/3 stimulus A   50%  elapsed 23m01s  left 22m50s  0/1 correct, dopamine 0.98
+  trial  3  stimulus A (wants 1)  action 1  correct    D1 12/5 GPi 38/53 relay 3.8/1.1 motor 6.1/4.5 Hz  outcome +0.20 nA  dopamine 1.06  [27 min]
+  task trial 3/3 outcome   60%  elapsed 27m28s  left 18m10s  1/2 correct, dopamine 1.24
+  task trial 3/3 outcome   70%  elapsed 31m50s  left 13m31s  1/2 correct, dopamine 1.12
+  task trial 4/3 stimulus B   80%  elapsed 34m47s  left 8m35s  1/2 correct, dopamine 0.91
+  trial  4  stimulus B (wants 2)  action 0  no action  D1 8/9 GPi 42/38 relay 1.8/2.1 motor 5.0/4.4 Hz  outcome +0.00 nA  dopamine 0.95  [37 min]
+  task trial 4/3 outcome   90%  elapsed 39m23s  left 4m16s  1/3 correct, dopamine 1.02
+  task done in 44m10s  4 trials, 2 correct, 5.1 s simulated
+  [OUT] learns the mapping from reward           first half 50% correct, second half 50% (1/2); stimulus decodable from sensory L2/3 in 67%
+        expected: trials 41-80 >= 30 correct and more than 1-40 (pass at 80), else trials 61-120 >= 45 and more than 1-60 (two chances: slightly more lenient than the single 120-trial criterion)
+  [OUT] striatal weights encode the mapping      go-weight contrast: channel 1 A-B +0.06, channel 2 B-A -0.00; stimulus bias toward the rewarded action: A +0.04, B +0.01 (w/w0); A -> action 1: D1 1.05 D2 0.93 | action 2: D1 1.00 D2 0.97; B -> action 1: D1 0.99 D2 1.02 | action 2: D1 1.00 D2 1.02
+        expected: channel 1 prefers A and channel 2 prefers B by > 0.05 w/w0
+  [OK ] dopamine cells stay alive                dopamine cells fire 4.4 Hz over the last 2 s
+        expected: still pacing >= 1.5 Hz at the end (no depolarisation block)
+  resume_test: FAIL

@@ -1,0 +1,26 @@
+world: 4 trials, delay 0 ms, 6.4 s of simulated time
+building the brain ... (about a minute)
+modules: brainstem, cerebellum, thalamus, basal_ganglia, hippocampus, sensory_cortex, association_cortex, prefrontal_cortex, motor_cortex
+5794 cells, 119208 compartments, 9 regions, 46 pathways wired
+  task trial 1/4 waiting    0%  elapsed 2s  left --  dopamine 1.75
+  task trial 1/4 waiting   10%  elapsed 1m45s  left 15m50s  dopamine 0.96
+  task trial 1/4 stimulus A   20%  elapsed 3m29s  left 13m57s  dopamine 0.99
+  trial  1  stimulus A (wants 1)  action 0  no action  D1 2/4 GPi 55/49 relay 1.1/1.4 motor 4.5/4.7 Hz  outcome +0.00 nA  dopamine 1.08  [5 min]
+  task trial 1/4 outcome   30%  elapsed 5m12s  left 12m09s  0/1 correct, dopamine 1.16
+  task trial 2/4 stimulus A   40%  elapsed 6m59s  left 10m25s  0/1 correct, dopamine 1.13
+  trial  2  stimulus A (wants 1)  action 0  no action  D1 5/5 GPi 51/54 relay 4.4/4.3 motor 7.3/7.6 Hz  outcome +0.00 nA  dopamine 1.21  [8 min]
+  task trial 2/4 outcome   50%  elapsed 8m43s  left 8m40s  0/2 correct, dopamine 1.20
+  task trial 3/4 stimulus A   60%  elapsed 10m27s  left 6m55s  0/2 correct, dopamine 1.13
+  trial  3  stimulus A (wants 1)  action 1  correct    D1 2/2 GPi 53/58 relay 1.8/0.9 motor 4.6/3.4 Hz  outcome +0.20 nA  dopamine 1.09  [12 min]
+  task trial 3/4 outcome   70%  elapsed 12m11s  left 5m11s  1/3 correct, dopamine 1.45
+  task trial 4/4 stimulus B   80%  elapsed 13m56s  left 3m26s  1/3 correct, dopamine 1.10
+  trial  4  stimulus B (wants 2)  action 2  correct    D1 4/10 GPi 59/46 relay 7.7/10.8 motor 9.6/12.9 Hz  outcome +0.20 nA  dopamine 1.07  [15 min]
+  task trial 4/4 outcome   90%  elapsed 15m40s  left 1m42s  2/4 correct, dopamine 1.42
+  task done in 17m23s  4 trials, 2 correct, 6.4 s simulated
+  [OUT] learns the mapping from reward           first half 0% correct, second half 100% (2/2); stimulus decodable from sensory L2/3 in 75%
+        expected: second half >= 75% correct and better than the first
+  [OUT] striatal weights encode the mapping      go-weight contrast: channel 1 A-B +0.03, channel 2 B-A +0.06; stimulus bias toward the rewarded action: A +0.05, B +0.04 (w/w0); A -> action 1: D1 1.01 D2 1.02 | action 2: D1 0.97 D2 1.09; B -> action 1: D1 0.98 D2 1.01 | action 2: D1 1.02 D2 0.98
+        expected: channel 1 prefers A and channel 2 prefers B by > 0.05 w/w0
+  [OK ] dopamine cells stay alive                dopamine cells fire 5.0 Hz over the last 2 s
+        expected: still pacing >= 1.5 Hz at the end (no depolarisation block)
+  sd_probe: FAIL

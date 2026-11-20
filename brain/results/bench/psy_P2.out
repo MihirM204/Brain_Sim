@@ -1,0 +1,32 @@
+  psychometric     0%  elapsed 2s  left --  5 running
+  psy_P2_c0_s1: right 12, wrong 18, none 10 (175.2 s/trial)
+  psychometric    20%  elapsed 1h57m  left 7h49m  4 running
+  psy_P2_c0.4_s1: right 37, wrong 1, none 2 (175.3 s/trial)
+  psychometric    40%  elapsed 1h57m  left 2h56m  3 running
+  psy_P2_c0.2_s1: right 32, wrong 6, none 2 (182.1 s/trial)
+  psychometric    60%  elapsed 2h01m  left 1h21m  2 running
+  psy_P2_c0.1_s1: right 18, wrong 15, none 7 (182.2 s/trial)
+  psychometric    80%  elapsed 2h01m  left 30m29s  1 running
+  psy_P2_c0.8_s1: right 39, wrong 0, none 1 (184.5 s/trial)
+  psychometric   100%  elapsed 2h03m  left 0s  0 running
+  psychometric done in 2h03m
+
+psychometric curve  2026-11-16 02:12  scale 1  seed 1  40 trials per point  gpi_frac 0.6  (Wilson 95% intervals)
+model: cortex->MSN x1, go cue x0.25, NMDA ratio 0.3, lateral x1, stimulus column 11.7625 Hz (sensory L5 from brain/results/probe_sensory_nogo_s4_c8_prof.json: stimulus period 11.8 / 3.3 / 3.4, response 9.5 / 3.9 / 4.0, rest 5.2 Hz), ITI 600 ms, wrong-action r -0.5, no-action feedback on, eligibility default
+    c  P(right)                 P(wrong)                 P(none)                  rest D1 / D2 / GPi
+ 0.00  12/40 =  30% [ 18- 45]   18/40 =  45% [ 31- 60]   10/40 =  25% [ 14- 40]   1.49 / 2.65 / 61 Hz
+       action 1 15/40 =  38% [ 24- 53], action 2 15/40 =  38% [ 24- 53];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 7, action 2 10, none 3;  B -> action 1 8, action 2 5, none 7
+ 0.10  18/40 =  45% [ 31- 60]   15/40 =  38% [ 24- 53]    7/40 =  18% [  9- 32]   1.49 / 2.66 / 61 Hz
+       action 1 12/40 =  30% [ 18- 45], action 2 21/40 =  52% [ 37- 67];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 7, action 2 10, none 3;  B -> action 1 5, action 2 11, none 4
+ 0.20  32/40 =  80% [ 65- 90]    6/40 =  15% [  7- 29]    2/40 =   5% [  1- 17]   1.49 / 2.66 / 61 Hz
+       action 1 12/40 =  30% [ 18- 45], action 2 26/40 =  65% [ 50- 78];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 12, action 2 6, none 2;  B -> action 1 0, action 2 20, none 0
+ 0.40  37/40 =  92% [ 80- 97]    1/40 =   2% [  0- 13]    2/40 =   5% [  1- 17]   1.53 / 2.65 / 61 Hz
+       action 1 18/40 =  45% [ 31- 60], action 2 20/40 =  50% [ 35- 65];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 18, action 2 1, none 1;  B -> action 1 0, action 2 19, none 1
+ 0.80  39/40 =  98% [ 87-100]    0/40 =   0% [  0-  9]    1/40 =   2% [  0- 13]   1.55 / 2.65 / 61 Hz
+       action 1 19/40 =  48% [ 33- 63], action 2 20/40 =  50% [ 35- 65];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 19, action 2 0, none 1;  B -> action 1 0, action 2 20, none 0
+summary: brain/results/bench_psychometric_P2.txt

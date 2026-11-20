@@ -1,0 +1,2 @@
+options: none
+N9 {"name": "cal_bgbs", "modules": ["thalamus", "motor_cortex", "basal_ganglia", "brainstem"], "options": "none", "arousal": null, "relay": 1.674242424242424, "l5": 4.674866310160428, "reticular": 11.846969696969696, "l23": 9.785454545454545, "l6": 7.96969696969697, "cv50": 0.9274870252344537, "cv50_count": 0.3155115074164763, "cv400": 0.4313667478435774, "cv400_count": 0.11155016321829003, "corr_relay_l5": 0.7621694909366187, "peak_hz": 27.636363636363637, "relay_cells": 120, "dt": 0.05, "wall": 737.3178219795227}

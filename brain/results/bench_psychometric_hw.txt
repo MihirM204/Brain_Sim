@@ -1,0 +1,8 @@
+psychometric curve  2026-11-17 18:00  scale 1  seed 1  40 trials per point  gpi_frac 0.6  (Wilson 95% intervals)
+model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_full_tc1.npz (brain recording, open loop); HOMEOSTASIS on (settle <= 20)
+    c  P(right)                 P(wrong)                 P(none)                  rest D1 / D2 / GPi
+ 0.00  12/40 =  30% [ 18- 45]    8/40 =  20% [ 10- 35]   20/40 =  50% [ 35- 65]   3.13 / 4.08 / 58 Hz
+       action 1 12/40 =  30% [ 18- 45], action 2  8/40 =  20% [ 10- 35];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 7, action 2 3, none 13;  B -> action 1 5, action 2 5, none 7
+ 0.40  FAILED
+ 0.80  FAILED

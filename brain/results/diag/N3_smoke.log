@@ -1,0 +1,104 @@
+Warning: no DISPLAY environment variable.
+--No graphics will be displayed.
+model: parallel loops True, go cue x0.3, cortex->MSN x0.875, LAT_W 0.024
+learned weights loaded from brain/results/ckpt/sd_full_tc2_s3_end.npz (after trial 120) on 14400 synapses; no learning
+  brain     0%  elapsed 0s  left --  t = 10 ms
+  brain    11%  elapsed 34s  left 4m52s  t = 410 ms
+  brain    21%  elapsed 1m07s  left 4m14s  t = 810 ms
+  brain    32%  elapsed 1m40s  left 3m37s  t = 1210 ms
+  brain    42%  elapsed 2m11s  left 3m01s  t = 1610 ms
+  brain    50%  elapsed 2m35s  left 2m35s  t = 1910 ms
+  brain    61%  elapsed 3m06s  left 2m01s  t = 2310 ms
+  brain    71%  elapsed 3m37s  left 1m28s  t = 2710 ms
+  brain    82%  elapsed 4m09s  left 56s  t = 3110 ms
+  brain    92%  elapsed 4m41s  left 24s  t = 3510 ms
+  brain done in 5m04s  3800 ms in 305 s
+time step 0.05 ms
+settings: fs_w 0.001 lateral 1.0 ts 0.006 tc 2.0 ctx 1.0 sens 1.0 d2 1.0 | rest: FS 0.0 Hz, D1 5.53, D2 2.35
+dopamine level: mean 1.09, min 0.93, max 1.75
+between cues: go-cue relay patch 2.7 Hz, D1 4.39 Hz
+rest L5 rates (Hz): motor 8.4, prefrontal 7.5, association 7.4, sensory 5.7
+  A: action 1  go-cue relay 72  D1 before 6.7  FS 0.1  D2 5.3  correct  D1 26/0 (non-motor 27, rest 4.0)  GPi 18/65 (non-motor 23)  relay 4.9/1.8  motor 7.1/4.7
+  B: action 0  go-cue relay 70  D1 before 2.9  FS 0.0  D2 5.0  -  D1 0/25 (non-motor 27, rest 4.9)  GPi 65/22 (non-motor 22)  relay 0.7/3.3  motor 4.2/4.5
+a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)
+sensory L5 column rates (Hz) during the stimulus (t0..go) and the response (go..end); columns A / B / go:
+  A stimulus:  13.0 /   2.2 /   3.5   (A-B column contrast +10.8)
+  A response:   7.9 /   4.7 /   4.6   (A-B column contrast +3.2)
+  B stimulus:   2.7 /  13.4 /   4.1   (A-B column contrast -10.8)
+  B response:   4.4 /   9.9 /   4.6   (A-B column contrast -5.5)
+drive onto D1 (sum of w x pre rate per cell, uS*Hz), channel 1 / channel 2, first 50 ms after the go cue (before the race settles):
+  I msn->msn                                                   A   0.020 /   0.022   B   0.018 /   0.020
+  I d1->d1 (other channels)                                    A   0.445 /   1.701   B   5.206 /   0.000
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.115 /   0.038   B   0.154 /   0.140
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.199 /   0.164   B   0.141 /   0.143
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   3.047 /   3.008   B   2.139 /   2.138
+  E excitatory total                                           A   3.361 /   3.210   B   2.434 /   2.422   ch1-ch2: A +0.151, B +0.012
+  I inhibitory total                                           A   0.464 /   1.723   B   5.224 /   0.020   ch1-ch2: A -1.259, B +5.205
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+same, whole response window (includes the winner's feedback):
+  I fs->d1                                                     A   0.001 /   0.001   B   0.000 /   0.000
+  I msn->msn                                                   A   0.042 /   0.042   B   0.042 /   0.042
+  I d1->d1 (other channels)                                    A   0.064 /   7.776   B   7.571 /   0.057
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.180 /   0.169   B   0.118 /   0.170
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.356 /   0.214   B   0.265 /   0.352
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   2.719 /   2.762   B   2.623 /   2.654
+  E excitatory total                                           A   3.256 /   3.145   B   3.005 /   3.176   ch1-ch2: A +0.112, B -0.171
+  I inhibitory total                                           A   0.107 /   7.819   B   7.613 /   0.099   ch1-ch2: A -7.712, B +7.514
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+
+rest (300 ms before each stimulus): drive onto action-channel MSNs by source (uS*Hz per cell); pre rate brain / bench (Hz); Fano 5 ms (1 = Poisson)
+  d1 I fs->d1                                                       0.000   pre   0.0       
+  d1 I msn->msn                                                     0.012   pre   4.7          Fano 39.75
+  d1 I d1->d1 (other channels)                                      1.480   pre   4.8          Fano 47.51
+  d1 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.317   pre   9.8 / 11.1   Fano 61.04
+  d1 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.284   pre   5.8 /  5.2   Fano  5.85
+  d1 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.137   pre   3.7 /  0.0   Fano  1.49
+  d1 total: E 0.738, I 1.492;  rest rate 4.84 Hz
+  d2 I fs->d2                                                       0.000   pre   0.0       
+  d2 I msn->msn                                                     0.012   pre   4.7          Fano 39.75
+  d2 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.175   pre   9.8 / 11.1   Fano 61.04
+  d2 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.363   pre   5.8 /  5.2   Fano  5.85
+  d2 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.035   pre   3.7 /  0.0   Fano  1.49
+  d2 total: E 0.573, I 0.012;  rest rate 1.11 Hz
+
+D1 -> D1 inhibition onto each action channel, by source channel (uS*Hz per cell) [source D1 rate Hz]:
+  window onto action 1: from non-motor 0.000 [27.1 Hz; 0.000 per Hz], from action 2 3.817 [12.5 Hz; 0.304 per Hz]
+  window onto action 2: from action 1 3.916 [13.0 Hz; 0.301 per Hz], from non-motor 0.000 [27.1 Hz; 0.000 per Hz]
+  rest   onto action 1: from non-motor 0.000 [4.5 Hz; 0.000 per Hz], from action 2 1.651 [5.5 Hz; 0.302 per Hz]
+  rest   onto action 2: from action 1 1.310 [4.2 Hz; 0.310 per Hz], from non-motor 0.000 [4.5 Hz; 0.000 per Hz]
+
+motor readout: acted trials on which motor cortex followed the striatal winner 1/1 (100%, >= 75% needed); L5 half ratio, striatal winner's half / other, in the response window: mean 1.30, >= 1.15 on 1/2 trials
+
+gate acceptance in the brain: no action < 15% 1/2 OUT; premature 0 0 OK; rest D1 < 2 Hz 4.84 OUT; rest D2 < 2 Hz 1.11 OK; winner D1 >= 15 Hz 25.4 (mean over trials) OK  -> FAIL
+
+N3 readout, response window, winner half / other half (winner = the striatal winner's channel); drive in uS*Hz per cell, inhibitory negative; bursts = fraction of ISIs < 6 ms:
+  acted trials (1): relay 4.88 / 1.79 Hz, bursts 0.03 / 0.00; motor L5 7.09 / 4.68 Hz
+    drive onto the motor relay halves:
+      L.basal_ganglia.gpi->L.thalamus:gpi_motor                        -0.114 /   -0.395
+      L.cerebellum.deep_nuclear->L.thalamus:cerebellar_motor           +0.280 /   +0.272
+      L.motor_cortex.l6->L.thalamus:l6_motor                           +0.066 /   +0.066
+      reticular->relay (GABA-A)                                        -0.151 /   -0.150
+      reticular->relay (GABA-B)                                        -0.014 /   -0.014
+    drive onto the motor L5 halves:
+      L.prefrontal_cortex.l23->L.motor_cortex:feedforward              +0.029 /   +0.028
+      L.thalamus.motor_relay->L.motor_cortex:thalamus                  +0.128 /   +0.042
+      basket->l5 (own channel)                                         -1.173 /   -1.583
+      basket->pyramids                                                 -1.216 /   -1.190
+      l23->l5                                                          +0.099 /   +0.087
+      l5->l5                                                           +0.009 /   +0.009
+      martinotti->tufts                                                -0.311 /   -0.297
+  none trials (1): relay 3.29 / 0.71 Hz, bursts 0.00 / 0.00; motor L5 4.53 / 4.21 Hz
+    drive onto the motor relay halves:
+      L.basal_ganglia.gpi->L.thalamus:gpi_motor                        -0.133 /   -0.420
+      L.cerebellum.deep_nuclear->L.thalamus:cerebellar_motor           +0.309 /   +0.314
+      L.motor_cortex.l6->L.thalamus:l6_motor                           +0.057 /   +0.060
+      reticular->relay (GABA-A)                                        -0.151 /   -0.147
+      reticular->relay (GABA-B)                                        -0.015 /   -0.014
+    drive onto the motor L5 halves:
+      L.prefrontal_cortex.l23->L.motor_cortex:feedforward              +0.032 /   +0.032
+      L.thalamus.motor_relay->L.motor_cortex:thalamus                  +0.081 /   +0.021
+      basket->l5 (own channel)                                         -1.145 /   -1.151
+      basket->pyramids                                                 -0.969 /   -0.974
+      l23->l5                                                          +0.086 /   +0.082
+      l5->l5                                                           +0.007 /   +0.007
+      martinotti->tufts                                                -0.163 /   -0.164

@@ -1,0 +1,70 @@
+Warning: no DISPLAY environment variable.
+--No graphics will be displayed.
+model: parallel loops True, go cue x0.2, cortex->MSN x0.875, LAT_W 0.006
+  brain     0%  elapsed 1s  left --  t = 10 ms
+  brain    11%  elapsed 1m18s  left 11m09s  t = 410 ms
+  brain    21%  elapsed 2m35s  left 9m44s  t = 810 ms
+  brain    32%  elapsed 3m52s  left 8m22s  t = 1210 ms
+  brain    42%  elapsed 5m11s  left 7m07s  t = 1610 ms
+  brain    50%  elapsed 6m11s  left 6m11s  t = 1910 ms
+  brain    61%  elapsed 7m32s  left 4m54s  t = 2310 ms
+  brain    71%  elapsed 8m56s  left 3m38s  t = 2710 ms
+  brain    82%  elapsed 10m18s  left 2m19s  t = 3110 ms
+  brain    92%  elapsed 11m42s  left 1m00s  t = 3510 ms
+  brain done in 12m45s  3800 ms in 767 s
+settings: fs_w 0.001 lateral 1.0 ts 0.006 tc 1.0 ctx 1.0 sens 1.0 d2 1.0 | rest: FS 0.0 Hz, D1 4.74, D2 3.02
+dopamine level: mean 1.09, min 0.95, max 1.75
+between cues: go-cue relay patch 2.9 Hz, D1 3.22 Hz
+rest L5 rates (Hz): motor 6.6, prefrontal 8.9, association 7.7, sensory 5.5
+  A: action 2  go-cue relay 62  D1 before 2.4  FS 0.0  D2 1.6  wrong  D1 5/8 (non-motor 17, rest 7.1)  GPi 48/41 (non-motor 36)  relay 4.2/4.9  motor 4.6/5.6
+  B: action 2  go-cue relay 61  D1 before 1.9  FS 0.1  D2 4.0  correct  D1 7/8 (non-motor 19, rest 4.0)  GPi 48/44 (non-motor 32)  relay 5.6/7.8  motor 5.9/6.9
+a clean decision looks like: D1 35/2, GPi 15/60, relay 6/0.5, motor 6/4 (one channel wins at every stage)
+sensory L5 column rates (Hz) during the stimulus (t0..go) and the response (go..end); columns A / B / go:
+  A stimulus:   8.6 /   3.1 /   4.4   (A-B column contrast +5.5)
+  A response:   5.7 /   6.3 /   5.1   (A-B column contrast -0.6)
+  B stimulus:   2.3 /  15.3 /   2.2   (A-B column contrast -13.0)
+  B response:   3.7 /   8.8 /   5.0   (A-B column contrast -5.1)
+drive onto D1 (sum of w x pre rate per cell, uS*Hz), channel 1 / channel 2, first 50 ms after the go cue (before the race settles):
+  I msn->msn                                                   A   0.020 /   0.021   B   0.011 /   0.011
+  I d1->d1 (other channels)                                    A   0.140 /   0.349   B   0.184 /   0.352
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.176 /   0.235   B   0.271 /   0.506
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.235 /   0.205   B   0.105 /   0.089
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   1.779 /   1.758   B   1.630 /   1.658
+  E excitatory total                                           A   2.189 /   2.198   B   2.006 /   2.254   ch1-ch2: A -0.009, B -0.248
+  I inhibitory total                                           A   0.160 /   0.370   B   0.195 /   0.363   ch1-ch2: A -0.210, B -0.168
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+same, whole response window (includes the winner's feedback):
+  I fs->d1                                                     A   0.000 /   0.000   B   0.001 /   0.001
+  I msn->msn                                                   A   0.022 /   0.023   B   0.029 /   0.029
+  I d1->d1 (other channels)                                    A   0.575 /   0.385   B   0.598 /   0.536
+  E L.motor_cortex.l5->L.basal_ganglia:cortex                  A   0.194 /   0.241   B   0.249 /   0.295
+  E L.sensory_cortex.l5->L.basal_ganglia:cortex                A   0.246 /   0.235   B   0.249 /   0.239
+  E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal  A   1.568 /   1.563   B   1.536 /   1.537
+  E excitatory total                                           A   2.008 /   2.039   B   2.033 /   2.071   ch1-ch2: A -0.031, B -0.037
+  I inhibitory total                                           A   0.597 /   0.408   B   0.628 /   0.567   ch1-ch2: A +0.189, B +0.061
+    (excitatory: correct = ch1-ch2 > 0 on A, < 0 on B)
+
+rest (300 ms before each stimulus): drive onto action-channel MSNs by source (uS*Hz per cell); pre rate brain / bench (Hz); Fano 5 ms (1 = Poisson)
+  d1 I fs->d1                                                       0.001   pre   0.1          Fano  0.98
+  d1 I msn->msn                                                     0.014   pre   3.8          Fano 56.47
+  d1 I d1->d1 (other channels)                                      0.221   pre   3.0          Fano 72.21
+  d1 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.286   pre   6.7 / 11.1   Fano 31.75
+  d1 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.222   pre   5.3 /  5.2   Fano  5.35
+  d1 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.064   pre   2.6 /  0.0   Fano  1.24
+  d1 total: E 0.572, I 0.236;  rest rate 2.96 Hz
+  d2 I fs->d2                                                       0.001   pre   0.1          Fano  0.98
+  d2 I msn->msn                                                     0.014   pre   3.8          Fano 56.47
+  d2 E L.motor_cortex.l5->L.basal_ganglia:cortex                    0.264   pre   6.7 / 11.1   Fano 31.75
+  d2 E L.sensory_cortex.l5->L.basal_ganglia:cortex                  0.214   pre   5.3 /  5.2   Fano  5.35
+  d2 E L.thalamus.sensory_relay->L.basal_ganglia:thalamostriatal    0.016   pre   2.6 /  0.0   Fano  1.24
+  d2 total: E 0.495, I 0.015;  rest rate 3.33 Hz
+
+D1 -> D1 inhibition onto each action channel, by source channel (uS*Hz per cell) [source D1 rate Hz]:
+  window onto action 1: from non-motor 0.000 [17.9 Hz; 0.000 per Hz], from action 2 0.587 [7.8 Hz; 0.075 per Hz]
+  window onto action 2: from action 1 0.461 [6.3 Hz; 0.073 per Hz], from non-motor 0.000 [17.9 Hz; 0.000 per Hz]
+  rest   onto action 1: from non-motor 0.000 [5.5 Hz; 0.000 per Hz], from action 2 0.314 [4.2 Hz; 0.075 per Hz]
+  rest   onto action 2: from action 1 0.129 [1.7 Hz; 0.074 per Hz], from non-motor 0.000 [5.5 Hz; 0.000 per Hz]
+
+motor readout: acted trials on which motor cortex followed the striatal winner 2/2 (100%, >= 75% needed); L5 half ratio, striatal winner's half / other, in the response window: mean 1.20, >= 1.15 on 2/2 trials
+
+gate acceptance in the brain: no action < 15% 0/2 OK; premature 0 0 OK; rest D1 < 2 Hz 2.96 OUT; rest D2 < 2 Hz 3.33 OUT; winner D1 >= 15 Hz 7.8 (mean over trials) OUT  -> FAIL

@@ -1,0 +1,9 @@
+settle   1  D1  1.24 Hz (avg  1.24) g 1.137  D2  0.47 Hz (avg  0.47) g 1.147  rest D1 0.49 D2 0.18  [ 191 s]
+settle   2  D1  3.02 Hz (avg  1.68) g 1.292  D2  3.03 Hz (avg  1.11) g 1.314  rest D1 2.46 D2 3.35  [ 319 s]
+settled after 2 mini-trials (limit reached): mean g D1 1.292, D2 1.314
+trial   3  A (wants 1)  action 0  none   D1  4.9/10.5  D2  7.4/ 7.5  FS  0.0  GPi  62-> 53 /  59-> 43 Hz  [ 467 s]
+trial   4  B (wants 2)  action 1  wrong  D1 13.4/ 4.8  D2  7.3/ 6.4  FS  0.0  GPi  73-> 36 /  69-> 54 Hz  [ 613 s]
+right  0/2 =   0% [  0- 66]   wrong  1/2 =  50% [  9- 91]   none  1/2 =  50% [  9- 91]
+rest (300 ms before each stimulus): D1 2.45 Hz, D2 3.74 Hz, GPi 60 Hz
+wall 613 s, 306.3 s per trial
+homeostasis: settled after 2 trials; gains D1 1.355 [0.77-1.40], D2 1.381 [1.11-1.40]; running rate D1 1.63 / D2 1.40 Hz (targets 3.5 / 3.0)

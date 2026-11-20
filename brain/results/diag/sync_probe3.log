@@ -1,0 +1,6 @@
+knobs: tc 1.0, g_compete model, dropped -
+reduced     (brainstem, thalamus, basal_ganglia, sensory_cortex, motor_cortex): motor L5 4.1 Hz Fano 3.1; sensory L5 5.6 Hz Fano 6.8; motor relay 2.9 Hz Fano 5.7; D1 0.26 Fano 22.3, D2 0.18, GPi 58 Fano 3.0
+full        (brainstem, cerebellum, thalamus, basal_ganglia, hippocampus, sensory_cortex, association_cortex, prefrontal_cortex, motor_cortex): motor L5 5.2 Hz Fano 19.5; prefrontal L5 7.8 Hz Fano 17.8; association L5 7.0 Hz Fano 10.1; sensory L5 5.5 Hz Fano 6.6; motor relay 4.7 Hz Fano 32.5; D1 2.02 Fano 38.9, D2 2.10, GPi 61 Fano 4.9
+knobs: cb model, tc 0.7, g_compete model, dropped -
+motor_thal  (thalamus, motor_cortex): motor L5 4.7 Hz Fano 2.6; motor relay 7.9 Hz Fano 5.0
+reduced     (brainstem, thalamus, basal_ganglia, sensory_cortex, motor_cortex): motor L5 4.1 Hz Fano 3.0; sensory L5 5.5 Hz Fano 6.3; motor relay 3.4 Hz Fano 6.2; D1 0.15 Fano 5.5, D2 0.11, GPi 56 Fano 2.8

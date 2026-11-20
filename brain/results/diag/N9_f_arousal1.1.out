@@ -1,0 +1,2 @@
+options: none; arousal 1.1
+N9 {"name": "f_arousal1.1", "modules": ["thalamus", "motor_cortex", "basal_ganglia", "brainstem", "cerebellum"], "options": "none", "arousal": 1.1, "relay": 6.445454545454546, "l5": 8.418181818181818, "reticular": 15.406060606060606, "l23": 13.789090909090907, "l6": 10.511111111111111, "cv50": 0.9016129243840201, "cv50_count": 0.16080427850326412, "cv400": 0.3270548863078507, "cv400_count": 0.056852897886734116, "corr_relay_l5": 0.8005857201081076, "peak_hz": 30.363636363636363, "relay_cells": 120, "dt": 0.05, "wall": 869.3694930076599}

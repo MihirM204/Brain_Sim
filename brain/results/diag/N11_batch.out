@@ -1,0 +1,57 @@
+N11 (review 20 Nov 2026, 07:50): the one-sided brain at rest (run_task's build, task background input, no trial, learning
+off), dt 0.05, 4.5 s, measured 0.5-4.5 s. CV400 / CV50 = absolute CV of the population rate in 400 ms windows / 50 ms bins,
+(x) = over the counting value; pair r = mean correlation of 50 ms spike counts over 200 random pairs of active cells.
+
+== s1.0_seed3: scale 1.0, seed 3, 5794 cells, 10 min; range OK
+   population       cells   rate  CV400   (x)   CV50   (x)  pair r
+   motor_relay        120   4.92  0.368   5.7  1.080   5.9   0.342
+   motor_l5           170   7.20  0.209   4.6  0.747   5.8   0.296
+   motor_l23          200  12.08  0.134   4.2  0.516   5.7   0.297
+   prefrontal_l23     280  13.39  0.095   3.7  0.503   6.9   0.266
+   deep_nuclei         16  24.73  0.099   1.3  0.459   2.0   0.374
+   pontine             48   5.71  0.110   1.1  0.590   2.2   0.144
+   gpi                 60  58.32  0.037   1.4  0.164   2.2   0.228
+   sensory_l23        240   3.33  0.069   1.2  0.350   2.2   0.019
+== s1.0_seed1: scale 1.0, seed 1, 5794 cells, 10 min; range OK
+   population       cells   rate  CV400   (x)   CV50   (x)  pair r
+   motor_relay        120   4.89  0.256   3.9  1.119   6.1   0.370
+   motor_l5           170   6.83  0.157   3.4  0.731   5.6   0.258
+   motor_l23          200  11.96  0.118   3.6  0.551   6.0   0.319
+   prefrontal_l23     280  13.71  0.115   4.5  0.505   7.0   0.303
+   deep_nuclei         16  25.52  0.091   1.2  0.482   2.2   0.433
+   pontine             48   5.42  0.115   1.2  0.662   2.4   0.306
+   gpi                 60  58.85  0.031   1.2  0.142   1.9   0.189
+   sensory_l23        240   3.00  0.131   2.2  0.403   2.4   0.024
+== s2.0_seed3: scale 2.0, seed 3, 11588 cells, 22 min; range OK
+   population       cells   rate  CV400   (x)   CV50   (x)  pair r
+   motor_relay        240   5.52  0.547  12.6  1.041   8.5   0.379
+   motor_l5           340   7.49  0.336  10.7  0.776   8.8   0.341
+   motor_l23          400  12.72  0.196   8.8  0.514   8.2   0.316
+   prefrontal_l23     560  12.92  0.075   4.0  0.475   9.0   0.235
+   deep_nuclei         32  24.80  0.099   1.8  0.432   2.7   0.386
+   pontine             96   5.84  0.198   3.0  0.577   3.1   0.242
+   gpi                120  58.18  0.031   1.6  0.129   2.4   0.155
+   sensory_l23        480   3.01  0.061   1.5  0.327   2.8   0.015
+== s2.0_seed1: scale 2.0, seed 1, 11588 cells, 21 min; range OK
+   population       cells   rate  CV400   (x)   CV50   (x)  pair r
+   motor_relay        240   5.36  0.290   6.6  1.005   8.1   0.342
+   motor_l5           340   7.47  0.165   5.3  0.751   8.5   0.336
+   motor_l23          400  12.69  0.099   4.5  0.541   8.6   0.354
+   prefrontal_l23     560  13.03  0.115   6.2  0.431   8.2   0.211
+   deep_nuclei         32  24.42  0.085   1.5  0.373   2.3   0.254
+   pontine             96   5.88  0.087   1.3  0.529   2.8   0.217
+   gpi                120  57.22  0.032   1.7  0.158   2.9   0.215
+   sensory_l23        480   2.88  0.105   2.5  0.314   2.6   0.018
+== s4.0_seed3: scale 4.0, seed 3, 23176 cells, 23 min; range OK
+   population       cells   rate  CV400   (x)   CV50   (x)  pair r
+   motor_relay        480   6.50  0.211   7.4  0.756   9.4   0.257
+   motor_l5           680   8.45  0.158   7.6  0.646  10.9   0.316
+   motor_l23          800  13.98  0.108   7.2  0.466  11.0   0.340
+   prefrontal_l23    1120  12.82  0.056   4.2  0.470  12.6   0.229
+   deep_nuclei         64  26.00  0.077   2.0  0.380   3.5   0.349
+   pontine            192   6.73  0.106   2.4  0.475   3.8   0.225
+   gpi                240  58.07  0.031   2.3  0.141   3.7   0.185
+   sensory_l23        960   2.97  0.069   2.3  0.316   3.8   0.019
+
+reading: motor_relay absolute CV400 scale 4 / scale 1 (seed 3) = 0.211 / 0.368 = 0.57  (finite size ~0.5, dynamics ~1.0; <= 0.65 / >= 0.85 lines)
+reading: motor_l5 absolute CV400 scale 4 / scale 1 (seed 3) = 0.158 / 0.209 = 0.76  (finite size ~0.5, dynamics ~1.0; <= 0.65 / >= 0.85 lines)

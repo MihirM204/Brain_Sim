@@ -1,0 +1,11 @@
+
+N9b (review 20 Nov 2026, 04:00): one change at a time in the N9 assembly, relay kept within 6-8 Hz by scaling deep -> relay
+(f = that factor; 1 = not needed). deep sync = CV of the deep-nuclear population count in 5 ms bins / its counting value.
+condition                      f deep Hz deep sync  relay  CV50  CV400 (cnt) r rel-L5    L5 pont sync Purk Hz
+base                        1.00    25.5      2.52   6.96  0.87   0.37  0.05     0.87  8.79      2.98    44.2
+m1 mossy->deep off          1.00    26.6      2.66   6.70  0.93   0.46  0.06     0.84  8.53      3.00    43.7
+m2 Purkinje->deep x0.5      1.00    29.6      2.14   7.16  0.83   0.26  0.05     0.84  8.19      2.65    44.4
+m3 mossy->granule off       1.29    24.0      1.70   7.17  0.72   0.30  0.05     0.79  7.93      2.54    36.9  tries: f 1.00 -> 3.88 Hz, f 1.29 -> 7.17 Hz
+m4 deep->relay 2k, w/2      1.00    26.0      2.47   7.13  0.92   0.30  0.05     0.84  8.79      3.05    44.7
+m5 deep noise rate x3       1.08    25.4      2.41   7.05  0.93   0.29  0.05     0.88  8.55      2.93    44.6  tries: f 1.00 -> 5.85 Hz, f 1.08 -> 7.05 Hz
+m6 deep->relay delay 2-8    1.10    25.5      2.45   7.51  0.91   0.31  0.05     0.87  8.76      3.05    43.9  tries: f 1.00 -> 5.57 Hz, f 1.10 -> 7.51 Hz

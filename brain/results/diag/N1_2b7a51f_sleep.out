@@ -1,0 +1,16 @@
+
+whole brain: sleep
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 1m58s  left 17m47s  t = 410 ms
+  brain    20%  elapsed 3m46s  left 15m07s  t = 810 ms
+  brain    30%  elapsed 5m35s  left 13m03s  t = 1210 ms
+  brain    40%  elapsed 7m25s  left 11m08s  t = 1610 ms
+  brain    50%  elapsed 9m17s  left 9m17s  t = 2010 ms
+  brain    60%  elapsed 11m07s  left 7m25s  t = 2410 ms
+  brain    70%  elapsed 13m00s  left 5m34s  t = 2810 ms
+  brain    80%  elapsed 14m49s  left 3m42s  t = 3210 ms
+  brain    90%  elapsed 16m39s  left 1m51s  t = 3610 ms
+  brain done in 18m26s  4000 ms in 1109 s
+  [OUT] sleep                                    noradrenaline+acetylcholine level 0.06 in the second half; cortex synchrony 1.31 -> 1.37; relay spindle-band power 1.20 -> 1.58, relay burst fraction 0.01 -> 0.46
+        expected: level < 0.5; cortex more synchronous or relay spindle power up; relay bursting up
+  sleep: FAIL

@@ -1,0 +1,18 @@
+
+whole brain: stability
+  brain     0%  elapsed 3s  left --  t = 10 ms
+  brain    10%  elapsed 1m12s  left 10m50s  t = 210 ms
+  brain    20%  elapsed 2m20s  left 9m23s  t = 410 ms
+  brain    30%  elapsed 3m29s  left 8m08s  t = 610 ms
+  brain    40%  elapsed 4m37s  left 6m56s  t = 810 ms
+  brain    50%  elapsed 5m46s  left 5m46s  t = 1010 ms
+  brain    60%  elapsed 6m54s  left 4m36s  t = 1210 ms
+  brain    70%  elapsed 8m03s  left 3m27s  t = 1410 ms
+  brain    80%  elapsed 9m11s  left 2m17s  t = 1610 ms
+  brain    90%  elapsed 10m19s  left 1m08s  t = 1810 ms
+  brain done in 11m25s  2000 ms in 686 s
+  [OUT] runs stably for the whole run            11460 cells, 237200 compartments ran 2 s in 11 min; every population in range; drifting: L.basal_ganglia.striatal_fs 0.8->0.2 Hz
+        expected: every population in range; no population drifting
+  [OK ] regional signatures at the same time     L: GPi 58 Hz (CV 0.60); Purkinje 44 Hz simple, 1.0 Hz complex; dentate 1.26 Hz (44% active); cortex L2/3 3.0/15.5/13.5/11.7 Hz (CV 0.60); R: GPi 56 Hz (CV 0.59); Purkinje 48 Hz simple, 0.7 Hz complex; dentate 0.95 Hz (37% active); cortex L2/3 3.0/15.5/13.6/12.6 Hz (CV 0.57)
+        expected: pallidal pacemaking 20-100 Hz CV<0.8; Purkinje simple 20-120 Hz + complex 0.2-4 Hz; dentate <3 Hz <50% active; cortex 0.3-20 Hz CV>0.25
+  stability: FAIL

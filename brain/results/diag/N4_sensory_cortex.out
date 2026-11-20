@@ -1,0 +1,10 @@
+run_all  2026-11-19 20:33  scale 1  phases: sensory_cortex  (1 tests)
+  run_all sensory_cortex    0%  elapsed 0s  left --  
+  2 region  sensory_cortex                 PASS     414 s
+  run_all done in 6m53s
+
+run_all  2026-11-19 20:33  scale 1  phases: sensory_cortex
+phase     test                           result    time  failing checks
+2 region  sensory_cortex                 PASS      414s  
+total: 1/1 PASS in 6.9 min   (logs: brain/results/run_all/)
+table: brain/results/run_all_s1_only.txt

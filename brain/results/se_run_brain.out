@@ -1,0 +1,66 @@
+
+whole brain: stability
+  brain     0%  elapsed 5s  left --  t = 10 ms
+  brain    10%  elapsed 9m13s  left 1h23m  t = 1010 ms
+  brain    20%  elapsed 18m42s  left 1h14m  t = 2010 ms
+  brain    30%  elapsed 28m01s  left 1h05m  t = 3010 ms
+  brain    40%  elapsed 36m55s  left 55m23s  t = 4010 ms
+  brain    50%  elapsed 45m54s  left 45m54s  t = 5010 ms
+  brain    60%  elapsed 54m48s  left 36m32s  t = 6010 ms
+  brain    70%  elapsed 1h04m  left 27m36s  t = 7010 ms
+  brain    80%  elapsed 1h14m  left 18m40s  t = 8010 ms
+  brain    90%  elapsed 1h23m  left 9m18s  t = 9010 ms
+  brain done in 1h32m  10000 ms in 5562 s
+  [OK ] runs stably for the whole run            11460 cells, 237200 compartments ran 10 s in 93 min; every population in range
+        expected: every population in range; no population drifting
+  [OK ] regional signatures at the same time     L: GPi 53 Hz (CV 0.64); Purkinje 44 Hz simple, 1.0 Hz complex; dentate 0.96 Hz (44% active); cortex L2/3 3.0/15.5/13.7/12.9 Hz (CV 0.60); R: GPi 53 Hz (CV 0.67); Purkinje 46 Hz simple, 1.0 Hz complex; dentate 0.82 Hz (36% active); cortex L2/3 2.9/15.5/13.3/13.9 Hz (CV 0.59)
+        expected: pallidal pacemaking 20-100 Hz CV<0.8; Purkinje simple 20-120 Hz + complex 0.2-4 Hz; dentate <3 Hz <50% active; cortex 0.3-20 Hz CV>0.25
+  stability: PASS
+
+whole brain: acetylcholine
+  brain     0%  elapsed 10s  left --  t = 10 ms
+  brain    10%  elapsed 7m12s  left 1h04m  t = 410 ms
+  brain    20%  elapsed 14m15s  left 57m01s  t = 810 ms
+  brain    30%  elapsed 21m48s  left 50m53s  t = 1210 ms
+  brain    40%  elapsed 29m26s  left 44m09s  t = 1610 ms
+  brain    50%  elapsed 37m34s  left 37m34s  t = 2010 ms
+  brain    60%  elapsed 45m27s  left 30m18s  t = 2410 ms
+  brain    70%  elapsed 53m13s  left 22m48s  t = 2810 ms
+  brain    80%  elapsed 1h00m  left 15m12s  t = 3210 ms
+  brain    90%  elapsed 1h08m  left 7m36s  t = 3610 ms
+  brain done in 1h16m  4000 ms in 4563 s
+  [OUT] acetylcholine                            acetylcholine level 1.28 in the second half; CA1 theta ratio 4.0 -> 4.5; cortex L2/3 9.5 -> 9.3 Hz
+        expected: acetylcholine level > 1.3; CA1 theta ratio up > 1.3x; cortex not less responsive
+  acetylcholine: FAIL
+
+whole brain: sleep
+  brain     0%  elapsed 12s  left --  t = 10 ms
+  brain    10%  elapsed 8m03s  left 1h12m  t = 410 ms
+  brain    20%  elapsed 15m51s  left 1h03m  t = 810 ms
+  brain    30%  elapsed 23m43s  left 55m21s  t = 1210 ms
+  brain    40%  elapsed 31m50s  left 47m45s  t = 1610 ms
+  brain    50%  elapsed 40m07s  left 40m07s  t = 2010 ms
+  brain    60%  elapsed 48m26s  left 32m17s  t = 2410 ms
+  brain    70%  elapsed 56m45s  left 24m19s  t = 2810 ms
+  brain    80%  elapsed 1h05m  left 16m16s  t = 3210 ms
+  brain    90%  elapsed 1h13m  left 8m09s  t = 3610 ms
+  brain done in 1h21m  4000 ms in 4890 s
+  [OUT] sleep                                    noradrenaline+acetylcholine level 0.19 in the second half; cortex synchrony 1.33 -> 1.28; relay spindle-band power 1.15 -> 1.52, relay burst fraction 0.01 -> 0.38
+        expected: level < 0.5; cortex more synchronous or relay spindle power up; relay bursting up
+  sleep: FAIL
+
+whole brain: parkinson
+  brain     0%  elapsed 12s  left --  t = 10 ms
+  brain    10%  elapsed 10m15s  left 1h32m  t = 510 ms
+  brain    20%  elapsed 20m13s  left 1h20m  t = 1010 ms
+  brain    30%  elapsed 30m17s  left 1h10m  t = 1510 ms
+  brain    40%  elapsed 40m15s  left 1h00m  t = 2010 ms
+  brain    50%  elapsed 50m37s  left 50m37s  t = 2510 ms
+  brain    60%  elapsed 1h02m  left 41m31s  t = 3010 ms
+  brain    70%  elapsed 1h13m  left 31m17s  t = 3510 ms
+  brain    80%  elapsed 1h23m  left 20m54s  t = 4010 ms
+  brain    90%  elapsed 1h32m  left 10m18s  t = 4510 ms
+  brain done in 1h43m  5000 ms in 6191 s
+  [OK ] parkinson                                dopamine level 0.00 at the end; D2 MSNs 3.7 -> 37.9 Hz; GPi 52 -> 80 Hz; motor relay 4.4 -> 3.8 Hz
+        expected: dopamine level < 0.3; GPi up > 8%; motor relay down > 10%
+  parkinson: PASS

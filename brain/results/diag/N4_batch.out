@@ -1,0 +1,13 @@
+callosal NetCons: 6600 vs 0
+populations whose rate moves by > 10% (7 of 48):
+  L.basal_ganglia.striatal_fs                 0.25 ->    0.49 Hz (+96%)
+  L.association_cortex.martinotti             6.46 ->    7.78 Hz (+21%)
+  L.basal_ganglia.msn_d2                      3.32 ->    3.87 Hz (+16%)
+  L.basal_ganglia.msn_d1                      3.55 ->    4.12 Hz (+16%)
+  L.cerebellum.basket                         8.50 ->    9.79 Hz (+15%)
+  L.thalamus.motor_relay                      4.62 ->    5.27 Hz (+14%)
+  L.thalamus.mediodorsal_relay                2.50 ->    2.80 Hz (+12%)
+2 region  sensory_cortex                 PASS      414s  
+3 loop    corpus_callosum                PASS     5331s  
+  [OK ] runs stably for the whole run            11460 cells, 237200 compartments ran 10 s in 25 min; every population in range
+  [OK ] regional signatures at the same time     L: GPi 53 Hz (CV 0.63); Purkinje 43 Hz simple, 1.0 Hz complex; dentate 0.89 Hz (39% active); cortex L2/3 3.4/15.5/13.7/12.6 Hz (CV 0.59); R: GPi 53 Hz (CV 0.66); Purkinje 46 Hz simple, 1.0 Hz complex; 

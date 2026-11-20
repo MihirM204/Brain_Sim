@@ -1,0 +1,2 @@
+options: none
+N9 {"name": "cal_bgbscbpf", "modules": ["thalamus", "motor_cortex", "basal_ganglia", "brainstem", "cerebellum", "prefrontal_cortex"], "options": "none", "arousal": null, "relay": 6.225757575757576, "l5": 7.966844919786097, "reticular": 17.431818181818183, "l23": 13.36909090909091, "l6": 10.393939393939394, "cv50": 0.8976457430563071, "cv50_count": 0.16361694219183828, "cv400": 0.29733790054544246, "cv400_count": 0.05784732467042809, "corr_relay_l5": 0.7856151692211949, "peak_hz": 15.272727272727273, "relay_cells": 120, "dt": 0.05, "wall": 1303.7121510505676}

@@ -1,0 +1,19 @@
+run_all  2026-11-18 04:27  scale 1  phases: basal_ganglia, basal_ganglia-thalamus, motor-loops, cortex-thalamus  (4 tests)
+  run_all basal_ganglia    0%  elapsed 0s  left --  
+  2 region  basal_ganglia                  PASS     457 s
+  run_all basal_ganglia-thalamus   25%  elapsed 7m36s  left 22m49s  
+  3 loop    basal_ganglia-thalamus         PASS     277 s
+  run_all cortex-thalamus   50%  elapsed 12m13s  left 12m13s  
+  3 loop    cortex-thalamus                PASS     387 s
+  run_all motor-loops   75%  elapsed 18m40s  left 6m13s  
+  3 loop    motor-loops                    PASS     630 s
+  run_all done in 29m10s
+
+run_all  2026-11-18 04:27  scale 1  phases: basal_ganglia, basal_ganglia-thalamus, motor-loops, cortex-thalamus
+phase     test                           result    time  failing checks
+2 region  basal_ganglia                  PASS      457s  
+3 loop    basal_ganglia-thalamus         PASS      277s  
+3 loop    cortex-thalamus                PASS      387s  
+3 loop    motor-loops                    PASS      630s  
+total: 4/4 PASS in 29.2 min   (logs: brain/results/run_all/)
+table: brain/results/run_all_s1_only.txt

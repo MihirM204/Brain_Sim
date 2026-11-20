@@ -1,0 +1,63 @@
+sd_full_tc2_smoke
+  [OUT] learns the mapping from reward           first half 100% correct, second half 0% (0/1); stimulus decodable from sensory L2/3 in 0%
+        expected: trials 41-80 >= 30 correct and more than 1-40 (pass at 80), else trials 61-120 >= 45 and more than 1-60 (two chances: slightly more lenient than the single 120-trial criterion)
+  [OUT] striatal weights encode the mapping      go-weight contrast: channel 1 A-B -0.09, channel 2 B-A +0.04; stimulus bias toward the rewarded action: A -0.04, B -0.01 (w/w0); A -> action 1: D1 0.97 D2 1.01 | action 2: D1 1.01 D2 1.01; B -> action 1: D1 1.06 D2 0.96 | action 2: D1 1.05 D2 0.95
+        expected: channel 1 prefers A and channel 2 prefers B by > 0.05 w/w0
+  [OK ] dopamine cells stay alive                dopamine cells fire 4.7 Hz over the last 2 s
+        expected: still pacing >= 1.5 Hz at the end (no depolarisation block)
+        trials:
+          trial  1  stimulus A (wants 1)  action 1  correct    D1 20/0 (non-motor 27, rest 3.7) GPi 22/61 (non-motor 21) relay 2.5/0.3 motor 5.3/4.0 Hz  outcome +0.20 nA  dopamine 1.07  [2 min]
+          trial  2  stimulus B (wants 2)  action 0  no action  D1 22/2 (non-motor 25, rest 4.0) GPi 36/68 (non-motor 32) relay 8.2/7.9 motor 9.5/9.3 Hz  outcome +0.00 nA  dopamine 1.04  [4 min]
+          weights (w/w0):
+            A -> action 1: D1 0.97 D2 1.01 | action 2: D1 1.01 D2 1.01
+            B -> action 1: D1 1.06 D2 0.96 | action 2: D1 1.05 D2 0.95
+        health:
+        OK  M.brainstem.dopamine                    4.6 Hz (max     5, CV 0.15, silent   0%)  range 1-8
+        OK  M.brainstem.noradrenaline               4.1 Hz (max     5, CV 0.09, silent   0%)  range 1-8
+        OK  M.brainstem.serotonin                   4.0 Hz (max     4, CV 0.07, silent   0%)  range 1-8
+        OK  M.brainstem.acetylcholine               4.5 Hz (max     5, CV 0.04, silent   0%)  range 1-8
+        OK  M.brainstem.pontine                     5.5 Hz (max    15, CV 0.65, silent  46%)  range 1-40
+        OK  L.cerebellum.granule                   14.9 Hz (max    23, CV 0.68, silent   0%)  range 0.1-20
+        OK  L.cerebellum.golgi                     22.0 Hz (max    24, CV 0.45, silent   0%)  range 2-40
+        OK  L.cerebellum.purkinje                  44.8 Hz (max    47, CV 0.50, silent   0%)  range 20-120
+        OK  L.cerebellum.deep_nuclear              24.0 Hz (max    26, CV 0.85, silent   0%)  range 5-80
+        OK  L.cerebellum.olive                      0.9 Hz (max     2, CV 0.89, silent   0%)  range 0.2-5
+        OK  L.cerebellum.basket                    10.0 Hz (max    16, CV 0.98, silent   0%)  range 3-60
+        OK  L.thalamus.sensory_relay               22.2 Hz (max    32, CV 2.23, silent   0%)  range 1-40
+        OK  L.thalamus.motor_relay                  4.6 Hz (max    11, CV 1.01, silent   0%)  range 1-40
+        OK  L.thalamus.mediodorsal_relay            2.0 Hz (max     5, CV 0.76, silent   1%)  range 1-40
+        OK  L.thalamus.reticular                   22.6 Hz (max    37, CV 1.08, silent   0%)  range 2-50
+        OK  L.basal_ganglia.msn_d1                  7.0 Hz (max    14, CV 1.08, silent   0%)  range 0-8
+        OK  L.basal_ganglia.msn_d2                  3.8 Hz (max     7, CV 1.01, silent   0%)  range 0-8
+        OK  L.basal_ganglia.striatal_fs             0.1 Hz (max     1, CV nan, silent  85%)  range 0-60
+        OK  L.basal_ganglia.gpe                    29.6 Hz (max    31, CV 0.41, silent   0%)  range 15-80
+        OK  L.basal_ganglia.gpi                    54.0 Hz (max    63, CV 0.74, silent   0%)  range 20-100
+        OK  L.basal_ganglia.stn                    20.9 Hz (max    25, CV 1.13, silent   0%)  range 5-50
+        OK  L.hippocampus.dentate                   0.9 Hz (max     6, CV 0.27, silent  65%)  range 0.05-3
+        OK  L.hippocampus.ca3                       4.7 Hz (max     7, CV 0.28, silent   0%)  range 0.5-12
+        OK  L.hippocampus.ca1                      13.4 Hz (max    15, CV 0.60, silent   0%)  range 0.5-15
+        OK  L.hippocampus.basket                   11.8 Hz (max    19, CV 0.97, silent   0%)  range 2-60
+        OK  L.hippocampus.basket_ca1                9.8 Hz (max    13, CV 0.77, silent   0%)  range 2-60
+        OK  L.sensory_cortex.l4                     8.7 Hz (max    20, CV 0.68, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l23                    3.2 Hz (max     7, CV 0.78, silent   1%)  range 0.3-20
+        OK  L.sensory_cortex.l5                     5.8 Hz (max    12, CV 0.66, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l6                     6.3 Hz (max    12, CV 0.59, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.basket                26.2 Hz (max    55, CV 1.05, silent   0%)  range 1-60
+        OK  L.sensory_cortex.martinotti             4.9 Hz (max     8, CV 0.80, silent   0%)  range 0.5-40
+        OK  L.association_cortex.l4                 8.5 Hz (max    15, CV 0.58, silent   0%)  range 0.3-20
+        OK  L.association_cortex.l23               14.2 Hz (max    22, CV 0.56, silent   0%)  range 0.3-20
+        OK  L.association_cortex.l5                 6.4 Hz (max    12, CV 0.40, silent   0%)  range 0.3-20
+        OK  L.association_cortex.l6                 7.5 Hz (max    12, CV 0.55, silent   0%)  range 0.3-20
+        OK  L.association_cortex.basket            14.4 Hz (max    37, CV 0.98, silent   0%)  range 1-60
+        OK  L.association_cortex.martinotti         6.4 Hz (max     9, CV 0.72, silent   0%)  range 0.5-40
+        OK  L.prefrontal_cortex.l23                13.0 Hz (max    20, CV 0.57, silent   0%)  range 0.3-20
+        OK  L.prefrontal_cortex.l5                  6.9 Hz (max    12, CV 0.38, silent   0%)  range 0.3-20
+        OK  L.prefrontal_cortex.l6                  7.5 Hz (max    12, CV 0.54, silent   0%)  range 0.3-20
+        OK  L.prefrontal_cortex.basket             11.6 Hz (max    25, CV 0.95, silent   0%)  range 1-60
+        OK  L.prefrontal_cortex.martinotti          7.4 Hz (max     9, CV 0.73, silent   0%)  range 0.5-40
+        OK  L.motor_cortex.l23                     11.7 Hz (max    16, CV 0.58, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.l5                       7.0 Hz (max    12, CV 0.62, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.l6                       9.5 Hz (max    14, CV 0.60, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.basket                  21.1 Hz (max    37, CV 1.05, silent   0%)  range 1-60
+        OK  L.motor_cortex.martinotti              10.5 Hz (max    12, CV 0.98, silent   0%)  range 0.5-40
+  sd_full_tc2_smoke: FAIL

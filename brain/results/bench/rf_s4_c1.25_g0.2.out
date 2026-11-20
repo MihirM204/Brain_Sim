@@ -1,0 +1,12 @@
+  psychometric     0%  elapsed 2s  left --  1 running
+  psy_rf_s4_c1.25_g0.2_c0_s1: right 0, wrong 2, none 38 (107.7 s/trial)
+  psychometric   100%  elapsed 1h12m  left 0s  0 running
+  psychometric done in 1h12m
+
+psychometric curve  2026-11-17 00:57  scale 1  seed 1  40 trials per point  gpi_frac 0.6  (Wilson 95% intervals)
+model: cortex->MSN x1.25, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_full_base.npz (brain recording, open loop); sensory share 4
+    c  P(right)                 P(wrong)                 P(none)                  rest D1 / D2 / GPi
+ 0.00   0/40 =   0% [  0-  9]    2/40 =   5% [  1- 17]   38/40 =  95% [ 83- 99]   3.32 / 6.14 / 61 Hz
+       action 1  2/40 =   5% [  1- 17], action 2  0/40 =   0% [  0-  9];  premature (GPi < 0.6x pre-stimulus during the stimulus-only period)  0/40 =   0% [  0-  9]
+       by stimulus: A -> action 1 0, action 2 0, none 20;  B -> action 1 2, action 2 0, none 18
+summary: brain/results/bench_psychometric_rf_s4_c1.25_g0.2.txt

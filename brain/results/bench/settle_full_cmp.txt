@@ -1,0 +1,36 @@
+bench_striatum  2026-11-17 15:00  scale 1  seed 1  contrast 0  learning off  gpi_frac 0.6  2 trials
+inputs (Hz): {"motor_l5": 11.1, "prefrontal_l5": 7.4, "association_l5": 7.0, "sens_rest": 6.0, "sens_stim_col": 9.0, "sens_other_col": 5.2, "sens_go_col": 5.7, "sens_go_col_cue": 9.0, "sens_stim_col_resp": null, "sens_other_col_resp": null, "go_relay_rest": 2.6, "go_relay_cue": 67.0}
+wiring:
+  motor_cortex.l5[h0] -> cortex[ch0]: 1680 synapses
+  motor_cortex.l5[h1] -> cortex[ch2]: 1720 synapses
+  prefrontal_cortex.l5 -> cortex[ch0]: 1680 synapses
+  prefrontal_cortex.l5 -> cortex[ch2]: 1720 synapses
+  prefrontal_cortex.l5 -> cortex[ch1]: 2480 synapses
+  association_cortex.l5 -> cortex[ch1]: 2520 synapses
+  sensory_cortex.l5 -> cortex[ch0]: 1680 synapses
+  sensory_cortex.l5 -> cortex[ch2]: 1720 synapses
+  motor_cortex.l5 -> hyperdirect: 300 synapses
+  prefrontal_cortex.l5 -> hyperdirect: 300 synapses
+  thalamus.sensory_relay[t2] -> thalamostriatal: 4800 synapses
+  model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_full_tc1.npz (brain recording, open loop); HOMEOSTASIS on (settle <= 40)
+settle   1  D1  1.27 Hz (avg  1.27) g 1.137  D2  1.22 Hz (avg  1.22) g 1.133  rest D1 0.49 D2 0.18  [ 293 s]
+settle   2  D1  2.42 Hz (avg  1.56) g 1.291  D2  2.11 Hz (avg  1.44) g 1.285  rest D1 1.65 D2 2.75  [ 533 s]
+settle   3  D1  4.88 Hz (avg  2.39) g 1.423  D2  5.20 Hz (avg  2.38) g 1.377  rest D1 2.78 D2 4.10  [ 686 s]
+settle   4  D1  5.05 Hz (avg  3.05) g 1.490  D2  4.30 Hz (avg  2.86) g 1.404  rest D1 2.56 D2 2.90  [ 864 s]
+settle   5  D1  5.04 Hz (avg  3.55) g 1.487  D2  4.94 Hz (avg  3.38) g 1.333  rest D1 1.88 D2 2.97  [1037 s]
+settle   6  D1  5.98 Hz (avg  4.16) g 1.381  D2  4.42 Hz (avg  3.64) g 1.220  rest D1 2.57 D2 3.82  [1202 s]
+settle   7  D1  4.53 Hz (avg  4.25) g 1.268  D2  4.37 Hz (avg  3.82) g 1.096  rest D1 2.96 D2 4.29  [1371 s]
+settle   8  D1  3.45 Hz (avg  4.05) g 1.189  D2  2.37 Hz (avg  3.46) g 1.030  rest D1 2.68 D2 3.04  [1555 s]
+settle   9  D1  3.68 Hz (avg  3.96) g 1.128  D2  1.46 Hz (avg  2.96) g 1.035  rest D1 1.47 D2 2.15  [1733 s]
+settle  10  D1  3.57 Hz (avg  3.86) g 1.081  D2  3.31 Hz (avg  3.05) g 1.028  rest D1 3.61 D2 4.56  [1909 s]
+settle  11  D1  1.85 Hz (avg  3.36) g 1.098  D2  1.88 Hz (avg  2.76) g 1.061  rest D1 2.99 D2 3.22  [2077 s]
+settle  12  D1  2.02 Hz (avg  3.02) g 1.157  D2  1.74 Hz (avg  2.50) g 1.132  rest D1 1.22 D2 1.47  [2254 s]
+settle  13  D1  4.47 Hz (avg  3.38) g 1.171  D2  4.48 Hz (avg  3.00) g 1.130  rest D1 5.86 D2 7.42  [2433 s]
+settle  14  D1  4.36 Hz (avg  3.63) g 1.153  D2  3.34 Hz (avg  3.08) g 1.116  rest D1 2.42 D2 3.60  [2613 s]
+settled after 14 full trials (gains steady): mean g D1 1.153, D2 1.116
+trial  15  A (wants 1)  action 0  none   D1  8.3/ 3.3  D2  2.5/ 1.4  FS  0.0  GPi  64-> 46 /  65-> 57 Hz  [2776 s]
+trial  16  A (wants 1)  action 0  none   D1  4.3/ 6.3  D2  3.8/ 3.6  FS  0.2  GPi  66-> 58 /  66-> 49 Hz  [2955 s]
+right  0/2 =   0% [  0- 66]   wrong  0/2 =   0% [  0- 66]   none  2/2 = 100% [ 34-100]
+rest (300 ms before each stimulus): D1 2.45 Hz, D2 3.17 Hz, GPi 58 Hz
+wall 2955 s, 1477.4 s per trial
+homeostasis: settled after 14 trials; gains D1 1.152 [0.59-1.59], D2 1.115 [0.82-1.45]; running rate D1 3.51 / D2 3.01 Hz (targets 3.5 / 3.0)

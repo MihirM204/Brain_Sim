@@ -1,5 +1,78 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 17:00 (IST): THE OWNER HAS DECIDED. Finalise and publish Version 1; then Version 2 in its own repository
+
+The owner's words (16:49): "finish/finalize version 1 and publish it, also make sure that the visualizer is working
+with it. Next start version 2. Make sure that version 1 and version 2 are two different entities."
+Their answers to my two questions: publish = a GitHub release on the EXISTING repository, visibility left as it is;
+separation = TWO REPOSITORIES: `brain-sim` frozen at v1.0, Version 2 in a new repository and folder `brain-sim-v2`.
+Do A, then B, then C, in order, without waiting for me between steps. STATUS line says which step is running.
+
+### A. Finalise Version 1 (this repository, branch main). No model file changes: main's model equals `v1-18nov` (I checked: the diff over the model paths is empty) and stays so.
+A1. README: a section at the very top, "Version 1.0 (final, 20 Nov 2026)": what the model is in five lines; the final
+    verdict table (stages 1-2 pass; loops 6 of 7, corpus callosum FAIL on main and why it passes only on a branch;
+    whole brain: stability, signatures, Parkinson PASS, sleep PASS (powered, x1.76), acetylcholine FAIL (powered,
+    five seeds, x1.20); stage 5: seeds 1 and 2 PASS, seed 3 FAIL by one trial per window; learned brain at dt 0.025:
+    12 of 16); the known limitations in plain words (from "After Version 1"); how to run each stage; how to open
+    the viewer; and one line: "This repository is frozen at v1.0. Version 2 is developed in `brain-sim-v2`."
+    Keep the older sections below it. Same closing line at the top of CLAUDE.md, CHECKPOINT.md, PLAN.md.
+A2. The viewer with Version 1 (the owner asked for this by name). On this code, with `python brain/live_view.py
+    --no-open` running:
+    - `python brain/run_region.py thalamus` and then a 2-trial `run_task` on the full one-sided brain, live feed on;
+    - while each runs, fetch `/`, `/anatomy.js`, `/live/meta.json`, `/live/frames.json` from 127.0.0.1:8765: all 200;
+      meta.json's cell count matches the run; frames.json's last `t1` advances between two fetches 5 s apart; the
+      page's `<title>` is "brain-sim live"; no "[live feed switched off" or "[live recording stopped" line in a log;
+    - write what you checked and the numbers in `brain/results/viewer_check_v1.txt`.
+    Then LEAVE the server running and start a loop that re-runs `run_region.py thalamus` for 30 minutes, and say so
+    in CHECKPOINT.md with the time: I will look at the page myself from the owner's machine while it runs.
+    If anything fails, fix the viewer or `brain/live.py` (they are not model files) and repeat.
+A3. Housekeeping: `brain/results/replay/sd_learned/` kept in the repository if under 10 MB (it is what the published
+    replay shows); `.gitignore` for caches and scratch outputs; nothing deleted from `brain/results` that a README
+    table cites. `RELEASE_NOTES_v1.0.md` at the root: the A1 table, the limitations, the three learning seeds'
+    counts, the powered-test note, the viewer, and "what Version 2 will change" in five lines.
+A4. Commit ("Version 1.0: final"), tag `v1.0` (annotated), push `main` and the tags `v1-18nov` and `v1.0` to origin.
+    Do NOT push the branches `fix-onesided` or `realism` to this repository: they belong to Version 2.
+    GitHub release `v1.0` with RELEASE_NOTES_v1.0.md as its body (`gh release create v1.0 --notes-file ...`). If `gh`
+    is not installed or not signed in, push the tag and write in CHECKPOINT.md exactly what the owner must click.
+    Do not change the repository's visibility, do not archive it, do not add a licence (owner's decisions).
+A5. After the push: nothing else is ever committed to this repository's main. CHECKPOINT.md's last entry says so.
+
+### B. Create Version 2 as a separate entity
+B1. `git clone` this repository at `v1.0` into `~/Documents/GitHub/brain-sim-v2` (history kept, so every Version 1
+    result stays traceable). In the clone: fetch `fix-onesided` and `realism` from the Version 1 folder (as a local
+    remote named `v1`), then remove the `origin` that points at the Version 1 repository so nothing can be pushed
+    there by accident.
+B2. New GitHub repository `brain-sim-v2`, PRIVATE (the owner can change that), as the clone's `origin`
+    (`gh repo create brain-sim-v2 --private --source . --remote origin`). If `gh` is unavailable: stop B2, say what
+    to click, and go on with B3 locally.
+B3. Branch `main` in the new repository = v1.0 + merge `fix-onesided` + merge `realism` (two merge commits; if either
+    conflicts, say where and stop). First commit after them, "Version 2 starts":
+    - README: new top, "brain-sim Version 2 (in development; started from Version 1.0 on 20 Nov 2026)", the five
+      requirements, "Version 1's results are NOT this model's results: see the `brain-sim` repository"; the old
+      Version 1 text moved under a heading "Inherited from Version 1 (historical)".
+    - PLAN.md = only the "Version 2" section (and the realism roadmap R0-R7 it draws on); CHECKPOINT.md and REVIEW.md
+      start empty with their header lines (the Version 1 logs stay in the Version 1 repository); CLAUDE.md updated:
+      repository, folder, the rule that nothing here is reported as a Version 1 result and the reverse.
+    - `brain/results/` cleared of Version 1 result files (they live in Version 1); keep `brain/realism/`.
+    - the viewer's page title "brain-sim v2 live" and a small "Version 2" tag beside the name in the run card, so the
+      two viewers cannot be mistaken for each other; default port 8766 for `live_view.py` here (Version 1 keeps 8765).
+    - any worktrees for Version 2 are created beside it with a `brain-sim-v2-` prefix.
+    Push `main` to the new origin.
+B4. From here on you work ONLY in `~/Documents/GitHub/brain-sim-v2`: CHECKPOINT.md, the REVIEW.md watcher, runs.
+    I write my reviews there. Remove the stale Version 1 worktrees (`brain-sim-bisect`, `-bisect2`, `-dt05`,
+    `-onesided`, `-realism`) once B3 is pushed; they are in the history.
+
+### C. Version 2, step V2-0 (baselines on the new main; measurement only, no tuning)
+On `brain-sim-v2` main (v1.0 + the one-sided fix + the scorecard), dt 0.05, seeds 1-3 where a seed applies:
+C1. the ladder once, so Version 2 knows where it starts: 22 cells, 9 regions, 7 loops (the powered callosum
+    included), whole brain: stability, Parkinson, powered sleep, powered acetylcholine (three seeds);
+C2. the rest-brain table (N12's populations: rate, pairwise 50 ms correlation, CV400) on seeds 1-3;
+C3. the cerebellar table (N13's) on seeds 1-3 (and put N13's finished result into the new CHECKPOINT.md);
+C4. the read-out: naive-weight probe, 32 trials, brain seeds 1-3 (readout_dprime);
+C5. the R0 scorecard for every cell type that has a target so far.
+Write them as `brain/results/v2_baseline/*.txt` and one summary table in CHECKPOINT.md. These are the numbers every
+Version 2 step is judged against. Stage 5 is NOT run in V2-0. I will write V2-1 (the cells) when C5 is in.
+
 ## 20 Nov 2026, 14:35 (IST): step 1 read: k1 does not help the read-out. After N13 the read-out chase on Version 1 ENDS
 
 Read: CHECKPOINT 12:20-13:45. (Thank you for catching that c1 as I wrote it was impossible with 24 Purkinje cells.)

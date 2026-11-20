@@ -1,0 +1,26 @@
+manifest: {"time": "2026-11-18T15:34:02", "commit": "a08dbfc", "dirty_model_files": [], "scale": 1.0, "argv": ["brain/run_task.py", "--scale", "1.0", "--dt", "0.05", "--seed", "2", "--modules", "full", "--trials", "2", "--threads", "10", "--no-figure", "--name", "sd_full_tc2_s2_smoke", "--checkpoint", "none"], "options": {"allow_dirty": false, "both": false, "checkpoint": null, "delay": 0.0, "dt": 0.05, "go_scale": null, "homeo": "off", "homeo_g0": null, "load_ckpt": null, "modules": "full", "name": "sd_full_tc2_s2_smoke", "no_early_stop": false, "no_early_warning": false, "no_figure": true, "no_learning": false, "parallel_loops": false, "resume": false, "scale": 1.0, "seed": 2, "settle_only": false, "tc": null, "threads": 10, "trials": 2}, "outputs": ["/Users/mihir/Documents/GitHub/brain-sim/brain/results/task_sd_full_tc2_s2_smoke.txt"], "host_cores": 10}
+world: 2 trials, delay 0 ms, 3.8 s of simulated time
+building the brain ... (about a minute)
+modules: brainstem, cerebellum, thalamus, basal_ganglia, hippocampus, sensory_cortex, association_cortex, prefrontal_cortex, motor_cortex
+5794 cells, 119208 compartments, 9 regions, 44 pathways wired
+  task trial 1/2 waiting    0%  elapsed 1s  left 10m48s  dopamine 1.75
+  task trial 1/2 waiting   10%  elapsed 33s  left 4m54s  dopamine 0.96
+  task trial 1/2 waiting   20%  elapsed 1m06s  left 4m20s  dopamine 1.13
+  task trial 1/2 stimulus B   30%  elapsed 1m39s  left 3m50s  dopamine 1.23
+  task trial 1/2 stimulus B   40%  elapsed 2m11s  left 3m16s  dopamine 0.90
+  trial  1  stimulus B (wants 2)  action 2  correct    D1 1/24 (non-motor 26, rest 4.8) GPi 72/29 (non-motor 37) relay 5.4/7.2 motor 6.9/8.9 Hz  outcome +0.20 nA  dopamine 1.00  [2 min]
+  task trial 1/2 outcome   50%  elapsed 2m43s  left 2m43s  1/1 correct, dopamine 1.47
+  task trial 1/2 outcome   60%  elapsed 3m16s  left 2m10s  1/1 correct, dopamine 1.12
+  task trial 2/2 stimulus A   70%  elapsed 3m48s  left 1m37s  1/1 correct, dopamine 1.19
+  trial  2  stimulus A (wants 1)  action 2  wrong      D1 0/23 (non-motor 24, rest 3.9) GPi 64/18 (non-motor 18) relay 0.3/3.7 motor 3.0/6.6 Hz  outcome -0.25 nA  dopamine 0.99  [4 min]
+  task trial 2/2 outcome   80%  elapsed 4m19s  left 1m04s  1/2 correct, dopamine 0.86
+  task trial 2/2 outcome   90%  elapsed 4m56s  left 32s  1/2 correct, dopamine 0.80
+  task ending  100%  elapsed 5m28s  left 0s  1/2 correct, dopamine 1.24
+  task done in 5m28s  2 trials, 1 correct, 3.8 s simulated
+  [OUT] learns the mapping from reward           first half 100% correct, second half 0% (0/1); stimulus decodable from sensory L2/3 in 0%
+        expected: trials 41-80 >= 30 correct and more than 1-40 (pass at 80), else trials 61-120 >= 45 and more than 1-60 (two chances: slightly more lenient than the single 120-trial criterion)
+  [OK ] striatal weights encode the mapping      go-weight contrast: channel 1 A-B +0.06, channel 2 B-A +0.09; stimulus bias toward the rewarded action: A +0.12, B +0.04 (w/w0); A -> action 1: D1 1.13 D2 0.93 | action 2: D1 1.01 D2 0.90; B -> action 1: D1 1.07 D2 0.89 | action 2: D1 1.11 D2 0.95
+        expected: channel 1 prefers A and channel 2 prefers B by > 0.05 w/w0
+  [OK ] dopamine cells stay alive                dopamine cells fire 4.3 Hz over the last 2 s
+        expected: still pacing >= 1.5 Hz at the end (no depolarisation block)
+  sd_full_tc2_s2_smoke: FAIL

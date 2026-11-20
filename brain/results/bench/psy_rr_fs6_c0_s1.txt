@@ -1,0 +1,53 @@
+bench_striatum  2026-11-16 20:55  scale 1  seed 1  contrast 0  learning off  gpi_frac 0.6  40 trials
+inputs (Hz): {"motor_l5": 11.1, "prefrontal_l5": 7.4, "association_l5": 7.0, "sens_rest": 6.0, "sens_stim_col": 9.0, "sens_other_col": 5.2, "sens_go_col": 5.7, "sens_go_col_cue": 9.0, "sens_stim_col_resp": null, "sens_other_col_resp": null, "go_relay_rest": 2.6, "go_relay_cue": 67.0}
+wiring:
+  motor_cortex.l5[h0] -> cortex[ch0]: 2600 synapses
+  motor_cortex.l5[h1] -> cortex[ch2]: 2600 synapses
+  sensory_cortex.l5 -> cortex[ch0]: 2600 synapses
+  sensory_cortex.l5 -> cortex[ch2]: 2600 synapses
+  motor_cortex.l5 -> hyperdirect: 300 synapses
+  thalamus.sensory_relay[t2] -> thalamostriatal: 4800 synapses
+  model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_reduced_base.npz (brain recording, open loop); cortex->FS 0.006 uS
+trial   1  B (wants 2)  action 0  none   D1  4.5/ 4.2  D2  0.7/ 0.3  FS 33.9  GPi  56-> 49 /  58-> 52 Hz  [ 184 s]
+trial   2  A (wants 1)  action 0  none   D1  3.9/ 3.6  D2  0.1/ 0.1  FS 34.7  GPi  56-> 48 /  59-> 47 Hz  [ 320 s]
+trial   3  A (wants 1)  action 0  none   D1  5.0/ 2.5  D2  0.3/ 0.3  FS 28.9  GPi  55-> 41 /  55-> 47 Hz  [ 453 s]
+trial   4  B (wants 2)  action 0  none   D1  5.0/ 2.3  D2  0.3/ 0.2  FS 34.4  GPi  58-> 49 /  58-> 51 Hz  [ 591 s]
+trial   5  B (wants 2)  action 0  none   D1  4.9/ 3.5  D2  0.6/ 0.4  FS 36.2  GPi  59-> 47 /  58-> 49 Hz  [ 729 s]
+trial   6  B (wants 2)  action 0  none   D1  3.8/ 3.4  D2  0.3/ 0.3  FS 33.1  GPi  57-> 45 /  58-> 46 Hz  [ 864 s]
+trial   7  A (wants 1)  action 0  none   D1  5.3/ 2.2  D2  0.4/ 0.3  FS 34.4  GPi  64-> 44 /  64-> 48 Hz  [1000 s]
+trial   8  B (wants 2)  action 0  none   D1  5.7/ 4.1  D2  0.9/ 0.6  FS 33.4  GPi  58-> 46 /  58-> 47 Hz  [1141 s]
+trial   9  B (wants 2)  action 0  none   D1  4.4/ 4.2  D2  0.5/ 0.2  FS 35.4  GPi  61-> 48 /  59-> 46 Hz  [1279 s]
+trial  10  B (wants 2)  action 0  none   D1  4.2/ 2.2  D2  0.2/ 0.1  FS 32.9  GPi  56-> 44 /  56-> 52 Hz  [1416 s]
+trial  11  A (wants 1)  action 0  none   D1  4.2/ 2.8  D2  0.2/ 0.0  FS 30.5  GPi  59-> 45 /  59-> 49 Hz  [1556 s]
+trial  12  A (wants 1)  action 0  none   D1  6.7/ 3.1  D2  0.5/ 0.4  FS 35.2  GPi  58-> 45 /  61-> 52 Hz  [1698 s]
+trial  13  B (wants 2)  action 0  none   D1  5.8/ 4.3  D2  1.5/ 1.1  FS 38.8  GPi  57-> 46 /  56-> 50 Hz  [1845 s]
+trial  14  B (wants 2)  action 0  none   D1  4.3/ 4.2  D2  0.6/ 0.3  FS 33.9  GPi  56-> 48 /  58-> 50 Hz  [1985 s]
+trial  15  A (wants 1)  action 0  none   D1  3.9/ 4.0  D2  0.2/ 0.2  FS 34.7  GPi  56-> 48 /  58-> 48 Hz  [2120 s]
+trial  16  A (wants 1)  action 0  none   D1  4.3/ 2.4  D2  0.2/ 0.0  FS 29.0  GPi  58-> 40 /  58-> 48 Hz  [2239 s]
+trial  17  B (wants 2)  action 0  none   D1  4.9/ 2.4  D2  0.3/ 0.2  FS 34.4  GPi  57-> 51 /  58-> 53 Hz  [2368 s]
+trial  18  B (wants 2)  action 0  none   D1  4.9/ 3.5  D2  0.6/ 0.4  FS 36.2  GPi  58-> 46 /  59-> 48 Hz  [2485 s]
+trial  19  B (wants 2)  action 0  none   D1  3.8/ 3.4  D2  0.3/ 0.3  FS 33.1  GPi  58-> 44 /  59-> 44 Hz  [2601 s]
+trial  20  A (wants 1)  action 0  none   D1  4.4/ 2.0  D2  0.1/ 0.0  FS 33.1  GPi  58-> 50 /  61-> 51 Hz  [2721 s]
+trial  21  A (wants 1)  action 0  none   D1  3.9/ 3.8  D2  0.1/ 0.1  FS 34.7  GPi  58-> 48 /  59-> 46 Hz  [2838 s]
+trial  22  B (wants 2)  action 0  none   D1  5.3/ 4.6  D2  0.9/ 0.6  FS 33.4  GPi  57-> 47 /  57-> 45 Hz  [2957 s]
+trial  23  B (wants 2)  action 0  none   D1  4.4/ 4.2  D2  0.5/ 0.2  FS 35.4  GPi  58-> 47 /  59-> 44 Hz  [3073 s]
+trial  24  B (wants 2)  action 0  none   D1  4.2/ 2.2  D2  0.2/ 0.1  FS 32.9  GPi  58-> 44 /  56-> 50 Hz  [3192 s]
+trial  25  A (wants 1)  action 0  none   D1  5.1/ 2.4  D2  0.3/ 0.3  FS 28.9  GPi  56-> 42 /  56-> 48 Hz  [3322 s]
+trial  26  A (wants 1)  action 0  none   D1  5.2/ 2.3  D2  0.4/ 0.3  FS 34.4  GPi  60-> 45 /  59-> 49 Hz  [3447 s]
+trial  27  A (wants 1)  action 0  none   D1  4.5/ 2.7  D2  0.2/ 0.0  FS 30.5  GPi  58-> 45 /  57-> 51 Hz  [3569 s]
+trial  28  A (wants 1)  action 0  none   D1  6.7/ 3.1  D2  0.5/ 0.4  FS 35.2  GPi  54-> 45 /  60-> 51 Hz  [3686 s]
+trial  29  B (wants 2)  action 0  none   D1  5.8/ 4.3  D2  1.5/ 1.1  FS 38.8  GPi  59-> 47 /  58-> 49 Hz  [3806 s]
+trial  30  B (wants 2)  action 0  none   D1  4.3/ 4.2  D2  0.6/ 0.3  FS 33.9  GPi  58-> 47 /  58-> 48 Hz  [3930 s]
+trial  31  B (wants 2)  action 0  none   D1  4.9/ 2.3  D2  0.3/ 0.2  FS 34.4  GPi  58-> 51 /  58-> 52 Hz  [4050 s]
+trial  32  B (wants 2)  action 0  none   D1  4.9/ 3.5  D2  0.6/ 0.4  FS 36.2  GPi  60-> 46 /  58-> 47 Hz  [4169 s]
+trial  33  A (wants 1)  action 0  none   D1  4.2/ 3.7  D2  0.2/ 0.2  FS 34.7  GPi  60-> 44 /  59-> 47 Hz  [4288 s]
+trial  34  A (wants 1)  action 0  none   D1  4.3/ 2.4  D2  0.2/ 0.0  FS 29.0  GPi  57-> 44 /  57-> 47 Hz  [4407 s]
+trial  35  A (wants 1)  action 0  none   D1  4.4/ 2.0  D2  0.1/ 0.0  FS 33.1  GPi  59-> 47 /  58-> 51 Hz  [4526 s]
+trial  36  A (wants 1)  action 0  none   D1  3.9/ 3.8  D2  0.1/ 0.1  FS 34.7  GPi  59-> 48 /  58-> 48 Hz  [4648 s]
+trial  37  B (wants 2)  action 0  none   D1  3.8/ 3.6  D2  0.3/ 0.3  FS 33.1  GPi  55-> 46 /  55-> 46 Hz  [4767 s]
+trial  38  A (wants 1)  action 0  none   D1  5.0/ 2.3  D2  0.3/ 0.3  FS 28.9  GPi  58-> 44 /  59-> 48 Hz  [4888 s]
+trial  39  A (wants 1)  action 0  none   D1  5.2/ 2.3  D2  0.4/ 0.3  FS 34.4  GPi  59-> 47 /  60-> 49 Hz  [5009 s]
+trial  40  A (wants 1)  action 0  none   D1  4.5/ 2.7  D2  0.2/ 0.0  FS 30.5  GPi  54-> 45 /  55-> 48 Hz  [5136 s]
+right  0/40 =   0% [  0-  9]   wrong  0/40 =   0% [  0-  9]   none 40/40 = 100% [ 91-100]
+rest (300 ms before each stimulus): D1 0.06 Hz, D2 0.02 Hz, GPi 59 Hz
+wall 5136 s, 128.4 s per trial

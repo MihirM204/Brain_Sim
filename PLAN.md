@@ -549,3 +549,36 @@ before the tag" becomes "nothing changes on `main` before the tag".
 
 Expected pace on these terms: version 1 tagged within a day (the reruns today, the two seeds and the 0.025
 confirmations tonight); batch 1 ready for its ladder in two to three days; batches 2 and 3 about a week each.
+
+
+# Version 2 (proposed 20 Nov 2026 by the strategy chat; NOT started: waits for the owner's yes)
+
+Why: Version 1 closed on 18 Nov (tag `v1-18nov`) with stage 5 on 2 of 3 seeds. Two days of diagnosis (REVIEW.md, 18-20 Nov)
+showed the remaining faults are not gains to tune but properties of the model's operating point. Version 2 rebuilds on
+the same code and the same test ladder with five requirements. It is the realism programme's R1-R2 with a sharper order.
+
+Requirements (each has a measurement that already exists):
+1. **Asynchronous, low-rate cortex in every area.** Layer 2/3 at 1-6 Hz; pairwise 50 ms count correlation <= 0.10 in
+   every cortical population, measured in the assembled brain at rest (n11_scale.py / N12's table), not only in the
+   region test. Starting point: the surround setting sensory cortex has (N12 k1).
+2. **A cerebellar output that is not synchronous.** Deep nuclei pairwise correlation <= 0.15 with the motor relay
+   <= 0.15 (N13's table). Means: more Purkinje cells per deep cell and more of both; more independent mossy sources.
+3. **Layer 5 split in motor cortex (then elsewhere): IT cells to the striatum, PT cells as the output.** PT cells
+   driven mainly by motor thalamus, low resting rate. The task's action is read from PT cells. Target: read-out
+   distance >= 2.2 SD (readout_dprime.py) with premature 0.
+4. **Cells with measured passive properties** (R0 scorecard: input resistance and time constant inside the Allen
+   ranges for each cortical type first), synaptic weights re-derived from a stated conductance budget per cell.
+5. **Tests that can decide.** Every whole-brain and behavioural verdict from >= 3 seeds with the precision stated
+   (as the powered tests of 19 Nov); stage 5 judged on three seeds from the start; the one-sided brain built
+   without the same-side callosal loop (branch `fix-onesided`).
+
+Order (one requirement at a time; after each, the ladder up to the level it touches):
+- V2-0: branch `v2` from main + `fix-onesided`. Baseline tables: N12's (correlations), N13's, R0 scorecard, read-out.
+- V2-1: requirement 4 for the four cortical excitatory types and two interneurons; cell tests; scorecard.
+- V2-2: requirement 1; cortical region tests; cortex-thalamus, cortex-hippocampus loops; the rest-brain table.
+- V2-3: requirement 2; cerebellum region tests (incl. the deep-nuclear rebound); olive-cerebellum loop; the table.
+- V2-4: requirement 3; motor cortex region test; motor-loops; corticostriatal input re-set by measurement.
+- V2-5: whole brain (stability, Parkinson, powered sleep and acetylcholine, corpus callosum); then stage 5, three seeds.
+Rules as before: never loosen a criterion; one change per experiment; a failing result is written as failing.
+Honest estimate on this Mac: V2-1 and V2-2 two to three days each; V2-3 and V2-4 one to two days each; V2-5 two days
+if it passes first time. About two weeks, with a checkpoint (tables above) after every step.

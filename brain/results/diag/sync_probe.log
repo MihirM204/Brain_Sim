@@ -1,0 +1,5 @@
+motor       (motor_cortex): motor L5 4.4 Hz Fano 1.8
+motor_thal  (thalamus, motor_cortex): motor L5 6.4 Hz Fano 9.1; motor relay 7.9 Hz Fano 4.8
+motor_loop  (brainstem, thalamus, basal_ganglia, motor_cortex): motor L5 5.8 Hz Fano 9.7; motor relay 4.5 Hz Fano 7.0; D1 1.76 Fano 42.7, D2 1.55, GPi 59 Fano 3.4
+reduced     (brainstem, thalamus, basal_ganglia, sensory_cortex, motor_cortex): motor L5 5.3 Hz Fano 10.8; sensory L5 5.4 Hz Fano 5.7; motor relay 3.7 Hz Fano 8.6; D1 0.66 Fano 35.1, D2 0.52, GPi 58 Fano 3.1
+full        (brainstem, cerebellum, thalamus, basal_ganglia, hippocampus, sensory_cortex, association_cortex, prefrontal_cortex, motor_cortex): motor L5 8.8 Hz Fano 64.5; prefrontal L5 7.8 Hz Fano 14.7; association L5 7.3 Hz Fano 11.0; sensory L5 5.5 Hz Fano 6.6; motor relay 7.0 Hz Fano 39.0; D1 3.32 Fano 60.0, D2 4.30, GPi 62 Fano 6.2

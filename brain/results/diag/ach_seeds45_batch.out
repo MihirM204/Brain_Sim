@@ -1,0 +1,4 @@
+acetylcholine (powered: seeds (1, 2, 3, 4, 5), 10 s, stimulus from 5 s): FAIL
+  levels 1.35, 1.38, 1.38, 1.37, 1.36; mean CA1 theta ratio 11.51 -> 13.85 (x1.202, needs >= 1.3); mean cortex L2/3 9.32 -> 10.39 Hz
+  per seed: x1.11, x1.21, x1.62, x0.73, x1.43; SE of the log ratio across seeds 0.136
+

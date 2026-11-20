@@ -1,0 +1,2 @@
+knobs: cb 0.5, tc 1.0, g_compete model, dropped -
+full        (brainstem, cerebellum, thalamus, basal_ganglia, hippocampus, sensory_cortex, association_cortex, prefrontal_cortex, motor_cortex): motor L5 3.9 Hz Fano 3.2; prefrontal L5 7.6 Hz Fano 15.0; association L5 7.1 Hz Fano 8.5; sensory L5 5.6 Hz Fano 6.6; sensory relay 14.3 Hz Fano 2.1; motor relay 0.7 Hz Fano 10.1; mediodorsal relay 3.0 Hz Fano 9.4; reticular 12.2 Hz Fano 8.8; deep nuclear 24.5 Hz Fano 5.8; D1 1.69 Fano 40.3, D2 1.19, GPi 60 Fano 3.7

@@ -1,0 +1,37 @@
+B0 default: bg 1.000 -> floor 4.47 Hz
+B1 basket x0.5: bg 1.000 -> floor 5.38 Hz
+B4 relay->cortex 4: bg 1.000 -> floor 5.35 Hz
+B3 B1+B2: bg 1.000 -> floor 11.39 Hz
+B5 W/L 12/2: bg 1.000 -> floor 4.41 Hz
+B2 L5 leak x0.33: bg 1.000 -> floor 10.10 Hz
+B5 W/L 20/2: bg 1.000 -> floor 4.42 Hz
+B1 basket x0.5: bg 0.765 -> floor 5.22 Hz
+B3 B1+B2: bg 0.248 -> floor 8.55 Hz
+B4 relay->cortex 4: bg 0.771 -> floor 5.18 Hz
+B2 L5 leak x0.33: bg 0.297 -> floor 7.78 Hz
+B1 basket x0.5: bg 0.207 -> floor 2.88 Hz
+B3 B1+B2: bg 0.020 -> floor 7.45 Hz
+B3 B1+B2: bg 0.020 -> floor 7.45 Hz
+B3 B1+B2: bg 0.020 -> floor 7.45 Hz
+B3 B1+B2: bg 0.020 -> floor 7.45 Hz
+B2 L5 leak x0.33: bg 0.023 -> floor 6.78 Hz
+B4 relay->cortex 4: bg 0.256 -> floor 3.70 Hz
+B1 basket x0.5: bg 0.552 -> floor 4.44 Hz
+B2 L5 leak x0.33: bg 0.020 -> floor 6.54 Hz
+B2 L5 leak x0.33: bg 0.020 -> floor 6.54 Hz
+B2 L5 leak x0.33: bg 0.020 -> floor 6.54 Hz
+B4 relay->cortex 4: bg 0.487 -> floor 4.18 Hz
+B4 relay->cortex 4: bg 0.723 -> floor 4.91 Hz
+B4 relay->cortex 4: bg 0.584 -> floor 4.58 Hz
+B bench (review 19 Nov 2026, 23:00): motor_cortex alone, dt 0.05, scale 1.0, 32 trials, seed 1; excitatory background
+adjusted per condition so the L5 floor is 4.5 +- 0.3 Hz. Conductance budget in uS*Hz per L5 cell (sum of weight x presynaptic
+rate over every input, generated ones included). A comparison tool, not a model of the brain.
+
+condition                 bg  floor   win/lose Hz  ratio    SD   dist rest spl  E rest  I rest         E w/l         I w/l   I/E
+B0 default              1.00   4.47   5.08/4.11     1.24  0.12   0.59      28%   0.586   2.479  0.663/0.560   2.500/2.566    4.2
+B1 basket x0.5          0.55   4.44   5.18/3.86     1.34  0.09   1.73       9%   0.412   1.512  0.489/0.384   1.538/1.592    3.7
+B2 L5 leak x0.33        0.02   6.54   7.31/6.18     1.18  0.07   0.39       9%   0.122   2.538  0.198/0.093   2.552/2.632   20.8  (floor not reached: bg 1.00->10.10, bg 0.30->7.78, bg 0.02->6.78, bg 0.02->6.54, bg 0.02->6.54, bg 0.02->6.54)
+B3 B1+B2                0.02   7.45   8.27/7.04     1.18  0.06   0.38       0%   0.134   1.592  0.213/0.104   1.605/1.660   11.9  (floor not reached: bg 1.00->11.39, bg 0.25->8.55, bg 0.02->7.45, bg 0.02->7.45, bg 0.02->7.45, bg 0.02->7.45)
+B4 relay->cortex 4      0.58   4.58   6.05/3.62     1.68  0.13   2.83      16%   0.501   2.640  0.652/0.442   2.657/2.851    5.3
+B5 W/L 12/2             1.00   4.41   6.32/3.87     1.64  0.13   2.75      16%   0.587   2.468  0.839/0.564   2.696/2.833    4.2
+B5 W/L 20/2             1.00   4.42   7.86/3.60     2.19  0.12   5.21      28%   0.585   2.472  1.071/0.567   2.955/3.202    4.2

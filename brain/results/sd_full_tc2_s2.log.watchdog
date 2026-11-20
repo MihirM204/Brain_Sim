@@ -1,0 +1,2 @@
+2026-11-18 15:39:35  attempt 1: /Users/mihir/neuro-env/bin/python brain/run_task.py --scale 1.0 --dt 0.05 --seed 2 --modules full --trials 120 --threads 10 --no-figure --name sd_full_tc2_s2
+2026-11-18 18:09:14  run ended, exit 0

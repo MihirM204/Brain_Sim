@@ -1,0 +1,120 @@
+sb_reduced
+  [OUT] learns the mapping from reward           [stopped at trial 80: fail certain at trial 80 (4 correct of trials 61-80; first half 22)] first half 37% correct, second half 20% (4/20); stimulus decodable from sensory L2/3 in 100%
+        expected: second half >= 75% correct and better than the first
+  [OUT] striatal weights encode the mapping      go-weight contrast: channel 1 A-B +0.79, channel 2 B-A -0.66; stimulus bias toward the rewarded action: A +0.14, B -0.00 (w/w0); A -> action 1: D1 1.33 D2 0.67 | action 2: D1 1.19 D2 0.76; B -> action 1: D1 0.54 D2 1.71 | action 2: D1 0.54 D2 1.48
+        expected: channel 1 prefers A and channel 2 prefers B by > 0.05 w/w0
+  [OK ] dopamine cells stay alive                dopamine cells fire 4.2 Hz over the last 2 s
+        expected: still pacing >= 1.5 Hz at the end (no depolarisation block)
+        trials:
+          trial  1  stimulus B (wants 2)  action 0  no action  D1 9/8 GPi 44/43 relay 3.7/2.6 motor 5.0/5.3 Hz  outcome +0.00 nA  dopamine 1.05  [5 min]
+          trial  2  stimulus B (wants 2)  action 1  wrong      D1 9/6 GPi 34/39 relay 1.2/1.2 motor 5.1/4.1 Hz  outcome -0.25 nA  dopamine 1.06  [8 min]
+          trial  3  stimulus A (wants 1)  action 1  correct    D1 10/4 GPi 39/50 relay 3.0/1.3 motor 5.4/4.4 Hz  outcome +0.20 nA  dopamine 1.13  [11 min]
+          trial  4  stimulus B (wants 2)  action 0  no action  D1 8/6 GPi 43/44 relay 1.2/1.0 motor 4.9/4.3 Hz  outcome +0.00 nA  dopamine 0.94  [14 min]
+          trial  5  stimulus B (wants 2)  action 1  wrong      D1 12/3 GPi 32/51 relay 2.5/0.6 motor 5.4/4.2 Hz  outcome -0.20 nA  dopamine 0.96  [17 min]
+          trial  6  stimulus A (wants 1)  action 1  correct    D1 10/5 GPi 39/50 relay 2.4/1.0 motor 6.1/4.6 Hz  outcome +0.20 nA  dopamine 1.08  [20 min]
+          trial  7  stimulus A (wants 1)  action 1  correct    D1 14/3 GPi 30/50 relay 3.0/0.7 motor 5.4/4.2 Hz  outcome +0.20 nA  dopamine 1.02  [23 min]
+          trial  8  stimulus A (wants 1)  action 1  correct    D1 12/5 GPi 31/48 relay 2.8/1.4 motor 5.8/4.3 Hz  outcome +0.20 nA  dopamine 0.99  [26 min]
+          trial  9  stimulus B (wants 2)  action 1  wrong      D1 6/8 GPi 46/40 relay 1.5/1.8 motor 5.4/4.2 Hz  outcome -0.16 nA  dopamine 0.97  [29 min]
+          trial 10  stimulus B (wants 2)  action 1  wrong      D1 6/6 GPi 45/49 relay 1.4/1.5 motor 4.9/4.1 Hz  outcome -0.13 nA  dopamine 1.12  [32 min]
+          trial 11  stimulus A (wants 1)  action 1  correct    D1 9/5 GPi 36/47 relay 2.8/1.7 motor 5.2/3.9 Hz  outcome +0.16 nA  dopamine 1.15  [35 min]
+          trial 12  stimulus A (wants 1)  action 1  correct    D1 9/5 GPi 36/41 relay 2.9/1.0 motor 5.2/4.1 Hz  outcome +0.13 nA  dopamine 1.01  [38 min]
+          trial 13  stimulus A (wants 1)  action 1  correct    D1 14/3 GPi 29/46 relay 3.8/0.8 motor 5.9/4.0 Hz  outcome +0.10 nA  dopamine 0.95  [41 min]
+          trial 14  stimulus A (wants 1)  action 1  correct    D1 10/3 GPi 35/47 relay 3.0/0.7 motor 5.2/4.0 Hz  outcome +0.08 nA  dopamine 0.98  [44 min]
+          trial 15  stimulus A (wants 1)  action 0  no action  D1 11/5 GPi 36/47 relay 2.6/1.1 motor 4.6/4.6 Hz  outcome +0.00 nA  dopamine 0.99  [47 min]
+          trial 16  stimulus B (wants 2)  action 0  no action  D1 4/9 GPi 44/38 relay 0.7/1.5 motor 4.5/4.6 Hz  outcome +0.00 nA  dopamine 1.02  [50 min]
+          trial 17  stimulus B (wants 2)  action 1  wrong      D1 9/4 GPi 33/45 relay 1.7/0.5 motor 5.0/4.3 Hz  outcome -0.10 nA  dopamine 0.96  [53 min]
+          trial 18  stimulus A (wants 1)  action 0  no action  D1 9/4 GPi 39/48 relay 2.4/0.7 motor 4.6/4.2 Hz  outcome +0.00 nA  dopamine 1.06  [56 min]
+          trial 19  stimulus B (wants 2)  action 1  wrong      D1 9/5 GPi 37/47 relay 1.7/1.0 motor 5.0/4.1 Hz  outcome -0.08 nA  dopamine 1.07  [59 min]
+          trial 20  stimulus B (wants 2)  action 1  wrong      D1 8/4 GPi 41/50 relay 1.4/0.6 motor 5.1/3.9 Hz  outcome -0.07 nA  dopamine 1.15  [61 min]
+          trial 21  stimulus A (wants 1)  action 1  correct    D1 11/6 GPi 38/44 relay 1.7/1.2 motor 4.8/3.9 Hz  outcome +0.07 nA  dopamine 1.11  [64 min]
+          trial 22  stimulus B (wants 2)  action 0  no action  D1 6/8 GPi 40/40 relay 1.6/1.8 motor 4.9/5.3 Hz  outcome +0.00 nA  dopamine 0.96  [67 min]
+          trial 23  stimulus A (wants 1)  action 0  no action  D1 10/6 GPi 41/46 relay 1.6/1.0 motor 4.6/4.1 Hz  outcome +0.00 nA  dopamine 1.02  [70 min]
+          trial 24  stimulus A (wants 1)  action 1  correct    D1 11/4 GPi 35/48 relay 2.7/1.4 motor 6.0/4.7 Hz  outcome +0.05 nA  dopamine 1.01  [73 min]
+          trial 25  stimulus B (wants 2)  action 1  wrong      D1 10/4 GPi 35/50 relay 2.2/1.2 motor 4.8/4.0 Hz  outcome -0.05 nA  dopamine 0.97  [76 min]
+          trial 26  stimulus B (wants 2)  action 1  wrong      D1 12/2 GPi 30/52 relay 2.4/0.3 motor 5.3/3.5 Hz  outcome -0.04 nA  dopamine 1.07  [79 min]
+          trial 27  stimulus B (wants 2)  action 0  no action  D1 3/8 GPi 46/40 relay 0.7/2.3 motor 4.1/4.6 Hz  outcome +0.00 nA  dopamine 0.99  [82 min]
+          trial 28  stimulus B (wants 2)  action 1  wrong      D1 6/8 GPi 49/47 relay 0.8/0.9 motor 4.6/4.0 Hz  outcome -0.03 nA  dopamine 1.03  [85 min]
+          trial 29  stimulus B (wants 2)  action 0  no action  D1 7/6 GPi 39/44 relay 0.8/1.5 motor 4.6/4.9 Hz  outcome +0.00 nA  dopamine 1.05  [88 min]
+          trial 30  stimulus A (wants 1)  action 1  correct    D1 11/4 GPi 33/46 relay 3.5/1.2 motor 5.6/4.6 Hz  outcome +0.04 nA  dopamine 0.97  [91 min]
+          trial 31  stimulus A (wants 1)  action 1  correct    D1 9/4 GPi 38/45 relay 1.6/1.4 motor 4.9/4.2 Hz  outcome +0.03 nA  dopamine 0.99  [93 min]
+          trial 32  stimulus A (wants 1)  action 1  correct    D1 14/3 GPi 27/45 relay 5.9/1.7 motor 7.0/4.3 Hz  outcome +0.03 nA  dopamine 0.96  [96 min]
+          trial 33  stimulus A (wants 1)  action 1  correct    D1 11/3 GPi 30/49 relay 2.2/0.8 motor 5.4/4.0 Hz  outcome +0.02 nA  dopamine 0.97  [99 min]
+          trial 34  stimulus B (wants 2)  action 0  no action  D1 11/5 GPi 40/49 relay 1.4/1.3 motor 5.0/4.5 Hz  outcome +0.00 nA  dopamine 1.00  [102 min]
+          trial 35  stimulus B (wants 2)  action 0  no action  D1 6/6 GPi 45/44 relay 1.1/1.3 motor 4.4/4.3 Hz  outcome +0.00 nA  dopamine 1.09  [105 min]
+          trial 36  stimulus B (wants 2)  action 0  no action  D1 8/6 GPi 41/44 relay 1.1/1.5 motor 4.8/4.4 Hz  outcome +0.00 nA  dopamine 0.99  [108 min]
+          trial 37  stimulus B (wants 2)  action 2  correct    D1 4/8 GPi 48/36 relay 0.7/2.0 motor 4.1/5.0 Hz  outcome +0.20 nA  dopamine 1.01  [111 min]
+          trial 38  stimulus A (wants 1)  action 0  no action  D1 8/5 GPi 40/44 relay 1.2/1.6 motor 4.4/4.3 Hz  outcome +0.00 nA  dopamine 1.07  [114 min]
+          trial 39  stimulus B (wants 2)  action 0  no action  D1 6/8 GPi 46/41 relay 0.9/1.5 motor 4.8/4.5 Hz  outcome +0.00 nA  dopamine 1.02  [117 min]
+          trial 40  stimulus A (wants 1)  action 1  correct    D1 11/2 GPi 28/47 relay 3.8/0.8 motor 5.4/4.2 Hz  outcome +0.02 nA  dopamine 1.00  [119 min]
+          trial 41  stimulus A (wants 1)  action 0  no action  D1 9/6 GPi 36/40 relay 1.1/1.2 motor 4.2/4.3 Hz  outcome +0.00 nA  dopamine 1.00  [122 min]
+          trial 42  stimulus A (wants 1)  action 1  correct    D1 14/4 GPi 33/49 relay 2.5/1.3 motor 5.4/4.3 Hz  outcome +0.01 nA  dopamine 0.93  [125 min]
+          trial 43  stimulus B (wants 2)  action 0  no action  D1 9/4 GPi 40/47 relay 0.3/0.8 motor 4.4/4.2 Hz  outcome +0.00 nA  dopamine 1.05  [128 min]
+          trial 44  stimulus B (wants 2)  action 1  wrong      D1 9/5 GPi 41/43 relay 2.8/1.7 motor 6.2/4.1 Hz  outcome -0.17 nA  dopamine 1.01  [131 min]
+          trial 45  stimulus A (wants 1)  action 0  no action  D1 8/4 GPi 36/44 relay 1.8/1.1 motor 4.5/4.3 Hz  outcome +0.00 nA  dopamine 1.18  [134 min]
+          trial 46  stimulus B (wants 2)  action 1  wrong      D1 8/4 GPi 42/53 relay 1.7/0.8 motor 4.9/3.9 Hz  outcome -0.14 nA  dopamine 0.97  [137 min]
+          trial 47  stimulus B (wants 2)  action 1  wrong      D1 6/5 GPi 44/47 relay 0.9/0.5 motor 4.6/3.9 Hz  outcome -0.11 nA  dopamine 1.11  [140 min]
+          trial 48  stimulus A (wants 1)  action 1  correct    D1 15/7 GPi 38/47 relay 1.7/1.2 motor 5.5/4.6 Hz  outcome +0.01 nA  dopamine 1.17  [143 min]
+          trial 49  stimulus B (wants 2)  action 1  wrong      D1 9/4 GPi 36/48 relay 2.7/0.9 motor 5.9/3.7 Hz  outcome -0.09 nA  dopamine 1.04  [146 min]
+          trial 50  stimulus A (wants 1)  action 0  no action  D1 7/8 GPi 49/42 relay 2.4/2.4 motor 4.9/4.9 Hz  outcome +0.00 nA  dopamine 1.14  [150 min]
+          trial 51  stimulus A (wants 1)  action 1  correct    D1 13/5 GPi 32/50 relay 2.6/0.6 motor 5.6/3.9 Hz  outcome +0.01 nA  dopamine 0.99  [153 min]
+          trial 52  stimulus A (wants 1)  action 1  correct    D1 10/4 GPi 37/45 relay 2.0/0.7 motor 4.9/4.1 Hz  outcome +0.01 nA  dopamine 1.02  [156 min]
+          trial 53  stimulus A (wants 1)  action 1  correct    D1 12/4 GPi 32/47 relay 3.2/1.5 motor 5.6/3.9 Hz  outcome +0.01 nA  dopamine 0.95  [159 min]
+          trial 54  stimulus A (wants 1)  action 0  no action  D1 11/6 GPi 35/49 relay 2.8/1.2 motor 5.1/4.5 Hz  outcome +0.00 nA  dopamine 1.01  [162 min]
+          trial 55  stimulus A (wants 1)  action 1  correct    D1 13/5 GPi 32/43 relay 3.4/1.2 motor 5.9/4.2 Hz  outcome +0.00 nA  dopamine 1.00  [165 min]
+          trial 56  stimulus A (wants 1)  action 0  no action  D1 10/5 GPi 40/46 relay 2.6/2.2 motor 5.2/5.1 Hz  outcome +0.00 nA  dopamine 0.96  [168 min]
+          trial 57  stimulus B (wants 2)  action 1  wrong      D1 6/4 GPi 44/50 relay 1.2/0.8 motor 4.8/3.7 Hz  outcome -0.07 nA  dopamine 1.00  [170 min]
+          trial 58  stimulus B (wants 2)  action 0  no action  D1 7/6 GPi 46/49 relay 0.7/1.1 motor 4.8/4.4 Hz  outcome +0.00 nA  dopamine 1.08  [173 min]
+          trial 59  stimulus B (wants 2)  action 1  wrong      D1 8/6 GPi 46/48 relay 1.8/1.0 motor 4.9/4.3 Hz  outcome -0.06 nA  dopamine 1.02  [176 min]
+          trial 60  stimulus B (wants 2)  action 0  no action  D1 9/3 GPi 40/45 relay 1.8/1.2 motor 4.5/4.3 Hz  outcome +0.00 nA  dopamine 1.03  [179 min]
+          trial 61  stimulus B (wants 2)  action 0  no action  D1 8/5 GPi 47/50 relay 1.0/0.8 motor 4.7/4.7 Hz  outcome +0.00 nA  dopamine 1.03  [182 min]
+          trial 62  stimulus A (wants 1)  action 0  no action  D1 10/9 GPi 39/42 relay 1.8/2.8 motor 5.3/5.4 Hz  outcome +0.00 nA  dopamine 1.02  [185 min]
+          trial 63  stimulus B (wants 2)  action 0  no action  D1 8/3 GPi 36/47 relay 1.7/0.8 motor 4.4/4.0 Hz  outcome +0.00 nA  dopamine 0.94  [188 min]
+          trial 64  stimulus A (wants 1)  action 1  correct    D1 12/5 GPi 32/43 relay 4.2/1.7 motor 6.2/4.3 Hz  outcome +0.00 nA  dopamine 1.06  [191 min]
+          trial 65  stimulus A (wants 1)  action 0  no action  D1 8/7 GPi 40/41 relay 2.3/2.3 motor 5.6/5.1 Hz  outcome +0.00 nA  dopamine 1.04  [194 min]
+          trial 66  stimulus B (wants 2)  action 1  wrong      D1 7/7 GPi 48/48 relay 1.8/1.0 motor 6.5/4.4 Hz  outcome -0.04 nA  dopamine 1.05  [197 min]
+          trial 67  stimulus B (wants 2)  action 1  wrong      D1 9/3 GPi 39/50 relay 2.3/0.8 motor 5.0/3.9 Hz  outcome -0.04 nA  dopamine 1.18  [200 min]
+          trial 68  stimulus A (wants 1)  action 1  correct    D1 10/4 GPi 36/46 relay 3.4/2.4 motor 5.4/4.5 Hz  outcome +0.00 nA  dopamine 0.95  [203 min]
+          trial 69  stimulus B (wants 2)  action 0  no action  D1 7/6 GPi 46/48 relay 2.0/1.2 motor 4.8/4.3 Hz  outcome +0.00 nA  dopamine 0.98  [206 min]
+          trial 70  stimulus A (wants 1)  action 1  correct    D1 13/2 GPi 32/52 relay 2.6/0.6 motor 5.3/4.2 Hz  outcome +0.00 nA  dopamine 1.02  [209 min]
+          trial 71  stimulus B (wants 2)  action 1  wrong      D1 9/3 GPi 34/50 relay 2.0/0.7 motor 5.0/3.5 Hz  outcome -0.03 nA  dopamine 1.03  [212 min]
+          trial 72  stimulus A (wants 1)  action 1  correct    D1 10/2 GPi 36/52 relay 3.0/0.6 motor 5.0/4.2 Hz  outcome +0.00 nA  dopamine 1.06  [215 min]
+          trial 73  stimulus B (wants 2)  action 0  no action  D1 7/6 GPi 42/46 relay 2.4/0.9 motor 4.9/4.6 Hz  outcome +0.00 nA  dopamine 1.00  [218 min]
+          trial 74  stimulus B (wants 2)  action 1  wrong      D1 9/3 GPi 37/46 relay 2.3/0.9 motor 5.1/4.2 Hz  outcome -0.02 nA  dopamine 0.93  [222 min]
+          trial 75  stimulus B (wants 2)  action 0  no action  D1 6/5 GPi 47/49 relay 0.8/1.3 motor 4.6/4.4 Hz  outcome +0.00 nA  dopamine 1.00  [225 min]
+          trial 76  stimulus A (wants 1)  action 0  no action  D1 7/5 GPi 41/43 relay 1.4/0.8 motor 4.8/4.3 Hz  outcome +0.00 nA  dopamine 1.00  [228 min]
+          trial 77  stimulus B (wants 2)  action 0  no action  D1 4/7 GPi 47/38 relay 0.8/1.3 motor 4.6/4.9 Hz  outcome +0.00 nA  dopamine 0.99  [231 min]
+          trial 78  stimulus B (wants 2)  action 0  no action  D1 7/6 GPi 48/45 relay 2.6/2.9 motor 5.7/5.2 Hz  outcome +0.00 nA  dopamine 1.03  [234 min]
+          trial 79  stimulus B (wants 2)  action 1  wrong      D1 8/4 GPi 42/49 relay 2.0/0.5 motor 5.1/3.8 Hz  outcome -0.02 nA  dopamine 1.00  [237 min]
+          trial 80  stimulus B (wants 2)  action 0  no action  D1 5/8 GPi 48/38 relay 1.2/1.6 motor 5.1/5.4 Hz  outcome +0.00 nA  dopamine 0.96  [240 min]
+          stopped at trial 80: fail certain at trial 80 (4 correct of trials 61-80; first half 22)
+          weights (w/w0):
+            A -> action 1: D1 1.33 D2 0.67 | action 2: D1 1.19 D2 0.76
+            B -> action 1: D1 0.54 D2 1.71 | action 2: D1 0.54 D2 1.48
+        health:
+        OK  M.brainstem.dopamine                    4.2 Hz (max     4, CV 0.17, silent   0%)  range 1-8
+        OK  M.brainstem.noradrenaline               3.9 Hz (max     4, CV 0.08, silent   0%)  range 1-8
+        OK  M.brainstem.serotonin                   4.0 Hz (max     4, CV 0.08, silent   0%)  range 1-8
+        OK  M.brainstem.acetylcholine               4.6 Hz (max     5, CV 0.05, silent   0%)  range 1-8
+        OK  M.brainstem.pontine                     4.8 Hz (max    13, CV 0.67, silent   0%)  range 1-40
+        OK  L.thalamus.sensory_relay               27.1 Hz (max    39, CV 2.38, silent   0%)  range 1-40
+        OK  L.thalamus.motor_relay                  2.5 Hz (max     6, CV 1.09, silent   0%)  range 1-40
+        OK  L.thalamus.mediodorsal_relay            1.3 Hz (max     4, CV 0.98, silent   0%)  range 1-40
+        OK  L.thalamus.reticular                   18.6 Hz (max    36, CV 1.25, silent   0%)  range 2-50
+        OK  L.basal_ganglia.msn_d1                  2.0 Hz (max     7, CV 1.12, silent  30%)  range 0-8
+        OK  L.basal_ganglia.msn_d2                  1.5 Hz (max     6, CV 1.26, silent  33%)  range 0-8
+        OK  L.basal_ganglia.striatal_fs             0.1 Hz (max     2, CV 0.80, silent  10%)  range 0-60
+        OK  L.basal_ganglia.gpe                    29.9 Hz (max    31, CV 0.37, silent   0%)  range 15-80
+        OK  L.basal_ganglia.gpi                    55.9 Hz (max    64, CV 0.58, silent   0%)  range 20-100
+        OK  L.basal_ganglia.stn                    12.3 Hz (max    17, CV 1.13, silent   0%)  range 5-50
+        OK  L.sensory_cortex.l4                     9.4 Hz (max    19, CV 0.71, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l23                    3.9 Hz (max     9, CV 0.95, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l5                     6.0 Hz (max    10, CV 0.76, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.l6                     6.6 Hz (max    11, CV 0.63, silent   0%)  range 0.3-20
+        OK  L.sensory_cortex.basket                29.0 Hz (max    48, CV 1.08, silent   0%)  range 1-60
+        OK  L.sensory_cortex.martinotti             5.5 Hz (max     7, CV 0.89, silent   0%)  range 0.5-40
+        OK  L.motor_cortex.l23                     10.1 Hz (max    16, CV 0.58, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.l5                       5.0 Hz (max    10, CV 0.57, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.l6                       7.8 Hz (max    12, CV 0.59, silent   0%)  range 0.3-20
+        OK  L.motor_cortex.basket                  17.0 Hz (max    30, CV 1.03, silent   0%)  range 1-60
+        OK  L.motor_cortex.martinotti               5.0 Hz (max     6, CV 0.88, silent   0%)  range 0.5-40
+  sb_reduced: FAIL

@@ -1,0 +1,93 @@
+run_all  2026-11-18 07:18  scale 1  phases: cells, regions, loops  (38 tests)
+  run_all modulator    0%  elapsed 0s  left --  
+  1 cell    modulator                      PASS       3 s
+  1 cell    pontine                        PASS       1 s
+  1 cell    granule                        PASS       1 s
+  1 cell    golgi                          PASS       2 s
+  run_all purkinje   11%  elapsed 7s  left 1m00s  
+  1 cell    purkinje                       PASS       3 s
+  1 cell    deep_nuclear                   PASS       2 s
+  1 cell    olive                          PASS       1 s
+  1 cell    relay                          PASS       2 s
+  run_all reticular   21%  elapsed 16s  left 1m00s  
+  1 cell    reticular                      PASS       2 s
+  1 cell    msn                            PASS       2 s
+  1 cell    striatal_fs                    PASS       1 s
+  1 cell    pallidal                       PASS       3 s
+  run_all stn   32%  elapsed 23s  left 51s  
+  1 cell    stn                            PASS       2 s
+  1 cell    dentate                        PASS       1 s
+  1 cell    ca3                            PASS       1 s
+  1 cell    ca1                            PASS       3 s
+  run_all l5_pyramidal   42%  elapsed 32s  left 44s  
+  1 cell    l5_pyramidal                   PASS       6 s
+  1 cell    l23_pyramidal                  PASS       3 s
+  1 cell    l6_pyramidal                   PASS       3 s
+  run_all l4_stellate   50%  elapsed 43s  left 43s  
+  1 cell    l4_stellate                    PASS       2 s
+  1 cell    basket                         PASS       1 s
+  1 cell    martinotti                     PASS       2 s
+  2 region  brainstem                      PASS      26 s
+  run_all cerebellum   61%  elapsed 1m13s  left 48s  
+  2 region  cerebellum                     PASS     161 s
+  2 region  thalamus                       PASS      76 s
+  2 region  basal_ganglia                  PASS     526 s
+  2 region  hippocampus                    PASS     522 s
+  run_all sensory_cortex   71%  elapsed 22m38s  left 9m13s  
+  2 region  sensory_cortex                 PASS     396 s
+  2 region  motor_cortex                   PASS     440 s
+  2 region  association_cortex             PASS     350 s
+  2 region  prefrontal_cortex              PASS     568 s
+  run_all olive-cerebellum-deep_nuclei   82%  elapsed 51m52s  left 11m42s  
+  3 loop    olive-cerebellum-deep_nuclei   PASS     139 s
+  3 loop    thalamus-reticular             PASS      37 s
+  3 loop    basal_ganglia-thalamus         PASS     484 s
+  3 loop    cortex-thalamus                PASS     694 s
+  run_all motor-loops   92%  elapsed 1h14m  left 6m22s  
+  3 loop    motor-loops                    PASS    1110 s
+  3 loop    cortex-hippocampus-cortex      PASS     903 s
+  3 loop    corpus_callosum                FAIL   13672 s   out: hemispheres correlate without locking (powered) mean L/R L2/3 cross-correlation (5 ms bins, lags within +-10 ms), seeds (1, 2, 3): with 0.006, -0.003, -0.024 (mean -0.007), without -0.047, -0.005, -0.012 (mean -0.021); difference +0.014, SE 0.020 (0.7 SE)
+  run_all done in 5h35m
+
+run_all  2026-11-18 07:18  scale 1  phases: cells, regions, loops
+phase     test                           result    time  failing checks
+1 cell    modulator                      PASS        3s  
+1 cell    pontine                        PASS        1s  
+1 cell    granule                        PASS        1s  
+1 cell    golgi                          PASS        2s  
+1 cell    purkinje                       PASS        3s  
+1 cell    deep_nuclear                   PASS        2s  
+1 cell    olive                          PASS        1s  
+1 cell    relay                          PASS        2s  
+1 cell    reticular                      PASS        2s  
+1 cell    msn                            PASS        2s  
+1 cell    striatal_fs                    PASS        1s  
+1 cell    pallidal                       PASS        3s  
+1 cell    stn                            PASS        2s  
+1 cell    dentate                        PASS        1s  
+1 cell    ca3                            PASS        1s  
+1 cell    ca1                            PASS        3s  
+1 cell    l5_pyramidal                   PASS        6s  
+1 cell    l23_pyramidal                  PASS        3s  
+1 cell    l6_pyramidal                   PASS        3s  
+1 cell    l4_stellate                    PASS        2s  
+1 cell    basket                         PASS        1s  
+1 cell    martinotti                     PASS        2s  
+2 region  brainstem                      PASS       26s  
+2 region  cerebellum                     PASS      161s  
+2 region  thalamus                       PASS       76s  
+2 region  basal_ganglia                  PASS      526s  
+2 region  hippocampus                    PASS      522s  
+2 region  sensory_cortex                 PASS      396s  
+2 region  motor_cortex                   PASS      440s  
+2 region  association_cortex             PASS      350s  
+2 region  prefrontal_cortex              PASS      568s  
+3 loop    olive-cerebellum-deep_nuclei   PASS      139s  
+3 loop    thalamus-reticular             PASS       37s  
+3 loop    basal_ganglia-thalamus         PASS      484s  
+3 loop    cortex-thalamus                PASS      694s  
+3 loop    motor-loops                    PASS     1110s  
+3 loop    cortex-hippocampus-cortex      PASS      903s  
+3 loop    corpus_callosum                FAIL    13672s  hemispheres correlate without locking (powered) mean L/R L2/3 cross-correlation (5 ms bins, lags within +-10 ms), seeds (1, 2, 3): with 0.006, -0.003, -0.024 (mean -0.007), without -0.047, -0.005, -0.012 (mean -0.021); difference +0.014, SE 0.020 (0.7 SE)
+total: 37/38 PASS in 335.9 min   (logs: brain/results/run_all/)
+table: brain/results/run_all_s1.txt

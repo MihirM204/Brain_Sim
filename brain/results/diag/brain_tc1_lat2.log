@@ -1,0 +1,10 @@
+Warning: no DISPLAY environment variable.
+--No graphics will be displayed.
+  brain     0%  elapsed 13s  left --  t = 10 ms
+  brain    10%  elapsed 29m16s  left 4h13m  t = 1210 ms
+  brain    21%  elapsed 52m39s  left 3h21m  t = 2410 ms
+  brain    30%  elapsed 1h13m  left 2h50m  t = 3510 ms
+  brain    41%  elapsed 1h30m  left 2h12m  t = 4710 ms
+  brain    50%  elapsed 1h42m  left 1h42m  t = 5810 ms
+  brain    60%  elapsed 1h54m  left 1h15m  t = 7010 ms
+  brain    71%  elapsed 2h05m  left 52m00s  t = 8210 ms

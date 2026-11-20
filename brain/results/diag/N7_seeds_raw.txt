@@ -1,0 +1,10 @@
+N7_38c62c0_acetylcholine_s2:  [OUT] acetylcholine acetylcholine level 1.36 in the second half; CA1 theta ratio 4.3 -> 4.0; cortex L2/3 13.6 -> 14.4 Hz
+N7_38c62c0_acetylcholine_s3:  [OUT] acetylcholine acetylcholine level 1.37 in the second half; CA1 theta ratio 5.4 -> 4.7; cortex L2/3 13.1 -> 14.5 Hz
+N7_38c62c0_sleep_s2:  [OUT] sleep noradrenaline+acetylcholine level 0.05 in the second half; cortex synchrony 0.73 -> 0.69; relay spindle-band power 1.36 -> 1.59, relay burst fraction 0.01 -> 0.46
+N7_38c62c0_sleep_s3:  [OK ] sleep noradrenaline+acetylcholine level 0.06 in the second half; cortex synchrony 0.72 -> 0.73; relay spindle-band power 1.18 -> 2.28, relay burst fraction 0.01 -> 0.46
+N7_HEAD_acetylcholine_s2:  [OUT] acetylcholine acetylcholine level 1.36 in the second half; CA1 theta ratio 4.7 -> 4.4; cortex L2/3 9.2 -> 10.0 Hz
+N7_HEAD_acetylcholine_s3:  [OK ] acetylcholine acetylcholine level 1.37 in the second half; CA1 theta ratio 3.9 -> 6.4; cortex L2/3 9.4 -> 10.3 Hz
+N7_HEAD_acetylcholine_s4:  [OUT] acetylcholine acetylcholine level 1.35 in the second half; CA1 theta ratio 4.2 -> 4.1; cortex L2/3 9.6 -> 10.3 Hz
+N7_HEAD_sleep_s2:  [OK ] sleep noradrenaline+acetylcholine level 0.04 in the second half; cortex synchrony 1.40 -> 1.28; relay spindle-band power 1.33 -> 2.07, relay burst fraction 0.01 -> 0.47
+N7_HEAD_sleep_s3:  [OK ] sleep noradrenaline+acetylcholine level 0.07 in the second half; cortex synchrony 1.33 -> 1.27; relay spindle-band power 0.94 -> 1.94, relay burst fraction 0.01 -> 0.47
+N7_HEAD_sleep_s4:  [OK ] sleep noradrenaline+acetylcholine level 0.05 in the second half; cortex synchrony 1.32 -> 1.29; relay spindle-band power 1.23 -> 2.08, relay burst fraction 0.01 -> 0.50

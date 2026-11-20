@@ -1,0 +1,2 @@
+options: none
+N9 {"name": "base_s2", "modules": ["thalamus", "motor_cortex", "basal_ganglia", "brainstem", "cerebellum"], "options": "none", "arousal": null, "relay": 5.531818181818181, "l5": 7.46524064171123, "reticular": 14.692424242424241, "l23": 12.704545454545455, "l6": 9.98989898989899, "cv50": 0.8821129855751874, "cv50_count": 0.173576299805839, "cv400": 0.30105678289450744, "cv400_count": 0.06136848932298899, "corr_relay_l5": 0.8515370368288543, "peak_hz": 31.272727272727273, "relay_cells": 120, "dt": 0.05, "wall": 864.2016670703888}

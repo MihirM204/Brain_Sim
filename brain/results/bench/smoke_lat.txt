@@ -1,0 +1,24 @@
+bench_striatum  2026-11-17 16:21  scale 1  seed 1  contrast 0  learning off  gpi_frac 0.6  2 trials
+inputs (Hz): {"motor_l5": 11.1, "prefrontal_l5": 7.4, "association_l5": 7.0, "sens_rest": 6.0, "sens_stim_col": 9.0, "sens_other_col": 5.2, "sens_go_col": 5.7, "sens_go_col_cue": 9.0, "sens_stim_col_resp": null, "sens_other_col_resp": null, "go_relay_rest": 2.6, "go_relay_cue": 67.0}
+wiring:
+  motor_cortex.l5[h0] -> cortex[ch0]: 1680 synapses
+  motor_cortex.l5[h1] -> cortex[ch2]: 1720 synapses
+  prefrontal_cortex.l5 -> cortex[ch0]: 1680 synapses
+  prefrontal_cortex.l5 -> cortex[ch2]: 1720 synapses
+  prefrontal_cortex.l5 -> cortex[ch1]: 2480 synapses
+  association_cortex.l5 -> cortex[ch1]: 2520 synapses
+  sensory_cortex.l5 -> cortex[ch0]: 1680 synapses
+  sensory_cortex.l5 -> cortex[ch2]: 1720 synapses
+  motor_cortex.l5 -> hyperdirect: 300 synapses
+  prefrontal_cortex.l5 -> hyperdirect: 300 synapses
+  thalamus.sensory_relay[t2] -> thalamostriatal: 4800 synapses
+  model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x2, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_full_tc1.npz (brain recording, open loop); HOMEOSTASIS on (settle <= 2)
+settle   1  D1  0.70 Hz (avg  0.70) g 1.099  D2  0.81 Hz (avg  0.81) g 1.097  rest D1 0.47 D2 0.18  [ 240 s]
+settle   2  D1  3.19 Hz (avg  1.32) g 1.207  D2  3.58 Hz (avg  1.50) g 1.201  rest D1 2.12 D2 3.04  [ 367 s]
+settled after 2 mini-trials (limit reached): mean g D1 1.207, D2 1.201
+trial   3  A (wants 1)  action 0  none   D1  7.7/ 3.0  D2  5.2/ 5.6  FS  0.0  GPi  62-> 50 /  61-> 60 Hz  rest D1 2.04 D2 3.24  [ 502 s]
+trial   4  B (wants 2)  action 1  wrong  D1 14.2/ 0.8  D2  5.5/ 4.5  FS  0.0  GPi  73-> 35 /  68-> 67 Hz  rest D1 1.47 D2 2.92  [ 700 s]
+right  0/2 =   0% [  0- 66]   wrong  1/2 =  50% [  9- 91]   none  1/2 =  50% [  9- 91]
+rest (300 ms before each stimulus): D1 1.76 Hz, D2 3.08 Hz, GPi 62 Hz
+wall 700 s, 349.9 s per trial
+homeostasis: settled after 2 trials; gains D1 1.278 [1.04-1.28], D2 1.268 [1.04-1.28]; running rate D1 1.82 / D2 1.86 Hz (targets 9.77 / 5.74, window)

@@ -1,0 +1,24 @@
+bench_striatum  2026-11-17 15:19  scale 1  seed 1  contrast 0  learning off  gpi_frac 0.6  2 trials
+inputs (Hz): {"motor_l5": 11.1, "prefrontal_l5": 7.4, "association_l5": 7.0, "sens_rest": 6.0, "sens_stim_col": 9.0, "sens_other_col": 5.2, "sens_go_col": 5.7, "sens_go_col_cue": 9.0, "sens_stim_col_resp": null, "sens_other_col_resp": null, "go_relay_rest": 2.6, "go_relay_cue": 67.0}
+wiring:
+  motor_cortex.l5[h0] -> cortex[ch0]: 1680 synapses
+  motor_cortex.l5[h1] -> cortex[ch2]: 1720 synapses
+  prefrontal_cortex.l5 -> cortex[ch0]: 1680 synapses
+  prefrontal_cortex.l5 -> cortex[ch2]: 1720 synapses
+  prefrontal_cortex.l5 -> cortex[ch1]: 2480 synapses
+  association_cortex.l5 -> cortex[ch1]: 2520 synapses
+  sensory_cortex.l5 -> cortex[ch0]: 1680 synapses
+  sensory_cortex.l5 -> cortex[ch2]: 1720 synapses
+  motor_cortex.l5 -> hyperdirect: 300 synapses
+  prefrontal_cortex.l5 -> hyperdirect: 300 synapses
+  thalamus.sensory_relay[t2] -> thalamostriatal: 4800 synapses
+  model: cortex->MSN x0.875, go cue x0.2, NMDA ratio 0.3, lateral x1, stimulus column 9 Hz, ITI 600 ms, wrong-action r -0.5, no-action feedback off, eligibility default; INPUT REPLAYED from brain/results/diag/rec_full_tc1.npz (brain recording, open loop); HOMEOSTASIS on (settle <= 2)
+settle   1  D1  2.88 Hz (avg  2.88) g 1.089  D2  0.80 Hz (avg  0.80) g 1.097  rest D1 0.49 D2 0.18  [ 179 s]
+settle   2  D1  3.91 Hz (avg  3.13) g 1.187  D2  3.47 Hz (avg  1.46) g 1.201  rest D1 2.42 D2 3.01  [ 270 s]
+settled after 2 mini-trials (limit reached): mean g D1 1.187, D2 1.201
+trial   3  A (wants 1)  action 0  none   D1  5.3/ 5.8  D2  5.1/ 5.6  FS  0.0  GPi  60-> 51 /  61-> 51 Hz  [ 366 s]
+trial   4  B (wants 2)  action 1  wrong  D1 10.2/ 3.3  D2  5.3/ 4.4  FS  0.0  GPi  72-> 39 /  69-> 57 Hz  [ 486 s]
+right  0/2 =   0% [  0- 66]   wrong  1/2 =  50% [  9- 91]   none  1/2 =  50% [  9- 91]
+rest (300 ms before each stimulus): D1 2.08 Hz, D2 3.08 Hz, GPi 61 Hz
+wall 486 s, 243.0 s per trial
+homeostasis: settled after 2 trials; gains D1 1.250 [0.83-1.28], D2 1.268 [1.04-1.28]; running rate D1 3.43 / D2 1.82 Hz (targets 9.77 / 5.74, window)

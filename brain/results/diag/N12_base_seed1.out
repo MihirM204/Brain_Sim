@@ -1,0 +1,2 @@
+knob base
+N11 base_seed1: 5794 cells, dt 0.05, range OK; motor_relay CV400 0.26 (3.9x); motor_l5 CV400 0.16 (3.4x)

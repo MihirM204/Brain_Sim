@@ -1,0 +1,19 @@
+  brain     0%  elapsed 2s  left --  t = 10 ms
+  brain    10%  elapsed 4m39s  left 41m59s  t = 1010 ms
+  brain    20%  elapsed 9m17s  left 37m09s  t = 2010 ms
+  brain    30%  elapsed 13m50s  left 32m17s  t = 3010 ms
+  brain    40%  elapsed 18m25s  left 27m38s  t = 4010 ms
+  brain    50%  elapsed 23m16s  left 23m16s  t = 5010 ms
+  brain    60%  elapsed 27m58s  left 18m38s  t = 6010 ms
+  brain    70%  elapsed 32m34s  left 13m57s  t = 7010 ms
+  brain    80%  elapsed 37m12s  left 9m18s  t = 8010 ms
+  brain    90%  elapsed 41m49s  left 4m38s  t = 9010 ms
+  brain done in 46m21s  10000 ms in 2785 s
+  seed 4: level 1.365, theta_a 12.855, theta_b 9.413, cx_a 9.136, cx_b 10.244
+acetylcholine (powered: seeds (1, 2, 3, 4), 10 s, stimulus from 5 s): FAIL
+  levels 1.35, 1.38, 1.38, 1.37; mean CA1 theta ratio 11.51 -> 13.19 (x1.15, needs >= 1.3); mean cortex L2/3 9.32 -> 10.32 Hz
+  standard error of the log ratio across seeds 0.164
+  seed 1: level 1.355, theta_a 11.640, theta_b 12.911, cx_a 9.503, cx_b 10.363
+  seed 2: level 1.383, theta_a 10.876, theta_b 13.131, cx_a 9.244, cx_b 9.930
+  seed 3: level 1.382, theta_a 10.688, theta_b 17.286, cx_a 9.398, cx_b 10.732
+  seed 4: level 1.365, theta_a 12.855, theta_b 9.413, cx_a 9.136, cx_b 10.244
