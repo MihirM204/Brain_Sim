@@ -25,7 +25,7 @@ results so far; read it first.
   has PASS/FAIL tests with the expected range printed. Don't tune a number
   without re-running the tests that cover it.
 
-## Test ladder (all PASS as of 9 Nov 2026 unless noted)
+## Test ladder (current results: brain/README.md)
 
     python brain/run_all.py --scale 1.0 [--quick]  # phases 1-3 in one table (13 Nov baseline 37/38, callosum FAIL)
     python brain/run_all.py --scale 1.0 --only msn basal_ganglia basal_ganglia-thalamus   # after each change in PLAN steps 1-3
@@ -40,24 +40,15 @@ results so far; read it first.
 Phases 1-4 were re-run on the final (v1) setting on 18 Nov 2026: results in
 brain/README.md, section "Version 1".
 
-## Where things stand: Version 1 (18 Nov 2026, tag v1-18nov)
+## Where things stand
 
-The full table, what made stage 5 pass, the simplifications and the open items are in brain/README.md,
-section "Version 1"; the day-by-day log is CHECKPOINT.md (first line = current state) and the reviews are
-REVIEW.md; PLAN.md holds the operating rules (early stop, failure mitigation, pace).
-- Stages 1-2 PASS; stage 3 6 of 7 (corpus callosum FAIL); stage 4 3 of 5 (acetylcholine, sleep FAIL);
-  stage 5 (full one-sided brain learns the task from reward) PASS on seeds 1 and 2, seed 3 FAIL by one trial.
-- Stage-5 setting: basal_ganglia.PARALLEL_LOOPS on, LAT_W 0.024, TS_SCALE 0.3, CTX_MSN_SCALE 0.875, motor
-  relay -> motor cortex 2.0, world.NONE_FEEDBACK False, plasticity.A_COV 0.08; runs at dt 0.05
-  (`--dt 0.05`; tests stay at config.json's 0.025).
+Current state: brain/README.md, sections "Version 1" and "After Version 1: what the diagnosis found";
+CHECKPOINT.md (first line = current state); REVIEW.md (reviews, newest first); PLAN.md (operating rules).
 - Learning runs: `python brain/run_task.py --dt 0.05 --modules full --trials 120 --seed N --name X`
   (pass at 80 or 120, checkpoint per trial, `--resume`, early warning); long runs through
-  `brain/watch_run.sh`; `brain/batches/` holds the scripts used for S-D and the seeds.
+  `brain/watch_run.sh`; `brain/batches/` holds the batch scripts.
 - Judge decisions in the closed loop (probe_decision.py prints all three striatal channels); the bench
   (bench_striatum.py) is open loop and only for unit checks of the learning rule.
-- Next (review 15:58): the one-sided build without the same-side callosal loop (fresh S-D), the
-  acetylcholine theta loss, the sleep spindle ratio, the no-action rate at dt 0.025; then the realism
-  programme (PLAN, last section).
 
 ## Known simplifications (be honest about these in write-ups)
 
