@@ -1,6 +1,11 @@
-STATUS: CONTINUING phase 2: step 1 done (k1 probes); N13 (cerebellar output, 12 runs) running
+STATUS: CONTINUING phase 2 (review 14:35): N13 finishing; then the README findings section; then heavy lane idle (owner's decision on Version 2); dev lane R0
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 14:40: review 14:35: the read-out chase on Version 1 ends after N13
+- No further read-out probes. Stage 5 on Version 1 stays 2 of 3 seeds. README gets "After Version 1: what the diagnosis found"
+  (drafted; N13's line added when it ends). fix-onesided stays unmerged. Heavy lane idle after N13 until the owner decides on
+  Version 2; dev lane: R0 scorecard for the remaining cell types (measurement only). Version 2 plan: PLAN.md (reviewer), not started.
 
 ## 20 Nov 2026, 13:45: step 1 (review 12:15): naive-weight probes, scale 1.0, brain seed 3, 32 trials, dt 0.05
 | | baseline | k1 (surround 4 in assoc / PFC / motor) |

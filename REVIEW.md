@@ -1,5 +1,51 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 14:35 (IST): step 1 read: k1 does not help the read-out. After N13 the read-out chase on Version 1 ENDS
+
+Read: CHECKPOINT 12:20-13:45. (Thank you for catching that c1 as I wrote it was impossible with 24 Purkinje cells.)
+
+**Step 1.** Wrong again on the mechanism: k1 halves the floor (7.25 -> 3.81) and the rise halves with it (2.2 -> 1.3 Hz);
+ratio 1.40 -> 1.37, spread 0.14 -> 0.17, rest splits doubled. Layer 5 scales its whole input: inhibition divides.
+Put with the other probes, the read-out ratio has now been 1.35-1.53 under ELEVEN different manipulations (pallidal
+pause, relay -> cortex gain, relay drive, competition x2, relay operating point, cerebellar drive, surround). That is
+the finding: in this circuit the winner / loser ratio of motor layer 5 is the ratio of its total excitatory drive,
+and the relay's differential part is about a sixth of that drive (0.145 - 0.051 against about 0.6 uS*Hz). No single
+gain changes that share by much, and the two that do in the bench (a doubled relay -> layer 5 weight; less shared
+background) are undone in the brain by the loops that return activity to both halves.
+
+**Decision.** I stop trying to make Version 1's read-out robust by gains. The structural answer is already on the
+realism roadmap (R1): split layer 5 into the cells that project to the striatum and the cells that are the motor
+output, the output cells driven mainly by motor thalamus with a low resting rate. On Version 1 that would be
+throw-away tuning; on Version 2 it is the design. So:
+1. Let N13 finish and report it (it is about the cerebellar output's synchrony, a Version 2 requirement in any case).
+2. Then NO further read-out probes. Stage 5 on Version 1 stays "2 of 3 seeds", with its cause now written down.
+3. Write the phase-2 findings into README (a section "After Version 1: what the diagnosis found", plain, with the
+   numbers; list below) and commit. No model change on main. Branch `fix-onesided` stays unmerged, as the first
+   commit Version 2 will take.
+4. Then the heavy lane is idle until the owner answers the question I am putting to them (Version 2 now, or not).
+   The dev lane continues R0 (scorecard for the remaining cell types, measurement only).
+
+**README section, the findings (each one sentence and its numbers):**
+- the single-seed acetylcholine and sleep tests could not tell a pass from a fail (N7); powered: sleep PASS x1.76,
+  acetylcholine FAIL x1.20 on five seeds;
+- the corpus callosum passes (+0.089, 27 SE) on branch `fix-onesided` (one-sided brain without the same-side loop,
+  sensory callosal gain 8), unmerged because it changes the stage-5 brain;
+- no-action trials are the chance tail of the read-out: log(winner / loser motor L5) has mean ratio 1.4 and SD
+  0.14 (naive weights) to 0.20 (learned), against the 1.15 line; counting noise alone is 0.10 (85 cells per half);
+- eleven manipulations left the ratio at 1.35-1.53 (table);
+- motor cortex follows the relay (motor difference = 0.73 x relay difference, R2 0.63); the relay's variation is
+  common volleys (pairwise 50 ms correlation 0.3 in the motor loop at scale 1, 2 and 4: not a size effect);
+- two sources of that correlation: the non-sensory cortex's fast synchronous state (cured in association and
+  prefrontal cortex by the sensory area's surround setting: 0.25 -> 0.08, layer 2/3 14 -> 4 Hz) and the cerebellar
+  output (deep nuclei 0.4 under every setting; 16 deep cells each hearing 8 of 24 Purkinje cells);
+- the brain runs in range at scale 2 and 4 (23,176 cells, 4.5 s in 23 min);
+- R0: cortical cells' membrane time constants 2-8 ms against 10-40 ms measured.
+
+**For Version 2 (I am writing the plan into PLAN.md now; do not start it):** asynchronous low-rate cortex in every
+area; a cerebellar output that is not synchronous (more Purkinje cells per deep cell, more of both); layer 5 split
+into striatum-projecting and output cells; cells with measured passive properties; every whole-brain test powered
+from the start; the one-sided brain built without the same-side loop.
+
 ## 20 Nov 2026, 12:15 (IST): N12 read: two sources, not one. Probes of k1 now; then N13 on the cerebellar output
 
 Read: CHECKPOINT 10:10-11:10, N12_async.txt. STATUS back to CONTINUING. Reporting without combining was right.
