@@ -206,6 +206,13 @@ def _sync(pop, t0, t1, bin_ms=10.0):
     return r.std() / max(r.mean(), 1e-3)
 
 
+def _sync_count(pop, t0, t1, bin_ms=10.0):
+    """The CV _sync would have for independent Poisson cells at the same rate (1 / sqrt(n * rate * bin)): reporting only
+    (review 20 Nov 2026, 07:50), so the raw CV can be read against what counting alone gives; the criterion is unchanged."""
+    rate = float(np.mean(pop.rates(t0, t1)))
+    return 1.0 / np.sqrt(max(pop.n * rate * bin_ms / 1000.0, 1e-9))
+
+
 def _spindle_power(pop, t0, t1):
     e, r = pop.rate_trace(t0, t1, 5.0)
     r = r - r.mean()
@@ -234,13 +241,16 @@ def t_sleep(make, tstop=4000):
     cx = [b.region(s, "sensory_cortex").pops["l23"] for s in b.sides]
     sync_a = np.mean([_sync(p, t0a, t1a) for p in cx])
     sync_b = np.mean([_sync(p, t0b, t1b) for p in cx])
+    cnt_a = np.mean([_sync_count(p, t0a, t1a) for p in cx])
+    cnt_b = np.mean([_sync_count(p, t0b, t1b) for p in cx])
     sp_a = np.mean([_spindle_power(p, t0a, t1a) for p in rel])
     sp_b = np.mean([_spindle_power(p, t0b, t1b) for p in rel])
     bf_a = np.mean([_burst_fraction(p, t0a, t1a) for p in rel])
     bf_b = np.mean([_burst_fraction(p, t0b, t1b) for p in rel])
     ok = lv < 0.5 and (sync_b > sync_a * 1.2 or sp_b > sp_a * 1.5) and bf_b > bf_a
     _last_values.clear(); _last_values.update(level=lv, sync_a=sync_a, sync_b=sync_b, sp_a=sp_a, sp_b=sp_b, bf_a=bf_a, bf_b=bf_b)
-    return Result(ok, f"noradrenaline+acetylcholine level {lv:.2f} in the second half; cortex synchrony {sync_a:.2f} -> {sync_b:.2f}; "
+    return Result(ok, f"noradrenaline+acetylcholine level {lv:.2f} in the second half; cortex synchrony {sync_a:.2f} -> {sync_b:.2f} "
+                      f"(/ counting: {sync_a / cnt_a:.1f} -> {sync_b / cnt_b:.1f}); "
                       f"relay spindle-band power {sp_a:.2f} -> {sp_b:.2f}, relay burst fraction {bf_a:.2f} -> {bf_b:.2f}",
                   [_level(bs.mods["noradrenaline"], "noradrenaline"), _rate(cx[0], 500, tstop, "L sensory L2/3", 10),
                    _raster(rel[0], 500, tstop, "L sensory relay")])

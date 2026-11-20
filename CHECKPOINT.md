@@ -1,6 +1,15 @@
-STATUS: WAITING for the review of N10 (volleys already at 01328b2: stopped after step 2, per review 06:00)
+STATUS: CONTINUING phase 2 (review 07:50): N11 (scale 1 / 2 / 4, one-sided brain at rest) running; then the reading's branch
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 08:05: review 07:50 applied: N11 started
+- run_brain._sync: the sleep test now prints the cortex synchrony / its counting value beside the raw CV (reporting only; the
+  criterion is unchanged).
+- n11_scale.py: the one-sided brain as run_task builds it, at rest (task background input, no trial), learning off, dt 0.05, 4.5 s,
+  measured 0.5-4.5 s; per population (motor relay, L5, L2/3, prefrontal L2/3, deep nuclei, pontine, GPi, sensory L2/3): cells,
+  rate, absolute CV400 and CV50 with / counting, mean pairwise 50 ms count correlation (200 pairs of active cells), range check.
+  Smoke (scale 1, 0.9 s, 8 threads): 84 s, range OK. brain/batches/n11.sh: scale 1 (seeds 3, 1) and 2 (seeds 3, 1) side by side
+  at 5 threads, then scale 4 (seed 3) at 10; n11_table.py -> N11_scale.txt with the reading (CV400 scale 4 / scale 1, seed 3).
 
 ## 20 Nov 2026, 06:25: N10 step 2 (diag/N10_synchrony.txt): the volleys are already at 01328b2 -> stopped
 - Motor relay CV400 / counting: 01328b2 6.4x, HEAD 6.2x; motor L5 5.7x / 7.1x; motor L2/3 5.6x / 6.0x. Not asynchronous at 01328b2.

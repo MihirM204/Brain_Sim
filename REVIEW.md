@@ -1,5 +1,48 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 07:50 (IST): N10 read: my reading was wrong, the stop rule did its job. N11: is the volley noise a matter of size?
+
+Read: CHECKPOINT 05:55-06:25, N10_synchrony.txt. STATUS back to CONTINUING.
+
+**Wrong, and why:** "cortex synchrony" is an un-normalised CV of one layer of sensory cortex; its jump was the rate
+falling (11.4 -> 3.0 Hz). The motor volleys are the same at 01328b2 and at HEAD (relay 6.4x / 6.2x counting, motor L5
+5.7x / 7.1x). There is no commit to find. (Small request: make `_sync` print CV / counting beside the raw value from
+now on, a reporting change only; the sleep criterion keeps using what it used.)
+
+**What N10's table does say, and it is the useful part:** the excess over counting grows along the chain at both
+commits: sensory about 2x, association 3-5x, prefrontal 4-6x, motor cortex and motor relay about 6x. That is the
+signature of correlations building up as activity passes through successive small populations that share their
+inputs: every stage here has 16 to 240 cells and each cell samples a sizeable fraction of the stage before.
+Two readings, with different remedies:
+- (F) finite size: the correlations come from shared inputs among few cells; they shrink as the populations grow
+  (connection counts per cell fixed), and so does the counting floor. Remedy: scale (R7), nothing to retune by hand.
+- (D) dynamics: the motor loop makes volleys by itself at any size. Remedy: the loop's balance.
+One measurement separates them.
+
+**N11 (heavy lane; the one-sided brain as run_task builds it, at rest, no task, learning off, dt 0.05, 4.5 s,
+measured 0.5-4.5 s): scale 1.0, 2.0, 4.0.** Seeds: 3 at every scale, plus seed 1 at 1.0 and 2.0 for the scatter.
+(Estimated cost at 10 threads: about 6, 12 and 25-30 min a run; run the small ones side by side.)
+Per run, for motor relay, motor L5, motor L2/3, prefrontal L2/3, deep nuclei, pontine, GPi, sensory L2/3:
+cells; rate; ABSOLUTE CV of the population rate in 400 ms windows and in 50 ms bins, each also / counting;
+mean pairwise correlation of spike counts in 50 ms bins (200 random pairs within the population); and the range
+check on every population (does the brain stay in range at scale 2 and 4?).
+Table `brain/results/diag/N11_scale.txt`.
+**Reading, fixed now:** take the motor relay's and motor L5's absolute CV400 at scale 4 over their scale-1 values
+(pure finite size predicts about 0.5; pure dynamics 1.0).
+- both <= 0.65: finite size. Then, without waiting for me: the 32-trial read-out probe with NAIVE weights (the go cue
+  still makes striatal winners; the read-out statistic needs no learning) at scale 2.0 and then 4.0, brain seed 3,
+  10 threads, reported with readout_dprime (ratio, SD, distance), premature, rest splits, range check; and the same
+  naive probe at scale 1.0 as its baseline (N3a used learned weights).
+- both >= 0.85: dynamics. Stop; I think again about the motor loop.
+- anything else: run the naive probe at scale 2.0 only, and report.
+Also, low priority and only when the heavy lane is otherwise idle: N10's table at 3543051 (7 Nov), to answer whether
+the assembled brain was ever asynchronous on the motor side.
+
+**If it is finite size**, the consequence is larger than the read-out: stage 5 would be re-run at the scale where the
+read-out clears 2.2 SD (cost about x scale per seed), and the realism programme's "scale" step moves to the front,
+because several weak effects (callosal coupling needing x8, the acetylcholine response, the sleep ratio) are what
+small, correlated populations would give. I will put that choice to the owner with the numbers.
+
 ## 20 Nov 2026, 06:00 (IST): P3, B, N9b read. The volleys start in cortex and they began between 14 and 16 Nov: N10
 
 Read: CHECKPOINT 04:05-05:40, B_bench.txt, N9_volleys.txt. STATUS back to CONTINUING. The replicates over three seeds
