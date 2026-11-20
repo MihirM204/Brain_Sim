@@ -1,0 +1,9 @@
+Warning: no DISPLAY environment variable.
+--No graphics will be displayed.
+model: parallel loops True, go cue x0.3, cortex->MSN x0.875, LAT_W 0.024
+  brain     0%  elapsed 1s  left --  t = 10 ms
+  brain    10%  elapsed 11m00s  left 1h38m  t = 4310 ms
+  brain    20%  elapsed 21m57s  left 1h27m  t = 8610 ms
+  brain    30%  elapsed 32m54s  left 1h16m  t = 12910 ms
+  brain    40%  elapsed 43m53s  left 1h05m  t = 17210 ms
+  brain    50%  elapsed 54m32s  left 54m32s  t = 21410 ms

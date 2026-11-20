@@ -1,5 +1,44 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 10:00 (IST): N11 read: I agree with you, it is dynamics. Stop the scale-2 probe; N12 finds the knob
+
+Read: CHECKPOINT 08:05-08:50, N11_scale.txt.
+
+**Reading.** By the fixed rule the result is "in between" (relay 0.57, L5 0.76), and the rule sent you to the scale-2
+probe. But the table's own numbers settle more than the rule's ratio does: the pairwise correlation of 50 ms counts
+in the motor loop is 0.26-0.38 at EVERY scale (it should fall like 1 / size if shared inputs made it), and the seed
+scatter of CV400 at one scale (0.37 vs 0.26; 0.55 vs 0.29) is as large as the scale effect. Finite size is not the
+cause. I am overriding my own follow-up: **stop the scale-2 naive probe** (two hours to learn about a 10% change in
+the counting floor). This changes no verdict; it only frees the lane.
+
+**What the table shows that matters.** Pairwise correlation: sensory L2/3 0.02 (asynchronous, 3 Hz); prefrontal L2/3
+0.21-0.30 (13 Hz); motor L2/3 0.30-0.35 (12-14 Hz); motor L5 0.26-0.34; motor relay 0.26-0.38; deep nuclei 0.25-0.43.
+Real cortex sits near 0.01-0.1 with layer 2/3 cells firing at a few Hz. So one area of this cortex is in the right
+regime and the others are not, and the one that is right is the one that got strong surround inhibition and a low
+rate on 14 Nov. The volleys are the non-sensory cortex's own state (fast, synchronous layer 2/3), handed round its
+loops. That is a realism fault before it is a read-out fault.
+
+**N12 (N11's set-up: one-sided brain at rest, 4.5 s, dt 0.05, scale 1.0, seeds 3 and 1 for every condition, two runs
+side by side at 5 threads; run options only): which single knob desynchronises association, prefrontal and motor cortex?**
+For each condition: for sensory / association / prefrontal / motor L2/3 and L5, motor relay, mediodorsal relay,
+deep nuclei: rate, pairwise 50 ms correlation, CV400 (absolute and / counting); the range check.
+- base (have it: add association and the L5s to the table);
+- (k1) the sensory area's surround setting applied to the other three areas (`g_surround` 4.0; say what else
+  `AREA_OPTS` gives sensory cortex that the others lack, and do NOT add the within-column gain 8);
+- (k2) basket -> pyramid inhibition x1.5 in the three areas;
+- (k3) cortex -> cortex pathways (feedforward and feedback, connectome scale 0.25) x0.5;
+- (k4) mediodorsal relay -> prefrontal / association and motor relay -> motor cortex x0.5 (the thalamic loops);
+- (k5) each pyramidal cell's own background noise rate x2 with its weight x0.5 (same mean, more independent input);
+- (k6) layer 2/3 -> layer 2/3 recurrent excitation x0.5 in the three areas.
+Table `brain/results/diag/N12_async.txt`, means over the two seeds.
+**Reading, fixed now:** a knob "works" if, in motor L5, motor L2/3 AND the motor relay, the pairwise correlation is
+<= 0.10 on both seeds with every population in range. If several work, prefer the one that also brings L2/3 rates
+down toward 2-6 Hz. If none works alone, report the two that lower it most; do not combine unasked.
+Then, for the knob that works and without waiting for me: the naive-weight 32-trial read-out probe at scale 1.0
+(brain seed 3, 10 threads) with it, and the same naive probe WITHOUT it as the baseline, both with readout_dprime.
+What I expect to see if this is right: the spread of the log ratio falling from 0.20 toward the counting floor
+(0.10-0.14) with the ratio no lower. If the spread does not fall, say so plainly; then I am wrong again.
+
 ## 20 Nov 2026, 07:50 (IST): N10 read: my reading was wrong, the stop rule did its job. N11: is the volley noise a matter of size?
 
 Read: CHECKPOINT 05:55-06:25, N10_synchrony.txt. STATUS back to CONTINUING.

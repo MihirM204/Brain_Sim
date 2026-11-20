@@ -13,6 +13,7 @@ ap.add_argument("--seed", type=int, default=3)
 ap.add_argument("--name", required=True)
 ap.add_argument("--threads", type=int, default=5)
 ap.add_argument("--tstop", type=float, default=4500.0)
+ap.add_argument("--knob", default="base", help="N12 (review 20 Nov 2026, 10:00): base, k1 .. k6 (run options; no model change)")
 a = ap.parse_args()
 os.chdir(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
@@ -23,17 +24,50 @@ import brain.run_task as rt  # noqa: E402
 from brain.world import Task  # noqa: E402
 from brain.regions.base import CONFIG  # noqa: E402
 
+AREAS3 = ("association_cortex", "prefrontal_cortex", "motor_cortex")
+from brain import connectome  # noqa: E402
+opts = None
+if a.knob == "k1":      # the sensory area's surround inhibition in the other three (AREA_OPTS also gives sensory g_col 8: not added)
+    opts = {m: {"g_surround": 4.0} for m in AREAS3}
+elif a.knob == "k3":    # every cortex -> cortex pathway (feedforward and feedback, scale 0.25) x0.5
+    connectome.PATHWAYS = [p._replace(scale=p.scale * 0.5) if p.loop == "cortex-cortex" else p for p in connectome.PATHWAYS]
+elif a.knob == "k4":    # the thalamic loops onto the three areas x0.5
+    connectome.PATHWAYS = [p._replace(scale=p.scale * 0.5) if (p.src_region == "thalamus" and p.dst_region in AREAS3
+                           and p.dst_port == "thalamus") else p for p in connectome.PATHWAYS]
 POPS = {"motor_relay": ("L", "thalamus", "motor_relay"), "motor_l5": ("L", "motor_cortex", "l5"),
         "motor_l23": ("L", "motor_cortex", "l23"), "prefrontal_l23": ("L", "prefrontal_cortex", "l23"),
         "deep_nuclei": ("L", "cerebellum", "deep_nuclear"), "pontine": ("M", "brainstem", "pontine"),
-        "gpi": ("L", "basal_ganglia", "gpi"), "sensory_l23": ("L", "sensory_cortex", "l23")}
+        "gpi": ("L", "basal_ganglia", "gpi"), "sensory_l23": ("L", "sensory_cortex", "l23"),
+        "sensory_l5": ("L", "sensory_cortex", "l5"), "association_l23": ("L", "association_cortex", "l23"),
+        "association_l5": ("L", "association_cortex", "l5"), "prefrontal_l5": ("L", "prefrontal_cortex", "l5"),
+        "md_relay": ("L", "thalamus", "mediodorsal_relay")}
 task = Task(n_trials=1, seed=a.seed, t_first=a.tstop + 1000.0)      # no trial inside the window
 b = Brain(modules=rt.MODULES_ONE_SIDE, sides=("L",), tstop=a.tstop, threads=a.threads, seed=a.seed, verbose=False,
-          sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups())
+          sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), build_opts=opts)
+nk = 0
+for m in AREAS3:
+    r_ = b.region("L", m)
+    for lb, lst in r_.ncs.items():
+        if a.knob == "k2" and lb.startswith("basket->pyramids"):        # basket -> pyramid inhibition x1.5
+            for nc in lst:
+                nc.weight[0] *= 1.5
+            nk += len(lst)
+        elif a.knob == "k5" and lb in ("noise E", "noise I"):          # pyramids' own noise: rate x2, weight x0.5
+            for nc in lst:
+                nc.weight[0] *= 0.5
+                nc.pre().interval = nc.pre().interval / 2.0
+            nk += len(lst)
+        elif a.knob == "k6" and lb.startswith("l23->l23"):             # L2/3 recurrent excitation x0.5
+            for nc in lst:
+                nc.weight[0] *= 0.5
+            nk += len(lst)
+print(f"knob {a.knob}: {nk} NetCons changed after the build" if nk else f"knob {a.knob}", flush=True)
+if a.knob in ("k2", "k5", "k6") and nk == 0:
+    raise SystemExit("knob matched nothing")
 b.run(a.tstop, show=False)
 t0, t1 = 500.0, a.tstop
 rng = np.random.default_rng(a.seed + 7)
-out = {"_scale": CONFIG["scale"], "_dt": CONFIG["simulation"]["dt"], "_seed": a.seed,
+out = {"_knob": a.knob, "_scale": CONFIG["scale"], "_dt": CONFIG["simulation"]["dt"], "_seed": a.seed,
        "_cells": sum(p.n for r in b.regions.values() for p in r.pops.values()), "_wall": float(getattr(b, "wall", 0.0))}
 for key, (side, mod, pn) in POPS.items():
     pop = b.region(side, mod).pops[pn]

@@ -1,6 +1,16 @@
-STATUS: CONTINUING phase 2: N11 done (reading: 'anything else'); naive read-out probe at scale 2.0 running (10 threads, ~2 h)
+STATUS: CONTINUING phase 2 (review 10:00): N12 (which knob desynchronises the non-sensory cortex) running, 7 knobs x 2 seeds
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 10:10: review 10:00 applied: scale-2 naive probe stopped (at ~1 h of ~2); N12 started
+- n11_scale.py --knob (run options): k1 g_surround 4.0 in association / prefrontal / motor (AREA_OPTS gives sensory cortex g_col 8
+  and g_surround 4; g_col 8 NOT added); k2 every basket -> pyramids NetCon x1.5 in the three areas (the motor own-channel basket
+  -> L5 left as is); k3 every cortex-cortex pathway x0.5 (feedforward and feedback, all areas); k4 mediodorsal -> prefrontal /
+  association and motor relay -> motor cortex x0.5; k5 the three areas' pyramid noise E and noise I: rate x2, weight x0.5; k6 the
+  three areas' L2/3 -> L2/3 x0.5. Added populations: association L2/3, every L5, mediodorsal relay.
+- brain/batches/n12.sh: base + k1-k6, seeds 3 and 1 side by side at 5 threads (~10 min a pair, ~75 min); n12_table.py writes
+  N12_async.txt with means over the seeds and the fixed reading (pair r <= 0.10 on both seeds in motor L5, L2/3 and relay).
+- probe_decision has none of these knobs yet: if one works, I add it as a probe option for the naive probes with / without it.
 
 ## 20 Nov 2026, 08:50: N11 (diag/N11_scale.txt)
 - Motor relay absolute CV400, seed 3: scale 1 0.368, 2 0.547, 4 0.211 (4 / 1 = 0.57); seed 1: 0.256 (1), 0.290 (2). Motor L5: 0.209,
