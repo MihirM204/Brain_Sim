@@ -1,6 +1,13 @@
-STATUS: CONTINUING phase 2 (review 10:00): N12 (which knob desynchronises the non-sensory cortex) running, 7 knobs x 2 seeds
+STATUS: WAITING for the review of N12 (no single knob works; k1 and k4 lower it most; not combined)
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 11:10: N12 done (diag/N12_async.txt): no knob works alone
+- Motor-loop pair r (mean of motor L2/3, L5, relay over seeds 3 and 1): base 0.31; k1 surround 4: 0.22; k4 thalamic loops x0.5: 0.23;
+  k3 cortex -> cortex x0.5: 0.35; k6 L2/3 recurrence x0.5: 0.41; k5 noise rate x2 / w x0.5: 0.40; k2 basket x1.5: 0.42. All in range.
+- k1 desynchronises association and prefrontal cortex (L2/3 r 0.08 / 0.06, L5 ~0; L2/3 at 4.3 / 3.5 Hz) and motor L5 nearly
+  (0.07 / 0.13), not motor L2/3 (0.23), the motor relay (0.32) or the deep nuclei (0.43). The relay and deep nuclei stay correlated
+  under every knob (N9's cerebellar path). Per the rule: report k1 and k4; nothing combined; the naive probes not run.
 
 ## 20 Nov 2026, 10:10: review 10:00 applied: scale-2 naive probe stopped (at ~1 h of ~2); N12 started
 - n11_scale.py --knob (run options): k1 g_surround 4.0 in association / prefrontal / motor (AREA_OPTS gives sensory cortex g_col 8

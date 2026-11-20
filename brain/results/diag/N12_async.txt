@@ -1,0 +1,107 @@
+N12 (review 20 Nov 2026, 10:00): one knob at a time, one-sided brain at rest, scale 1.0, dt 0.05, 4.5 s (0.5-4.5 s), seeds 3 and 1.
+Per population: rate (Hz) / pairwise 50 ms count correlation / absolute CV400 (and / counting); means over the seeds,
+pair r per seed in brackets. Works = pair r <= 0.10 on both seeds in motor L5, motor L2/3 AND motor relay, every population in range.
+
+== base (seeds [1, 3]); range OK
+   sensory_l23        3.16 Hz  r  0.022 (0.02 / 0.02)  CV400 0.100 (1.7x)
+   sensory_l5         5.69 Hz  r  0.029 (0.04 / 0.02)  CV400 0.060 (1.0x)
+   association_l23   14.82 Hz  r  0.253 (0.24 / 0.26)  CV400 0.097 (3.5x)
+   association_l5     6.75 Hz  r  0.143 (0.11 / 0.17)  CV400 0.105 (1.8x)
+   prefrontal_l23    13.55 Hz  r  0.285 (0.30 / 0.27)  CV400 0.105 (4.1x)
+   prefrontal_l5      7.27 Hz  r  0.203 (0.21 / 0.20)  CV400 0.067 (1.4x)
+   motor_l23         12.02 Hz  r  0.308 (0.32 / 0.30)  CV400 0.126 (3.9x)
+   motor_l5           7.02 Hz  r  0.277 (0.26 / 0.30)  CV400 0.183 (4.0x)
+   motor_relay        4.90 Hz  r  0.356 (0.37 / 0.34)  CV400 0.312 (4.8x)
+   md_relay           2.91 Hz  r  0.132 (0.14 / 0.13)  CV400 0.298 (3.5x)
+   deep_nuclei       25.12 Hz  r  0.404 (0.43 / 0.37)  CV400 0.095 (1.2x)
+   -> mean motor-loop pair r 0.314; does not work
+== k1 surround 4 in assoc / PFC / motor (seeds [1, 3]); range OK
+   sensory_l23        3.04 Hz  r  0.024 (0.02 / 0.03)  CV400 0.103 (1.8x)
+   sensory_l5         5.52 Hz  r  0.041 (0.03 / 0.05)  CV400 0.065 (1.1x)
+   association_l23    4.28 Hz  r  0.075 (0.07 / 0.08)  CV400 0.156 (3.0x)
+   association_l5     2.99 Hz  r  0.001 (0.00 / 0.00)  CV400 0.091 (1.0x)
+   prefrontal_l23     3.45 Hz  r  0.063 (0.07 / 0.06)  CV400 0.178 (3.5x)
+   prefrontal_l5      3.25 Hz  r  0.013 (0.02 / 0.01)  CV400 0.079 (1.1x)
+   motor_l23          4.71 Hz  r  0.231 (0.19 / 0.27)  CV400 0.262 (5.1x)
+   motor_l5           3.85 Hz  r  0.101 (0.07 / 0.13)  CV400 0.173 (2.8x)
+   motor_relay        5.02 Hz  r  0.318 (0.26 / 0.38)  CV400 0.316 (4.9x)
+   md_relay           1.30 Hz  r  0.064 (0.07 / 0.05)  CV400 0.336 (2.7x)
+   deep_nuclei       24.26 Hz  r  0.429 (0.47 / 0.38)  CV400 0.079 (1.0x)
+   -> mean motor-loop pair r 0.217; does not work
+== k2 basket -> pyramids x1.5 (seeds [1, 3]); range OK
+   sensory_l23        3.08 Hz  r  0.026 (0.02 / 0.03)  CV400 0.086 (1.5x)
+   sensory_l5         5.56 Hz  r  0.039 (0.05 / 0.03)  CV400 0.057 (0.9x)
+   association_l23   12.07 Hz  r  0.164 (0.15 / 0.18)  CV400 0.077 (2.5x)
+   association_l5     5.98 Hz  r  0.103 (0.06 / 0.14)  CV400 0.068 (1.1x)
+   prefrontal_l23    11.49 Hz  r  0.175 (0.13 / 0.22)  CV400 0.054 (1.9x)
+   prefrontal_l5      6.37 Hz  r  0.128 (0.08 / 0.18)  CV400 0.058 (1.2x)
+   motor_l23         11.90 Hz  r  0.423 (0.37 / 0.47)  CV400 0.159 (4.9x)
+   motor_l5           7.84 Hz  r  0.369 (0.35 / 0.39)  CV400 0.246 (5.7x)
+   motor_relay        7.07 Hz  r  0.476 (0.41 / 0.54)  CV400 0.353 (6.5x)
+   md_relay           1.69 Hz  r  0.099 (0.09 / 0.11)  CV400 0.295 (2.6x)
+   deep_nuclei       25.73 Hz  r  0.519 (0.48 / 0.55)  CV400 0.094 (1.2x)
+   -> mean motor-loop pair r 0.423; does not work
+== k3 cortex -> cortex x0.5 (seeds [1, 3]); range OK
+   sensory_l23        3.12 Hz  r  0.013 (0.01 / 0.02)  CV400 0.108 (1.9x)
+   sensory_l5         5.59 Hz  r  0.036 (0.02 / 0.05)  CV400 0.073 (1.2x)
+   association_l23   14.35 Hz  r  0.238 (0.24 / 0.23)  CV400 0.096 (3.4x)
+   association_l5     6.55 Hz  r  0.129 (0.14 / 0.12)  CV400 0.106 (1.8x)
+   prefrontal_l23    12.68 Hz  r  0.240 (0.24 / 0.24)  CV400 0.090 (3.4x)
+   prefrontal_l5      6.75 Hz  r  0.184 (0.19 / 0.18)  CV400 0.117 (2.4x)
+   motor_l23         11.96 Hz  r  0.330 (0.37 / 0.29)  CV400 0.139 (4.3x)
+   motor_l5           7.33 Hz  r  0.355 (0.48 / 0.23)  CV400 0.180 (4.0x)
+   motor_relay        5.42 Hz  r  0.369 (0.48 / 0.26)  CV400 0.315 (4.9x)
+   md_relay           2.33 Hz  r  0.138 (0.13 / 0.15)  CV400 0.326 (3.4x)
+   deep_nuclei       25.18 Hz  r  0.379 (0.44 / 0.32)  CV400 0.049 (0.6x)
+   -> mean motor-loop pair r 0.352; does not work
+== k4 thalamic loops x0.5 (seeds [1, 3]); range OK
+   sensory_l23        3.17 Hz  r  0.019 (0.04 / -0.00)  CV400 0.107 (1.9x)
+   sensory_l5         5.70 Hz  r  0.029 (0.03 / 0.02)  CV400 0.061 (1.0x)
+   association_l23   14.43 Hz  r  0.238 (0.26 / 0.21)  CV400 0.088 (3.1x)
+   association_l5     6.64 Hz  r  0.147 (0.13 / 0.17)  CV400 0.079 (1.3x)
+   prefrontal_l23    13.06 Hz  r  0.273 (0.30 / 0.25)  CV400 0.089 (3.4x)
+   prefrontal_l5      6.94 Hz  r  0.200 (0.18 / 0.22)  CV400 0.100 (2.1x)
+   motor_l23          9.68 Hz  r  0.188 (0.19 / 0.19)  CV400 0.114 (3.2x)
+   motor_l5           5.14 Hz  r  0.134 (0.15 / 0.12)  CV400 0.184 (3.4x)
+   motor_relay        4.27 Hz  r  0.354 (0.34 / 0.36)  CV400 0.413 (5.9x)
+   md_relay           2.45 Hz  r  0.096 (0.08 / 0.11)  CV400 0.248 (2.7x)
+   deep_nuclei       24.86 Hz  r  0.415 (0.45 / 0.38)  CV400 0.082 (1.0x)
+   -> mean motor-loop pair r 0.225; does not work
+== k5 pyramid noise rate x2, w x0.5 (seeds [1, 3]); range OK
+   sensory_l23        3.12 Hz  r  0.013 (0.01 / 0.01)  CV400 0.084 (1.5x)
+   sensory_l5         5.63 Hz  r  0.038 (0.04 / 0.03)  CV400 0.079 (1.3x)
+   association_l23   13.50 Hz  r  0.238 (0.24 / 0.23)  CV400 0.076 (2.6x)
+   association_l5     5.68 Hz  r  0.233 (0.24 / 0.23)  CV400 0.141 (2.2x)
+   prefrontal_l23    12.39 Hz  r  0.273 (0.26 / 0.29)  CV400 0.097 (3.6x)
+   prefrontal_l5      6.22 Hz  r  0.276 (0.27 / 0.28)  CV400 0.153 (3.0x)
+   motor_l23         11.95 Hz  r  0.377 (0.37 / 0.38)  CV400 0.151 (4.7x)
+   motor_l5           6.81 Hz  r  0.430 (0.44 / 0.42)  CV400 0.283 (6.1x)
+   motor_relay        5.49 Hz  r  0.397 (0.40 / 0.39)  CV400 0.445 (7.2x)
+   md_relay           2.18 Hz  r  0.116 (0.10 / 0.13)  CV400 0.297 (3.0x)
+   deep_nuclei       24.69 Hz  r  0.422 (0.44 / 0.41)  CV400 0.088 (1.1x)
+   -> mean motor-loop pair r 0.401; does not work
+== k6 L2/3 -> L2/3 x0.5 (seeds [1, 3]); range OK
+   sensory_l23        3.11 Hz  r  0.029 (0.04 / 0.02)  CV400 0.108 (1.9x)
+   sensory_l5         5.58 Hz  r  0.046 (0.04 / 0.05)  CV400 0.085 (1.4x)
+   association_l23   13.87 Hz  r  0.203 (0.22 / 0.19)  CV400 0.079 (2.8x)
+   association_l5     6.60 Hz  r  0.154 (0.17 / 0.14)  CV400 0.119 (2.0x)
+   prefrontal_l23    12.54 Hz  r  0.221 (0.24 / 0.20)  CV400 0.089 (3.3x)
+   prefrontal_l5      6.97 Hz  r  0.182 (0.20 / 0.16)  CV400 0.117 (2.5x)
+   motor_l23         11.93 Hz  r  0.384 (0.40 / 0.36)  CV400 0.128 (3.9x)
+   motor_l5           7.41 Hz  r  0.403 (0.47 / 0.33)  CV400 0.187 (4.2x)
+   motor_relay        5.56 Hz  r  0.454 (0.50 / 0.41)  CV400 0.342 (5.6x)
+   md_relay           2.32 Hz  r  0.118 (0.11 / 0.13)  CV400 0.329 (3.5x)
+   deep_nuclei       25.21 Hz  r  0.460 (0.48 / 0.44)  CV400 0.061 (0.8x)
+   -> mean motor-loop pair r 0.414; does not work
+
+knobs that work: none
+
+Reading (fixed rule): no knob works alone; not combined (review: do not combine unasked). The two that lower the motor-loop pair r most:
+- k1 (surround 4 in the three areas): motor-loop mean 0.31 -> 0.22. It makes association and prefrontal cortex asynchronous
+  (L2/3 r 0.25 / 0.29 -> 0.08 / 0.06, L5 -> 0.00 / 0.01; L2/3 rates 14.8 / 13.6 -> 4.3 / 3.5 Hz, inside 2-6), and motor L5 nearly
+  (0.28 -> 0.10: 0.07 / 0.13), but motor L2/3 (0.23), the motor relay (0.32) and the deep nuclei (0.43) stay correlated.
+- k4 (thalamic loops x0.5): 0.31 -> 0.23 (motor L2/3 0.19, L5 0.13; relay 0.35 unchanged; association / prefrontal unchanged).
+- k2 (basket x1.5), k5 (more independent noise), k6 (L2/3 recurrence x0.5) RAISE the motor loop's correlation (0.40-0.42); k3
+  (cortex -> cortex x0.5) leaves it (0.35).
+- What stays in every condition: the motor relay at 0.32-0.48 and the deep nuclei at 0.38-0.52: the motor loop's remaining
+  synchrony goes round the cerebellar path (N9), which none of the cortical knobs reaches.
