@@ -1,6 +1,18 @@
-STATUS: CONTINUING phase 2: N9b done (table in N9_volleys.txt); seed replicates of m2 / m3 / m2+m3 running (8 x 1 thread); heavy lane idle until the review
+STATUS: WAITING for the review of P3 + N9b (heavy lane idle, as asked; light lane done)
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 05:40: N9b seed replicates (diag/N9_volleys.txt, last section)
+- Mean relay CV400 over seeds 1-3: base 0.39 (0.37 / 0.30 / 0.50); m2 0.35 (inside the scatter: seed 1's 0.26 was luck); m3 0.30
+  (0.30 / 0.28 / 0.31; deep sync 1.7-1.8 on every seed vs 2.5); m2 + m3 at a matched relay rate (f 1.09: 6.2-7.5 Hz) 0.25
+  (0.19 / 0.28 / 0.27; deep sync 1.7-1.8; relay-L5 r 0.80-0.88). The first run of m2 + m3 (f 1.29) had the relay at 10-10.5 Hz
+  (0.20, not comparable: my compensation was taken from m3 alone).
+- So: no single change reaches 0.23; m2 + m3 is at the line on the mean (one of three seeds under it) and removes ~60% of the excess
+  variance. In my judgement the closer-to-real change is m3's direction (the Purkinje cells share too much drive: 48 pontine
+  cells feed the whole granule layer; real cerebellar cortex gets many independent mossy inputs), not cutting the mossy path:
+  the real fix would be more, independent mossy sources (or granule input that decorrelates them), keeping the cerebellum's
+  function. m2 (weaker Purkinje inhibition) is a gain change, not a decorrelation. Deep nuclei here fire at ~25 Hz only when
+  driven (deep noise x3 changed nothing).
 
 ## 20 Nov 2026, 05:05: N9b (one change at a time, relay held at 6-8 Hz; single seed 1; base CV400 scatter across seeds 0.30-0.37)
 | cond | f | deep Hz | deep sync | relay | CV50 | CV400 | r rel-L5 | pontine sync | Purkinje Hz |
