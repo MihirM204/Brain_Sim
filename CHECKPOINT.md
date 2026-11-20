@@ -1,6 +1,18 @@
-STATUS: WAITING: phase 2 closed (review 14:35); README findings written; heavy lane idle until the owner decides on Version 2; dev lane R0
+STATUS: CONTINUING A (finalise Version 1: README, viewer check, release); review 20 Nov 17:00
+
+**This repository is frozen at v1.0. Version 2 is developed in `brain-sim-v2`.**
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 22:56: A1-A3 (review 17:00): Version 1.0 finalised; viewer checked; viewer left running
+- A1: README top section "Version 1.0 (final, 20 Nov 2026)" (verdict table, limitations, how to run, viewer, frozen line);
+  frozen line also at the top of CLAUDE.md, PLAN.md, this file. No model file changed (diff to v1-18nov over the model empty).
+- A2: viewer works (brain/results/viewer_check_v1.txt): thalamus region test (2096 cells) and a 2-trial full one-sided
+  run (5794 cells, 2 of 2 correct): /, /anatomy.js, /live/meta.json, /live/frames.json all 200; meta cell counts match;
+  frames.json t1 advances (920 -> 1060, 1040 -> 1100 ms over 5 s); title "brain-sim live"; no feed-off lines. No fix needed.
+- **Viewer server LEFT RUNNING at http://127.0.0.1:8765 (python brain/live_view.py --no-open), with a loop re-running
+  `run_region.py thalamus` from 22:56 to about 23:30 IST** (brain/results/viewer_check/loop30.sh, log loop30.log).
+- A3: replay/sd_learned (4.4 MB) kept; .gitignore adds caches and viewer-check logs; RELEASE_NOTES_v1.0.md written.
 
 ## 20 Nov 2026, 14:55: dev lane (R0, the remaining cell types): no machine-readable source reachable
 - The scorecard covers the 6 cortical types (Allen Cell Types tables). For the other 16 (MSN, relay, reticular, Purkinje, deep

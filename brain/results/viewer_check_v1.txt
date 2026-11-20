@@ -1,0 +1,21 @@
+Viewer check on Version 1.0 (20 Nov 2026, 22:40-22:56 IST), commit bbf4ee4 + docs only (no model file dirty).
+Server: python brain/live_view.py --no-open (port 8765). Probe: brain/results/viewer_check/probe.sh (curl).
+
+1. python brain/run_region.py thalamus --no-figure (live feed on; config scale 4.363)
+   22:45:44  /            200  69,295 B   <title>brain-sim live</title>
+             /anatomy.js  200  522,275 B
+             /live/meta.json   200  54,224 B   name "thalamus", cells_total 2096 = 4 populations x 524 (480 x 4.363 / 4 rounded): matches the run
+             /live/frames.json 200  175,620 B  last t1 920 ms -> 1060 ms five seconds later (advances)
+   Test: thalamus PASS (relay mode; spindle 8.67 Hz). No "[live feed switched off" / "[live recording stopped" line in the log.
+
+2. python brain/run_task.py --dt 0.05 --modules full --trials 2 --no-learning --no-figure --name viewer_check_v1
+   (full one-sided brain, scale 1.0, seed 1; log says "5794 cells, 119208 compartments")
+   22:51:56  /            200  69,295 B   <title>brain-sim live</title>
+             /anatomy.js  200  522,275 B
+             /live/meta.json   200  165,569 B  name "brain", cells_total 5794 (matches the run; 5007 drawn, sampled by design, MAX_CELLS 5000)
+             /live/frames.json 200  408,232 B  last t1 1040 ms -> 1100 ms five seconds later (advances)
+   Run: 2 of 2 correct (A -> 1, B -> 2), dopamine 5.0 Hz. No "[live feed switched off" / "[live recording stopped" line.
+   (Its "world works" line is OUT only because leave-one-out decoding needs more than one trial per stimulus; the world
+   check proper is the 6-trial run. Not a viewer matter.)
+
+Verdict: viewer works with Version 1.0. No fix to the viewer or brain/live.py was needed.

@@ -1,3 +1,5 @@
+**This repository is frozen at v1.0. Version 2 is developed in `brain-sim-v2`.**
+
 # Plan to pass stages 1-5 (written 13 Nov 2026)
 
 Roles: strategy and review happen in the claude.ai chat (Fable); Claude Code

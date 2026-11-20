@@ -1,3 +1,5 @@
+**This repository is frozen at v1.0. Version 2 is developed in `brain-sim-v2`.**
+
 # brain-sim: notes for Claude Code
 
 A divide-and-conquer whole-brain model in NEURON 9 (Python). It follows the

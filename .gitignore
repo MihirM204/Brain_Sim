@@ -15,3 +15,11 @@ brain/results/run_all/
 brain/results/bench/*.log
 brain/results/*.drv.log
 brain/results/probe_sensory_*.log
+
+# caches and scratch outputs
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+brain/results/viewer_check/*.log

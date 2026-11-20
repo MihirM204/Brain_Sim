@@ -1,5 +1,63 @@
 # brain/ — the whole-brain model
 
+## Version 1.0 (final, 20 Nov 2026)
+
+**This repository is frozen at v1.0. Version 2 is developed in `brain-sim-v2`.**
+
+What the model is:
+- A whole-brain spiking model in NEURON 9 (Python), built divide and conquer: 22 multi-compartment cell types, nine region
+  modules, the loops between them, then the whole brain (about 11,000 cells at scale 1.0; both hemispheres and the brainstem).
+- Every cell, region, loop and whole-brain behaviour has a PASS/FAIL test with its expected range printed.
+- Stage 5: the one-sided brain (5794 cells) learns a two-choice task (stimulus A -> action 1, B -> action 2) from reward,
+  through dopamine and a three-factor corticostriatal learning rule.
+- All verdicts below are at scale 1.0 on tag `v1.0` (model files identical to `v1-18nov`).
+
+| Stage | Test | Verdict | Note |
+|---|---|---|---|
+| 1 cells | 22 cell types | 22 of 22 PASS | dt 0.025 (also PASS at 0.05) |
+| 2 regions | 9 region modules | 9 of 9 PASS | dt 0.025 |
+| 3 loops | 7 loops | 6 of 7 PASS | corpus callosum FAIL on main (powered, 3 seeds x 10 s: with - without +0.014, 0.7 SE, needs 3). It passes only on branch `fix-onesided` (+0.089, 27 SE): there the one-sided brain is built without its same-side callosal loop and the sensory callosal gain is 8, which changes the stage-5 brain, so it is not in v1.0 |
+| 4 whole brain | stability (10 s, both sides) | PASS | every population in range, no drift |
+| 4 whole brain | regional signatures | PASS | |
+| 4 whole brain | Parkinson (dopamine loss) | PASS | D2 3.7 -> 37.9 Hz, GPi 52 -> 80 Hz |
+| 4 whole brain | sleep (powered, 3 seeds) | PASS | relay spindle-band power x1.76 (needs x1.5), SE of the log ratio 0.078 |
+| 4 whole brain | acetylcholine (powered, 5 seeds) | FAIL | CA1 theta x1.20 (needs x1.3): x1.11, 1.21, 1.62, 0.73, 1.43 |
+| 5 behaviour | learning, seed 1 | PASS at trial 77 | 31 correct in trials 41-77 vs 30 in 1-40; weight test PASS |
+| 5 behaviour | learning, seed 2 | PASS at trial 79 | 30 correct in 41-79 vs 24 in 1-40; weight test PASS |
+| 5 behaviour | learning, seed 3 | FAIL by one trial per window | 29 of 41-80 (needs 30); 44 of 61-120 (needs 45); weight test PASS |
+| 5 behaviour | learned brain at dt 0.025 | 12 of 16 correct | the same weights gave 16 of 16 at dt 0.05 |
+
+Known limitations, in plain words:
+- The decision is read out from motor cortex layer 5 (winner / loser half >= 1.15). That ratio averages about 1.4 with a
+  trial-to-trial spread wide enough that 10-20% of trials end with no action, even when the striatum has chosen correctly
+  (98% of acted trials correct after learning). Eleven different gain changes left the ratio at 1.35-1.53: the relay's
+  differential message is only about a sixth of layer 5's total drive. This is what holds seed 3 under 75%.
+- The cortex outside the sensory area, and the cerebellar output, fire in synchronous volleys (pairwise correlation about
+  0.3-0.4, at every scale tried), which is where that spread comes from.
+- Cortical cells' membrane time constants are 2-8 ms against 10-40 ms measured.
+- The one-sided stage-5 brain connects each area's callosal pathway back to the same side (an extra loop).
+- The value estimate behind the prediction error is computed in Python; reward reaches the dopamine cells as an injected
+  current; only corticostriatal synapses learn. Stage 5 runs at dt 0.05.
+
+How to run each stage (from the repo root, after `source ~/neuro-env/bin/activate` and, once,
+`cd brain && nrnivmodl mod && cd ..`):
+
+    python brain/run_all.py --scale 1.0                       # stages 1-3: cells, regions, loops in one table
+    python brain/run_cell.py <cell> | --all                   # stage 1
+    python brain/run_region.py <region> | --all               # stage 2
+    python brain/run_loop.py --test all                       # stage 3
+    BRAIN_SCALE=1.0 python brain/run_brain.py --test all      # stage 4 (add --powered for the powered sleep / acetylcholine tests)
+    python brain/run_task.py --dt 0.05 --modules full --trials 120 --seed 1   # stage 5 (one learning run, several hours)
+
+How to open the viewer: in one terminal `python brain/live_view.py` (a page opens at http://127.0.0.1:8765), then run any
+of the commands above in another; the page draws the running cells inside a 3D brain surface. The whole recording of a
+learned stage-5 run (every frame, `BRAIN_LIVE_RECORD=replay/sd_learned`) is kept in `brain/results/replay/sd_learned/`.
+
+The sections below are the history of the work (newest results first in "Version 1" and "After Version 1").
+
+---
+
+
 This folder is the divide-and-conquer brain model described in the design
 doc, built in the four phases the doc lays out:
 
