@@ -1,6 +1,13 @@
-STATUS: CONTINUING phase 2 (review 14:35): N13 finishing; then the README findings section; then heavy lane idle (owner's decision on Version 2); dev lane R0
+STATUS: WAITING: phase 2 closed (review 14:35); README findings written; heavy lane idle until the owner decides on Version 2; dev lane R0
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 14:50: N13 done (diag/N13_cerebellum.txt): no change works; phase-2 findings written into README
+- Deep nuclei pairwise r: base 0.43 / 0.37; k1 0.47 / 0.38 (pontine 0.06 / 0.11: the cortex input is now asynchronous);
+  k1+c1 0.30 / 0.36; k1+c2 0.45 / 0.40; k1+c3 0.33 / 0.35 (mediodorsal relay out of range); k1+c4 0.31 / 0.44. Motor relay
+  0.23-0.54 throughout. Golgi (20 cells) r 0.5-0.7 in every run: the likeliest generator, not tested.
+- README: new section "After Version 1: what the diagnosis found" (findings with numbers, the probe table, Version 2's
+  requirements). No model change on main; fix-onesided unmerged. No further read-out probes.
 
 ## 20 Nov 2026, 14:40: review 14:35: the read-out chase on Version 1 ends after N13
 - No further read-out probes. Stage 5 on Version 1 stays 2 of 3 seeds. README gets "After Version 1: what the diagnosis found"

@@ -1,0 +1,71 @@
+N13 (review 20 Nov 2026, 12:15): the cerebellar output, one-sided brain at rest, scale 1.0, dt 0.05, 4.5 s, seeds 3 and 1;
+k1 (g_surround 4 in association / prefrontal / motor) on in every run but base. rate Hz / pairwise 50 ms r (per seed) / cells.
+Works = deep nuclei r <= 0.15 AND motor relay r <= 0.15 on both seeds, deep nuclei 20-30 Hz, relay 4-6 Hz, all in range.
+
+== base: none; Purkinje inputs per deep cell 8.0; range OK
+   granule         14.43 Hz  r 0.34 / 0.20   cells 1000
+   golgi           21.88 Hz  r 0.63 / 0.69   cells 20
+   purkinje        44.83 Hz  r 0.32 / 0.28   cells 24
+   deep_nuclei     25.12 Hz  r 0.43 / 0.37   cells 16
+   pontine          5.56 Hz  r 0.31 / 0.14   cells 48
+   motor_relay      4.90 Hz  r 0.37 / 0.34   cells 120
+   motor_l23       12.02 Hz  r 0.32 / 0.30   cells 200
+   motor_l5         7.02 Hz  r 0.26 / 0.30   cells 170
+   -> does not work
+== k1: none; Purkinje inputs per deep cell 8.0; range OK
+   granule         11.47 Hz  r 0.17 / 0.18   cells 1000
+   golgi           18.73 Hz  r 0.52 / 0.59   cells 20
+   purkinje        44.50 Hz  r 0.31 / 0.24   cells 24
+   deep_nuclei     24.26 Hz  r 0.47 / 0.38   cells 16
+   pontine          3.46 Hz  r 0.06 / 0.11   cells 48
+   motor_relay      5.02 Hz  r 0.26 / 0.38   cells 120
+   motor_l23        4.71 Hz  r 0.19 / 0.27   cells 200
+   motor_l5         3.85 Hz  r 0.07 / 0.13   cells 170
+   -> does not work
+== k1c1: Purkinje -> deep k 8 -> 5, w x1.6; Purkinje inputs per deep cell 5.0; range OK
+   granule         11.22 Hz  r 0.16 / 0.10   cells 1000
+   golgi           18.28 Hz  r 0.59 / 0.50   cells 20
+   purkinje        44.30 Hz  r 0.36 / 0.28   cells 24
+   deep_nuclei     25.03 Hz  r 0.30 / 0.36   cells 16
+   pontine          3.15 Hz  r 0.08 / 0.04   cells 48
+   motor_relay      4.41 Hz  r 0.23 / 0.31   cells 120
+   motor_l23        3.87 Hz  r 0.10 / 0.18   cells 200
+   motor_l5         3.40 Hz  r 0.05 / 0.07   cells 170
+   -> does not work
+== k1c2: pontine x4; Purkinje inputs per deep cell 8.0; range OK
+   granule         12.15 Hz  r 0.17 / 0.13   cells 1000
+   golgi           18.52 Hz  r 0.50 / 0.57   cells 20
+   purkinje        46.40 Hz  r 0.33 / 0.24   cells 24
+   deep_nuclei     24.80 Hz  r 0.45 / 0.40   cells 16
+   pontine          3.84 Hz  r 0.19 / 0.11   cells 192
+   motor_relay      6.09 Hz  r 0.54 / 0.35   cells 120
+   motor_l23        5.30 Hz  r 0.28 / 0.22   cells 200
+   motor_l5         4.19 Hz  r 0.14 / 0.10   cells 170
+   -> does not work
+== k1c3: deep nuclei x4; Purkinje inputs per deep cell 8.0; range OUT: L.thalamus.mediodorsal_relay
+   granule         11.63 Hz  r 0.12 / 0.17   cells 1000
+   golgi           18.45 Hz  r 0.53 / 0.65   cells 20
+   purkinje        44.38 Hz  r 0.30 / 0.34   cells 24
+   deep_nuclei     24.68 Hz  r 0.33 / 0.35   cells 64
+   pontine          3.32 Hz  r 0.06 / 0.05   cells 48
+   motor_relay      4.94 Hz  r 0.34 / 0.29   cells 120
+   motor_l23        4.30 Hz  r 0.19 / 0.17   cells 200
+   motor_l5         3.58 Hz  r 0.06 / 0.09   cells 170
+   -> does not work
+== k1c4: Purkinje -> deep k 8 -> 5, w x1.6; pontine x4; Purkinje inputs per deep cell 5.0; range OK
+   granule         12.45 Hz  r 0.13 / 0.19   cells 1000
+   golgi           18.52 Hz  r 0.49 / 0.55   cells 20
+   purkinje        46.32 Hz  r 0.29 / 0.41   cells 24
+   deep_nuclei     25.05 Hz  r 0.31 / 0.44   cells 16
+   pontine          3.75 Hz  r 0.15 / 0.11   cells 192
+   motor_relay      5.61 Hz  r 0.29 / 0.41   cells 120
+   motor_l23        4.92 Hz  r 0.21 / 0.30   cells 200
+   motor_l5         4.06 Hz  r 0.10 / 0.16   cells 170
+   -> does not work
+
+changes that work: none
+
+Reading: no change works. Under k1 the pontine input is asynchronous (r 0.06 / 0.11) and the deep nuclei stay at 0.38-0.47: the
+synchrony is made inside the cerebellum. The most correlated population is the 20 Golgi cells (0.5-0.7), which inhibit all 1000
+granule cells; Purkinje 0.24-0.41. c1 here is k 5 (40 impossible with 24 Purkinje cells), i.e. less averaging, not more.
+c3 (deep x4) puts the mediodorsal relay out of range. Motor L5 under k1 stays near 0.05-0.16.

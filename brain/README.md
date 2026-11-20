@@ -108,6 +108,59 @@ which is what keeps that seed under 75%; (5) the same-side callosal loop of the 
 removing it needs a fresh S-D. First items after v1 (review 15:58): the one-sided build without that loop, the
 acetylcholine theta loss, the sleep spindle ratio, the no-action rate at dt 0.025.
 
+## After Version 1: what the diagnosis found (19-20 Nov 2026)
+
+Phase 2 changed no model file on main; everything below was measured with run options, diag scripts and branches.
+Tables: `brain/results/diag/` (N3_dprime.txt, N3ef_summary.txt, P1_summary.txt, P3_summary.txt, K1_summary.txt, B_bench.txt,
+N9_volleys.txt, N10_synchrony.txt, N11_scale.txt, N12_async.txt, N13_cerebellum.txt); the day-by-day log is CHECKPOINT.md.
+
+- **Single-seed whole-brain tests could not decide (N7).** Re-powered over brain seeds, 10 s each: sleep PASS (relay spindle
+  power x1.76, SE 0.078); acetylcholine FAIL (CA1 theta x1.20 over seeds 1-5: 1.11, 1.21, 1.62, 0.73, 1.43; needs 1.3).
+- **The corpus callosum passes on branch `fix-onesided`** (+0.089 cross-correlation, 27 SE; one-sided brain built without
+  the same-side callosal loop, sensory callosal gain 8). Unmerged: it changes the stage-5 brain (one-sided striatum at rest
+  +16%).
+- **No-action trials are the chance tail of the motor read-out.** log(winner / loser motor L5 half) has a mean ratio of about
+  1.4 and an SD of 0.14 (naive weights) to 0.20 (learned weights), against the 1.15 line (1.0-1.35 SD away; 2.2 needed).
+  Counting noise alone would be 0.10 (85 cells per half). The striatum itself had learned (98% of acted trials correct).
+- **No single gain moves the ratio.** Learned seed-3 weights, 32 trials each (naive weights for the last pair):
+
+  | probe | change | ratio | SD of log | distance (SD) |
+  |---|---|---|---|---|
+  | N3a | baseline | 1.42 | 0.18 | 1.18 |
+  | N3b | D1 -> GPi x2 (deeper pallidal pause) | 1.53 | 0.21 | 1.37 |
+  | N3c | relay -> motor cortex 3.0 (from 2.0) | 1.42 | 0.18 | 1.19 |
+  | N3d | deep nuclei -> relay x1.5 | 1.35 | 0.21 | 0.77 |
+  | N3e / N3f | motor competition 4 / 8 (from 2) | 1.38 / 1.42 | 0.22 / 0.32 | 0.85 / 0.66 |
+  | P1 | GPi -> relay x2 and deep nuclei -> relay x2 | 1.53 | 0.28 | 1.03 |
+  | P3 | deep nuclei -> relay x0.5 | 1.05 | 0.15 | -0.57 (relay silenced, 0.9 Hz) |
+  | naive base / k1 | surround 4 in association, prefrontal, motor | 1.40 / 1.37 | 0.14 / 0.17 | 1.35 / 1.04 |
+
+  The ratio of motor L5 is the ratio of its total excitatory drive, and the relay's differential part is about a sixth of
+  it (0.145 - 0.051 against ~0.6 uS*Hz); a gain that raises the signal raises the shared drive and the noise with it.
+  In a bench of motor cortex alone (no volleys, spread 0.12-0.13) the same cortex clears the line once the relay message
+  is doubled (relay -> cortex x2: ratio 1.68, 2.8 SD): the loops of the whole brain undo that.
+- **Motor cortex follows the relay; the relay's variation is common volleys.** Over 270 learned trials, motor difference =
+  0.73 x relay difference (R2 0.63). The relay halves rise and fall together (r 0.76; CV of the summed rate 0.42-0.49
+  against 0.07 from counting). Pairwise 50 ms spike-count correlation in the motor loop is about 0.3 at scale 1, 2 and 4
+  (N11): not a finite-size effect.
+- **Two sources of that correlation.** (1) The non-sensory cortex's fast, synchronous state: the sensory area's surround
+  setting cures it in association and prefrontal cortex (L2/3 pairwise r 0.25 / 0.29 -> 0.08 / 0.06, L2/3 rate 14 -> 4 Hz;
+  N12), but layer 5 divides its whole input, so the read-out does not gain (k1 row above). (2) The cerebellar output: the
+  deep nuclei stay at pairwise r ~0.4 under every cortical setting; their synchrony is made in the cerebellar cortex
+  (Purkinje cells pausing together; N9, N9b), with 16 deep cells each hearing 8 of 24 Purkinje cells and 48 pontine cells
+  feeding the whole granule layer. N13 (k1 on, seeds 3 and 1): with the pontine input made asynchronous by k1 (r 0.06 / 0.11) the deep nuclei stay at 0.38-0.47, so the synchrony is made inside the cerebellum; the most correlated population is the 20 Golgi cells (r 0.5-0.7) that inhibit all 1000 granule cells. None of: fewer, stronger Purkinje inputs per deep cell (5 of 24; 40 as intended is impossible with 24 Purkinje cells), 4x the pontine cells, 4x the deep nuclei (mediodorsal relay then out of range), or the first two together brings the deep nuclei or the relay to 0.15.
+- **The run_brain "cortex synchrony" number measured a rate.** It is the un-normalised CV of sensory L2/3 alone; its rise
+  from 0.7 to 1.3 between 14 and 16 Nov is sensory L2/3 falling from 11.4 to 3.0 Hz (N10). The sleep test now also prints it
+  over its counting value.
+- **The brain runs in range at scales 2 and 4** (one-sided, 23,176 cells at 4: 4.5 s in 23 min at 10 threads).
+- **R0 (realism scorecard, branch `realism`):** 35 of 73 verified targets in range; the cortical cells' membrane time
+  constants are 2-8 ms against 10-40 ms measured.
+
+Stage 5 on Version 1 stays at 2 of 3 seeds, with its cause written down above. Version 2 (PLAN.md) takes these as design
+requirements: an asynchronous low-rate cortex in every area, an asynchronous cerebellar output, layer 5 split into
+striatum-projecting and output cells, cells with measured passive properties, every whole-brain test powered, and the
+one-sided brain built without the same-side loop (`fix-onesided` is its first commit).
+
 ## Running it on the Mac
 
 ```bash
