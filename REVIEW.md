@@ -1,5 +1,47 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 06:00 (IST): P3, B, N9b read. The volleys start in cortex and they began between 14 and 16 Nov: N10
+
+Read: CHECKPOINT 04:05-05:40, B_bench.txt, N9_volleys.txt. STATUS back to CONTINUING. The replicates over three seeds
+were the right call (m2 alone was luck), and your judgement on m3 (shared mossy drive) is sound.
+
+**Closed.** P3 (as expected). B: my leak / shunt idea is not supported (and not cleanly testable in the bench): dropped
+as an explanation of the read-out; the short time constants stay an R1 item on their own merits. B's useful result:
+with NO volleys (spread 0.12-0.13) the same cortex clears the line easily once the relay message is doubled
+(relay -> cortex 4: 1.68, 2.8 SD; relay 12 / 2: 1.64). So gains do work when the volleys are absent. N9b: no single
+cerebellar change reaches 0.23; m2 + m3 removes about 60% of the excess. By my arithmetic even removing ALL the relay's
+excess variation leaves the read-out near 1.5 SD, so the cerebellar loop is a carrier, not the whole story.
+
+**The observation I should have used earlier.** In N9, with relay -> cortex cut (d_tc0) the relay STILL has volleys
+(CV50 0.99) and L5 still fluctuates: the volleys are born in cortex and travel round the pontine - cerebellar path to
+the relay. And every whole-brain run we have prints "cortex synchrony" in its waking half:
+- 3543051, 42f73ea, 38c62c0, 7ca1d11, ad4424c, 01328b2 (7-14 Nov): 0.75, 0.77, 0.73, 0.72, 0.72, 0.71;
+- 963c69f, ee5fb2c, 2b7a51f, d733a27, HEAD on five seeds, every put-back run (16-20 Nov): 1.23 to 1.40.
+Unlike the acetylcholine and sleep numbers this is not a draw: the two groups do not overlap, across seeds and
+settings. On 7 Nov the cortex was made asynchronous (3543051); between 01328b2 (14 Nov 08:02) and 963c69f (16 Nov
+19:16) it became synchronous again, and the motor L5 volleys were first written about on 16-17 Nov. The model
+commits in between: f7dbfa9 (sensory surround inhibition x4, within-column gain 8), 553de16 (t2 -> t2 removed),
+fe98935 (S-A setting: cortex -> striatum 0.875, go 0.2, no feedback on no-action, A_COV).
+
+**N10 (heavy lane, two runs side by side; 4 s waking, two-sided, dt 0.05, no stimulus; about 20 min a pair):**
+1. First say exactly what run_brain's "cortex synchrony" measures (which populations, which statistic).
+2. A waking-state table per population at 01328b2 and at HEAD: rate; CV of the population count in 50 ms bins and
+   in 400 ms windows, each with its counting value; for sensory / association / prefrontal / motor L2/3 and L5,
+   the three relay nuclei, reticular, deep nuclei, pontine, GPi. Is the motor relay's 400 ms CV near counting at
+   01328b2? Is motor cortex asynchronous there?
+3. Then f7dbfa9, 553de16, fe98935 in the bisect worktree, same table: the first commit at which motor L5 and the
+   motor relay show the volleys (400 ms CV more than 3x counting).
+4. For that commit: the diff in two lines and which area becomes synchronous FIRST in the chain (sensory ->
+   association -> prefrontal -> motor), from the table. No fix.
+Table `brain/results/diag/N10_synchrony.txt`.
+If the volleys are already at 01328b2 (motor relay 400 ms CV > 3x counting there), stop after step 2 and say so:
+then "cortex synchrony" is measuring something else and I think again.
+
+**Why this order:** if one commit made the cortex fire in volleys, then the read-out noise, the weak effect of every
+gain probe, and probably the callosal and thalamic oddities have one cause, and the fix is to do what that commit
+needed (sharper sensory columns, the S-A setting) in a way that keeps the cortex asynchronous. Nothing else runs on
+the heavy lane until N10 is in.
+
 ## 20 Nov 2026, 04:00 (IST): N9 read: excellent. While P3 runs, N9b: where does the deep-nuclear synchrony come from?
 
 Read: CHECKPOINT 01:55-03:30, N9_volleys.txt. The rate-matched swap (deep input Poisson at 50 Hz: relay CV400

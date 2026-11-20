@@ -1,6 +1,16 @@
-STATUS: WAITING for the review of P3 + N9b (heavy lane idle, as asked; light lane done)
+STATUS: CONTINUING phase 2 (review 06:00): N10 step 2 running: 01328b2 and HEAD side by side (5 threads each)
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 05:55: review 06:00: N10 (when did the cortex start firing in volleys?)
+- Step 1: run_brain's "cortex synchrony" (t_sleep, the waking half) = the CV of the SENSORY cortex L2/3 population count in 10 ms
+  bins over 500-2000 ms, mean of the two sides (_sync, run_brain.py). One area, one layer; not divided by its counting value, so a
+  lower L2/3 rate alone raises it (sensory L2/3 has 240 cells: counting CV 0.20 at 10 Hz, 0.32 at 4 Hz). N10's table gives each
+  CV with its counting value.
+- n10_state.py (self-contained, runs in a worktree at any commit): two-sided brain, 4 s, no stimulus, dt 0.05; per population rate,
+  CV at 50 ms and 400 ms with counting values; JSON per commit; n10_table.py writes N10_synchrony.txt.
+- Bisect worktrees reset (their old local edits from the N1 bisect discarded): brain-sim-bisect at 01328b2, brain-sim-bisect2 at
+  f7dbfa9. The .mod files are the same at all four commits and HEAD. Running 01328b2 and HEAD now.
 
 ## 20 Nov 2026, 05:40: N9b seed replicates (diag/N9_volleys.txt, last section)
 - Mean relay CV400 over seeds 1-3: base 0.39 (0.37 / 0.30 / 0.50); m2 0.35 (inside the scatter: seed 1's 0.26 was luck); m3 0.30
