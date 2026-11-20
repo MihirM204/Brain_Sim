@@ -2,6 +2,12 @@ STATUS: WAITING: phase 2 closed (review 14:35); README findings written; heavy l
 
 # Checkpoint log (newest first)
 
+## 20 Nov 2026, 14:55: dev lane (R0, the remaining cell types): no machine-readable source reachable
+- The scorecard covers the 6 cortical types (Allen Cell Types tables). For the other 16 (MSN, relay, reticular, Purkinje, deep
+  nuclei, granule, Golgi, CA1, CA3, dentate, pallidal, STN, modulator, ...) Allen has no data; NeuroElectro's API
+  (neuroelectro.org/api) no longer answers (the domain serves a GitHub Pages 404). Rows from papers need each source opened and
+  the number found (targets.py rule 3): slow, manual work I have not started; waiting for a choice of source.
+
 ## 20 Nov 2026, 14:50: N13 done (diag/N13_cerebellum.txt): no change works; phase-2 findings written into README
 - Deep nuclei pairwise r: base 0.43 / 0.37; k1 0.47 / 0.38 (pontine 0.06 / 0.11: the cortex input is now asynchronous);
   k1+c1 0.30 / 0.36; k1+c2 0.45 / 0.40; k1+c3 0.33 / 0.35 (mediodorsal relay out of range); k1+c4 0.31 / 0.44. Motor relay
