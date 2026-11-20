@@ -70,6 +70,8 @@ ap.add_argument("--bias", type=float, default=0.0,
 ap.add_argument("--relay-drive", action="store_true", help="N3 readout (review 18 Nov 23:25): per motor relay half and per "
                 "motor L5 half (winner / other): rate, burst fraction, drive by source, acted vs no-action trials")
 ap.add_argument("--compete", type=float, default=None, help="N3e / N3f probe: motor cortex g_compete (model 2.0)")
+ap.add_argument("--surround3", type=float, default=None, help="N12 k1 / review 20 Nov 12:15: g_surround for association, "
+                "prefrontal and motor cortex (sensory cortex has 4.0 in AREA_OPTS; its g_col 8 is not added)")
 ap.add_argument("--gpi-relay", type=float, default=None, help="P1 probe: scale factor on the GPi -> motor relay pathway (model 1.0)")
 ap.add_argument("--cb-relay", type=float, default=None, help="N3d probe: scale of the cerebellar deep nuclei -> motor relay "
                 "pathway (model 1.0)")
@@ -127,6 +129,10 @@ opts = {"basal_ganglia": {"lateral": a.lateral}}
 if a.compete is not None:
     opts["motor_cortex"] = {"g_compete": a.compete}
     print(f"motor cortex g_compete {a.compete} (probe option; model 2.0)", flush=True)
+if a.surround3 is not None:
+    for m_ in ("association_cortex", "prefrontal_cortex", "motor_cortex"):
+        opts.setdefault(m_, {})["g_surround"] = a.surround3
+    print(f"g_surround {a.surround3} in association, prefrontal and motor cortex (probe option; model unchanged)", flush=True)
 if a.fs_w is not None:
     opts["basal_ganglia"]["fs_cortex_w"] = a.fs_w
 if a.d2_w is not None:

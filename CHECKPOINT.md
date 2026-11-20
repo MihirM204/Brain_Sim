@@ -1,6 +1,18 @@
-STATUS: WAITING for the review of N12 (no single knob works; k1 and k4 lower it most; not combined)
+STATUS: CONTINUING phase 2 (review 12:15): naive probes baseline vs k1 running (2 x 5 threads); N13 (cerebellar output) queued after them
 
 # Checkpoint log (newest first)
+
+## 20 Nov 2026, 12:20: review 12:15 applied
+- probe_decision --surround3 G (g_surround G in association / prefrontal / motor). Step 1 started 12:05: naive-weight probes
+  (scale 1.0, brain seed 3, 32 trials, dt 0.05, 5 threads each) baseline and --surround3 4.0 (brain/batches/k1_probes.sh).
+- N13 prepared and queued (brain/batches/n13.sh, starts when both probes end): base and k1 with the cerebellar populations
+  (granule, Golgi, Purkinje, deep nuclei, pontine), then k1 + c1 / c2 / c3 / c4, seeds 3 and 1 at 5 threads; n13_table.py.
+- Cerebellum at scale 1: 1000 granule, 20 Golgi, 24 Purkinje, 16 deep cells, 200 basket; 48 pontine cells; each deep cell hears 8
+  Purkinje cells (overlap between two deep cells ~ 8 / 24 = 1/3); mossy fan-in 4 per granule cell, 8 per deep cell.
+- c1 as asked is impossible (40 Purkinje inputs per deep cell > 24 Purkinje cells). The review's fallback, the fan-in that keeps
+  the overlap under a quarter, is k 5 (5 / 24 = 0.21), weight x 8/5 (same mean): FEWER inputs than now, so c1 here tests less
+  averaging, not more; said in the table. c2 = pontine x4 (192), mossy fan-in per granule cell unchanged; c3 = deep x4 (64).
+  Smoke (k1 + c4, 0.7 s): builds; cerebellar basket out of range in the first 0.7 s (to be seen over 4.5 s).
 
 ## 20 Nov 2026, 11:10: N12 done (diag/N12_async.txt): no knob works alone
 - Motor-loop pair r (mean of motor L2/3, L5, relay over seeds 3 and 1): base 0.31; k1 surround 4: 0.22; k4 thalamic loops x0.5: 0.23;

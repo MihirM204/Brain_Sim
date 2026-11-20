@@ -1,5 +1,48 @@
 # Reviews from the strategy chat (newest first)
 
+## 20 Nov 2026, 12:15 (IST): N12 read: two sources, not one. Probes of k1 now; then N13 on the cerebellar output
+
+Read: CHECKPOINT 10:10-11:10, N12_async.txt. STATUS back to CONTINUING. Reporting without combining was right.
+
+**Reading.** No knob passes my line, and the table says why: there are two separate sources of correlation.
+1. The non-sensory cortex's own state. k1 (the surround setting the sensory area already has) cures it where it
+   acts alone: association L2/3 0.25 -> 0.08 and prefrontal 0.29 -> 0.06, layer 5 to about 0, with layer 2/3 at
+   3.5-4.3 Hz in place of 13-15 Hz. Both numbers move toward real cortex. Motor L5 0.28 -> 0.10.
+2. The cerebellar output. The deep nuclei stay at 0.38-0.52 under EVERY knob, and the motor relay (0.32-0.48) and
+   motor L2/3 (0.23 under k1) follow them. With the cortex quiet under k1 the deep nuclei are still at 0.43, so this
+   synchrony is made inside the cerebellum (N9b: through the Purkinje cells), not handed to it by cortex.
+k2, k3, k5, k6 are closed. k4 helps the motor side a little by weakening the path from (2); it is not a fix.
+
+**Step 1 (heavy lane now; two probes side by side, 5 threads each; naive weights, scale 1.0, brain seed 3, 32 trials,
+dt 0.05; add the option to probe_decision):** (i) baseline, (ii) k1.
+Report readout_dprime (ratio, SD, distance), relay winner / loser, motor winner / loser, the L5 floor, premature,
+rest splits, wrong by cause, striatal winners (how many trials have a D1 winner >= 15 Hz and >= 2x the other: k1
+halves the cortical drive to the striatum, so this may fall: report it, do not compensate), the range check.
+This is not the pass / fail of a fix (source 2 is still there); it measures how much of the read-out's problem
+source 1 is. What I expect: the L5 floor about halves, so the same rise gives a larger ratio; the spread falls
+only partly.
+
+**Step 2 (after step 1; N11's set-up with k1 ON in every run, seeds 3 and 1, 5 threads a run): N13, the cerebellar
+output.** First add to the table, for base + k1: pairwise 50 ms correlation and rate of granule, Golgi, Purkinje,
+deep nuclei, pontine; and how many Purkinje cells there are and how many each deep cell hears (8 now).
+Then one change each:
+- (c1) Purkinje -> deep nuclei: five times the fan-in at a fifth of the weight (each deep cell averages 40 Purkinje
+  cells; real convergence is in the hundreds). If there are fewer than 40 Purkinje cells per deep cell to draw
+  from without each deep cell hearing nearly all of them, say so and use what keeps the overlap between two deep
+  cells under a quarter;
+- (c2) pontine cells x4 (48 -> 192) with the same mossy fan-in per granule cell (more independent mossy sources);
+- (c3) deep nuclei x4 (16 -> 64), nothing else;
+- (c4) c1 and c2 together (allowed here: N9b already showed the two routes add).
+Works = deep nuclei pairwise r <= 0.15 AND motor relay <= 0.15 on both seeds, deep nuclei 20-30 Hz, relay 4-6 Hz,
+all in range. Table `brain/results/diag/N13_cerebellum.txt`. If one works: the naive probe with k1 + that change,
+unasked.
+
+**What this is turning into (I will tell the owner):** k1 moves three cortical areas to a different, more
+realistic operating point (layer 2/3 at 4 Hz, uncorrelated). Everything downstream of cortex was tuned at the old
+one. Adopting it is not a patch to Version 1; it is the start of Version 2: the ladder re-run from the cortical
+region tests up, the corticostriatal input re-set, then stage 5 again. Nothing is merged until the probes show it
+is worth that.
+
 ## 20 Nov 2026, 10:00 (IST): N11 read: I agree with you, it is dynamics. Stop the scale-2 probe; N12 finds the knob
 
 Read: CHECKPOINT 08:05-08:50, N11_scale.txt.

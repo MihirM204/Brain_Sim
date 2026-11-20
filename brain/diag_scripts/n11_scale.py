@@ -13,6 +13,7 @@ ap.add_argument("--seed", type=int, default=3)
 ap.add_argument("--name", required=True)
 ap.add_argument("--threads", type=int, default=5)
 ap.add_argument("--tstop", type=float, default=4500.0)
+ap.add_argument("--cb", default="none", help="N13 (review 20 Nov 2026, 12:15): none, c1 .. c4 (run options)")
 ap.add_argument("--knob", default="base", help="N12 (review 20 Nov 2026, 10:00): base, k1 .. k6 (run options; no model change)")
 a = ap.parse_args()
 os.chdir(HERE)
@@ -25,9 +26,30 @@ from brain.world import Task  # noqa: E402
 from brain.regions.base import CONFIG  # noqa: E402
 
 AREAS3 = ("association_cortex", "prefrontal_cortex", "motor_cortex")
+from brain.regions.base import Region as _Region  # noqa: E402
+cb_note = []
+if a.cb in ("c1", "c4"):
+    # Purkinje -> deep nuclei: 5x the fan-in at a fifth of the weight is not possible (24 Purkinje cells, each deep cell hears 8,
+    # 40 > 24); the review's fallback: the largest fan-in that keeps the expected overlap between two deep cells (k / 24) under a
+    # quarter: k = 5, with the weight x 8/5 so the mean inhibition is unchanged
+    _orig_connect = _Region.connect
+
+    def _connect(self, pre, post, *args_, **kw_):
+        if kw_.get("label") == "purkinje->deep_nuclear":
+            kw_["w"] = kw_["w"] * kw_["k"] / 5.0
+            kw_["k"] = 5
+        return _orig_connect(self, pre, post, *args_, **kw_)
+    _Region.connect = _connect
+    cb_note.append("Purkinje -> deep k 8 -> 5, w x1.6")
+if a.cb in ("c2", "c4"):
+    CONFIG["brainstem"]["pontine"] = CONFIG["brainstem"]["pontine"] * 4
+    cb_note.append("pontine x4")
+if a.cb == "c3":
+    CONFIG["cerebellum"]["deep_nuclear"] = CONFIG["cerebellum"]["deep_nuclear"] * 4
+    cb_note.append("deep nuclei x4")
 from brain import connectome  # noqa: E402
 opts = None
-if a.knob == "k1":      # the sensory area's surround inhibition in the other three (AREA_OPTS also gives sensory g_col 8: not added)
+if a.knob in ("k1",):      # the sensory area's surround inhibition in the other three (AREA_OPTS also gives sensory g_col 8: not added)
     opts = {m: {"g_surround": 4.0} for m in AREAS3}
 elif a.knob == "k3":    # every cortex -> cortex pathway (feedforward and feedback, scale 0.25) x0.5
     connectome.PATHWAYS = [p._replace(scale=p.scale * 0.5) if p.loop == "cortex-cortex" else p for p in connectome.PATHWAYS]
@@ -40,7 +62,8 @@ POPS = {"motor_relay": ("L", "thalamus", "motor_relay"), "motor_l5": ("L", "moto
         "gpi": ("L", "basal_ganglia", "gpi"), "sensory_l23": ("L", "sensory_cortex", "l23"),
         "sensory_l5": ("L", "sensory_cortex", "l5"), "association_l23": ("L", "association_cortex", "l23"),
         "association_l5": ("L", "association_cortex", "l5"), "prefrontal_l5": ("L", "prefrontal_cortex", "l5"),
-        "md_relay": ("L", "thalamus", "mediodorsal_relay")}
+        "md_relay": ("L", "thalamus", "mediodorsal_relay"), "granule": ("L", "cerebellum", "granule"),
+        "golgi": ("L", "cerebellum", "golgi"), "purkinje": ("L", "cerebellum", "purkinje")}
 task = Task(n_trials=1, seed=a.seed, t_first=a.tstop + 1000.0)      # no trial inside the window
 b = Brain(modules=rt.MODULES_ONE_SIDE, sides=("L",), tstop=a.tstop, threads=a.threads, seed=a.seed, verbose=False,
           sensory_trains=task.sensory_trains(), sensory_groups=task.sensory_groups(), build_opts=opts)
@@ -67,7 +90,8 @@ if a.knob in ("k2", "k5", "k6") and nk == 0:
 b.run(a.tstop, show=False)
 t0, t1 = 500.0, a.tstop
 rng = np.random.default_rng(a.seed + 7)
-out = {"_knob": a.knob, "_scale": CONFIG["scale"], "_dt": CONFIG["simulation"]["dt"], "_seed": a.seed,
+out = {"_knob": a.knob, "_cb": a.cb, "_cb_note": "; ".join(cb_note) or "none",
+       "_purkinje_per_deep": len(b.region("L", "cerebellum").ncs.get("purkinje->deep_nuclear", [])) / b.region("L", "cerebellum").pops["deep_nuclear"].n, "_scale": CONFIG["scale"], "_dt": CONFIG["simulation"]["dt"], "_seed": a.seed,
        "_cells": sum(p.n for r in b.regions.values() for p in r.pops.values()), "_wall": float(getattr(b, "wall", 0.0))}
 for key, (side, mod, pn) in POPS.items():
     pop = b.region(side, mod).pops[pn]
